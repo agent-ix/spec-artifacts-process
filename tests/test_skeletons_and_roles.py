@@ -13,6 +13,7 @@ import json
 import re
 import shutil
 import subprocess
+import tarfile
 import zipfile
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from conftest import (
     SKELETONS_DIR,
     artifact_type_names,
     frontmatter,
+    run_quire,
 )
 
 # Per FR-013 each model carries one role. `definition` is authored intent;
@@ -165,9 +167,9 @@ def _assert_no_fixtures_packaged(names: list[str]) -> None:
 
 
 @pytest.mark.integration
-@pytest.mark.trace("TC-119", "TC-022", "FR-002-AC-4")
-def test_no_fixture_reaches_the_wheel():
-    """The valid SpecReview skeleton is included in the wheel, not test fixtures."""
+@pytest.mark.trace("TC-119", "TC-022", "FR-002-AC-4", "FR-012-AC-9")
+def test_no_fixture_reaches_the_wheel_or_the_sdist():
+    """The valid SpecReview skeleton is packaged; test fixtures are not."""
     result = subprocess.run(
         [
             "quire",
@@ -190,10 +192,44 @@ def test_no_fixture_reaches_the_wheel():
         _assert_no_fixtures_packaged(archive.namelist())
         assert "spec_artifacts_process/skeletons/SpecReview.md" in archive.namelist()
 
+    sdist = sorted((REPO_ROOT / "dist").glob("*.tar.gz"))[-1]
+    with tarfile.open(sdist) as archive:
+        names = archive.getnames()
+    _assert_no_fixtures_packaged(names)
+    assert any(
+        n.endswith("/spec_artifacts_process/skeletons/SpecReview.md") for n in names
+    )
+
+
+@pytest.mark.integration
+@pytest.mark.trace("FR-012-AC-9")
+def test_no_fixture_reaches_the_staged_npm_tree(tmp_path: Path):
+    """`npm pack` runs `prepack`, so this lists the tree as it is staged. It
+    packs a copy, because staging writes into the package root."""
+    for name in ("package.json", "README.md", "LICENSE"):
+        shutil.copy(REPO_ROOT / name, tmp_path / name)
+    ignore = shutil.ignore_patterns("node_modules", "__pycache__")
+    for name in ("scripts", "spec_artifacts_process", "tests"):
+        shutil.copytree(REPO_ROOT / name, tmp_path / name, ignore=ignore)
+
+    packed = subprocess.run(
+        ["npm", "pack", "--dry-run", "--json"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert packed.returncode == 0, packed.stderr
+    # `prepack` prints to stdout ahead of the JSON array.
+    listing = json.loads(packed.stdout[packed.stdout.index("\n[") + 1 :])
+    names = [entry["path"] for entry in listing[0]["files"]]
+    _assert_no_fixtures_packaged(names)
+    assert "skeletons/SpecReview.md" in names
+
 
 def test_the_wheel_fixture_check_can_fail():
-    """Proves `test_no_fixture_reaches_the_wheel` is not vacuous: a namelist
-    carrying a `tests/fixtures/...` entry must fail the same assertion."""
+    """Proves the packaging tests are not vacuous: a namelist carrying a
+    `tests/fixtures/...` entry must fail the same assertion."""
     with pytest.raises(AssertionError):
         _assert_no_fixtures_packaged(
             [
@@ -203,27 +239,63 @@ def test_the_wheel_fixture_check_can_fail():
         )
 
 
+def _coverage_report(scope: Path) -> dict:
+    # The default format writes nothing to stdout, so the JSON form is required.
+    result = run_quire("coverage", "--scope", str(scope), "--format", "json")
+    assert result.returncode == 0, result.stderr
+    return json.loads(result.stdout)
+
+
+def _files_named(node: object) -> set[str]:
+    """Every file a report attributes a record to. Statement text is ignored:
+    this repository's own criteria mention `tests/fixtures/` in prose."""
+    if isinstance(node, list):
+        return set().union(*map(_files_named, node))
+    if not isinstance(node, dict):
+        return set()
+    own = {v for k, v in node.items() if k in ("document", "path") and v}
+    own = {v for v in own if isinstance(v, str)}
+    return own.union(*map(_files_named, node.values()))
+
+
 @pytest.mark.integration
-@pytest.mark.trace("TC-119")
+@pytest.mark.trace("TC-119", "FR-012-AC-9")
 def test_no_fixture_mints_an_id():
     """`quire coverage` is an engine behaviour over the whole repository, so this
     is an integration row rather than a unit one."""
-    if shutil.which("quire") is None:
-        pytest.skip("the `quire` CLI is required for `quire coverage`")
-    coverage = subprocess.run(
-        [
-            "quire",
-            "coverage",
-            "--scope",
-            str(REPO_ROOT),
-            "--module",
-            str(PACKAGE_ROOT),
-        ],
-        capture_output=True,
-        text=True,
-    )
-    assert coverage.returncode == 0, coverage.stderr
-    assert "tests/fixtures" not in coverage.stdout
+    report = _coverage_report(REPO_ROOT)
+    assert report["minted_targets"], "an empty report proves nothing"
+    assert not [p for p in _files_named(report) if "tests/fixtures" in p]
+
+
+@pytest.mark.integration
+@pytest.mark.trace("FR-012-AC-9")
+def test_a_planted_fixture_is_invisible_to_coverage(tmp_path: Path):
+    """The shipped fixtures carry no trace tag, so the repository run alone
+    would pass with the source exclusion removed. Plant a document and a tagged
+    test inside and outside `tests/fixtures/`; only the outside pair may show."""
+    for directory, number in (("", 900), ("tests/fixtures/planted/", 901)):
+        document = tmp_path / f"{directory}spec/functional/FR-{number}.md"
+        document.parent.mkdir(parents=True)
+        document.write_text(
+            f'---\nid: FR-{number}\ntitle: "planted"\ntype: FR\n---\n'
+            f"# FR-{number}: planted\n\n## Acceptance Criteria\n\n"
+            "| ID | Criteria | Verification |\n| --- | --- | --- |\n"
+            f"| FR-{number}-AC-1 | planted | Test |\n"
+        )
+    for directory, number in (("tests/", 910), ("tests/fixtures/", 911)):
+        source = tmp_path / f"{directory}test_planted_{number}.py"
+        source.write_text(
+            f'import pytest\n\n\n@pytest.mark.trace("FR-{number}-AC-1")\n'
+            f"def test_planted_{number}():\n    pass\n"
+        )
+
+    report = _coverage_report(tmp_path)
+    minted = {target["id"] for target in report["minted_targets"]}
+    assert "FR-900-AC-1" in minted and "FR-901-AC-1" not in minted, minted
+    files = _files_named(report)
+    assert "tests/test_planted_910.py" in files, files
+    assert not [p for p in files if "tests/fixtures" in p], files
 
 
 @pytest.mark.trace("TC-120", "FR-013-AC-1", "FR-013-CON-1", "FR-018-AC-7", "TC-236")
