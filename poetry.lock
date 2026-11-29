@@ -932,17 +932,17 @@ files = [
 
 [[package]]
 name = "quire"
-version = "0.63.5"
+version = "0.64.0"
 description = "Python bindings for quire-rs: parse, corpus load, and whole-spec queries (FR-023)."
 optional = false
 python-versions = ">=3.9"
 groups = ["dev"]
 files = [
-    {file = "quire-0.63.5-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:221a9e794631eb24566fa7a6607b4fa615812bf10c179ca0804459c746d97bb4"},
-    {file = "quire-0.63.5-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:d78c9b72cb880f6de5f17cd3ca0c06d07f84463864caf5fe0a2434ad008e43c6"},
-    {file = "quire-0.63.5-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:fa24e4c0a883c9ce9b2806b0deb8d5f8fd5ed6c984a596cf870ba5942e359ec1"},
-    {file = "quire-0.63.5-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:922fdc184a92d59eea76be70bd7975bc9ec2be825123d15a0510235d2a332a97"},
-    {file = "quire-0.63.5-cp39-abi3-win_amd64.whl", hash = "sha256:8bd0664d14cd2db454d20396f244131f7abb801d5248944ed44fc21f8e070667"},
+    {file = "quire-0.64.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:99d235b2372d58e01b37e038c4133d2d66df02d33c8cea68d9c017d49ee6c0bb"},
+    {file = "quire-0.64.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:c7ba5c82107aa740af233ecbdfc6b3cad42ca50f7380b1b574cd2e85c79cb394"},
+    {file = "quire-0.64.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:81f31557e15efd37207579b906d68e865bb97467c3d5a81fa60504c92f74618a"},
+    {file = "quire-0.64.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:7da8bf123d69824c5c6c11834a2bb5808b22703be1bbaccf761b599ad24f2db1"},
+    {file = "quire-0.64.0-cp39-abi3-win_amd64.whl", hash = "sha256:b08ffa34a6d7aa5b8383305077bb5b8f507872f090958aa5125fd66039ee2b93"},
 ]
 
 [package.source]
@@ -1144,37 +1144,35 @@ type = ["importlib_metadata (>=7.0.2) ; python_version < \"3.10\"", "jaraco.deve
 
 [[package]]
 name = "spec-artifacts-iso"
-version = "0.22.1"
+version = "0.29.0"
 description = "Filament Module: ISO-style spec artifacts (FR/NFR/StR/US/IT/TC/AC/CON) — unified-shape archetypes + authoring skeletons + frontmatter JSON Schemas + iso-spec-core grammar, validated by quire-rs (no render templates)"
 optional = false
 python-versions = ">=3.13,<3.14"
 groups = ["dev"]
-files = [
-    {file = "spec_artifacts_iso-0.22.1-py3-none-any.whl", hash = "sha256:a2ab969c8ca1f11b8281d2c134f4d72942928c15c3244cca822268cc723e769f"},
-    {file = "spec_artifacts_iso-0.22.1.tar.gz", hash = "sha256:dd23204fe4ffe92564b70efcda2e265a4863964031938e491afafd8e134d590a"},
-]
+files = []
+develop = false
 
 [package.source]
-type = "legacy"
-url = "https://us-west1-python.pkg.dev/agent-ix/internal-pypi/simple"
-reference = "internal-pypi"
+type = "git"
+url = "https://github.com/agent-ix/spec-artifacts-iso.git"
+reference = "v0.29.0"
+resolved_reference = "fff1ff74cdb7a940cb9d8018d3cb6fd3fb792d00"
 
 [[package]]
 name = "spec-objects-safety"
-version = "0.7.0"
+version = "0.10.0"
 description = "Filament Module: safety ObjectTypes (hazard, failure_mode) — IEC 61508 / ISO 26262 / FMEA"
 optional = false
 python-versions = ">=3.13,<3.14"
 groups = ["dev"]
-files = [
-    {file = "spec_objects_safety-0.7.0-py3-none-any.whl", hash = "sha256:91f3c6e0af9d063faf2866507a491d29e47080749ba0ccb91ea20f738717319e"},
-    {file = "spec_objects_safety-0.7.0.tar.gz", hash = "sha256:68c4a3669b0e13164f6a4fd4424bf9016bf8039718afe6443c4e18f3c21be39e"},
-]
+files = []
+develop = false
 
 [package.source]
-type = "legacy"
-url = "https://us-west1-python.pkg.dev/agent-ix/internal-pypi/simple"
-reference = "internal-pypi"
+type = "git"
+url = "https://github.com/agent-ix/spec-objects-safety.git"
+reference = "v0.10.0"
+resolved_reference = "0f226f86bcf448a9a06128e2fc641d88d9f85d7b"
 
 [[package]]
 name = "tomlkit"
@@ -1191,4 +1189,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.14"
-content-hash = "49dccd07e22f634f91c94a39e0324808fceb5c17ee6db38f28049a65fa84dadf"
+content-hash = "9868c9a6399ce4a31c1b5edcd2348bfc3f621a43bcb7ba9e7d77c4e806b8f9b9"

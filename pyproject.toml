@@ -36,9 +36,9 @@ ruff = "^0.14.13"
 pytest-results = { version = "^0.2.0", python = ">=3.12" }
 jsonschema = "^4.25.0"
 pyyaml = "^6.0.2"
-quire = { version = "^0.63.5", source = "internal-pypi" }
-spec-artifacts-iso = {version = "^0.22.0", source = "internal-pypi"}
-spec-objects-safety = {version = "^0.7.0", source = "internal-pypi"}
+quire = { version = "^0.64.0", source = "internal-pypi" }
+spec-artifacts-iso = { git = "https://github.com/agent-ix/spec-artifacts-iso.git", tag = "v0.29.0" }
+spec-objects-safety = { git = "https://github.com/agent-ix/spec-objects-safety.git", tag = "v0.10.0" }
 
 [tool.poetry.scripts]
 build-tools = "scripts.build_tools:main"
