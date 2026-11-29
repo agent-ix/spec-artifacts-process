@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 import yaml
 from conftest import (
     MANIFEST_PATH,
+    PACKAGE_ROOT,
     REPO_ROOT,
     SCHEMAS_DIR,
     artifact_type_names,
@@ -62,19 +64,31 @@ def test_the_module_loads_with_every_declared_archetype(manifest):
         assert schema["archetype"] == name
 
 
-def vocabulary_diagnostics(siblings: tuple[str, ...]) -> list[str]:
-    """The registry diagnostics naming this module from one `quire validate`."""
+OWNER_MODULES = ("spec-artifacts-iso", "spec-objects-architecture")
+
+
+def vocabulary_diagnostics(
+    siblings: tuple[str, ...], module: Path = PACKAGE_ROOT
+) -> list[tuple[str, str]]:
+    """The `(kind, message)` registry diagnostics naming this module."""
     result = run_quire(
         "validate",
         str(REPO_ROOT / "tests" / "fixtures" / "adr" / "adr-realizes_requirement.md"),
+        "--diagnostics-format",
+        "json",
         siblings=siblings,
+        module=module,
     )
     assert result.returncode == 0, result.stderr
-    kinds = ("UnknownEdgeType:", "UnknownRole:", "DuplicateEdgeType:")
+    kinds = {"UnknownEdgeType", "UnknownRole", "DuplicateEdgeType"}
+    records = [
+        json.loads(line) for line in result.stderr.splitlines() if line.startswith("{")
+    ]
+    # The engine quotes module names differently per kind, so match the bare name.
     return [
-        line
-        for line in result.stderr.splitlines()
-        if line.startswith(kinds) and "'spec-artifacts-process'" in line
+        (record["kind"], record["message"])
+        for record in records
+        if record["kind"] in kinds and "spec-artifacts-process" in record["message"]
     ]
 
 
@@ -82,12 +96,26 @@ def vocabulary_diagnostics(siblings: tuple[str, ...]) -> list[str]:
 def test_every_allowed_link_verb_resolves_with_the_owner_modules_loaded():
     # Alone, the borrowed verbs are reported, so the empty result below is real.
     assert vocabulary_diagnostics(siblings=())
-    assert (
-        vocabulary_diagnostics(
-            siblings=("spec-artifacts-iso", "spec-objects-architecture")
-        )
-        == []
+    assert vocabulary_diagnostics(siblings=OWNER_MODULES) == []
+
+
+@pytest.mark.trace("TC-152", "FR-010-AC-10")
+def test_redeclaring_a_borrowed_verb_differently_is_reported(tmp_path):
+    altered = tmp_path / "spec_artifacts_process"
+    shutil.copytree(
+        PACKAGE_ROOT, altered, ignore=shutil.ignore_patterns("semantic", "__pycache__")
     )
+    manifest = altered / "manifest.yaml"
+    manifest.write_text(
+        manifest.read_text().replace(
+            "\nedge_types:\n",
+            "\nedge_types:\n"
+            "  realizes_requirement: {description: other, category: traceability}\n",
+            1,
+        )
+    )
+    kinds = [kind for kind, _ in vocabulary_diagnostics(OWNER_MODULES, altered)]
+    assert kinds == ["DuplicateEdgeType"]
 
 
 @pytest.mark.trace("TC-094", "FR-010-AC-6")
