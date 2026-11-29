@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import shutil
-from pathlib import Path
 
 import pytest
 import yaml
@@ -16,7 +15,6 @@ from conftest import (
     REPO_ROOT,
     SCHEMAS_DIR,
     artifact_type_names,
-    ix_module,
     run_quire,
 )
 from support.strict_yaml import load_yaml_strict
@@ -64,47 +62,32 @@ def test_the_module_loads_with_every_declared_archetype(manifest):
         assert schema["archetype"] == name
 
 
-@pytest.mark.trace("TC-152", "FR-010-AC-10")
-def test_every_allowed_link_verb_is_registered(manifest):
-    """Process owns its verbs; shared verbs resolve through their canonical modules."""
-    allowed_verbs = {
-        verb
-        for artifact_type in manifest["artifact_types"]
-        for verb in artifact_type.get("allowed_links", {})
-    }
-    external_owners = {
-        "covers": "spec-artifacts-iso",
-        "realizes_requirement": "spec-objects-architecture",
-    }
-    local_verbs = allowed_verbs - external_owners.keys()
-    process_verbs = set(manifest.get("edge_types", {}))
-    assert local_verbs <= process_verbs
-    assert not (external_owners.keys() & process_verbs)
-
-    resolved_manifests = {
-        owner: load_yaml_strict((Path(ix_module(owner)) / "manifest.yaml").read_text())
-        for owner in external_owners.values()
-    }
-    for verb, owner in external_owners.items():
-        assert verb in resolved_manifests[owner].get(
-            "edge_types", {}
-        ), f"{owner} must own the canonical {verb!r} declaration"
-        assert (
-            sum(
-                verb in owner_manifest.get("edge_types", {})
-                for owner_manifest in resolved_manifests.values()
-            )
-            == 1
-        )
-
+def vocabulary_diagnostics(siblings: tuple[str, ...]) -> list[str]:
+    """The registry diagnostics naming this module from one `quire validate`."""
     result = run_quire(
         "validate",
         str(REPO_ROOT / "tests" / "fixtures" / "adr" / "adr-realizes_requirement.md"),
-        siblings=("spec-artifacts-iso", "spec-objects-architecture"),
+        siblings=siblings,
     )
     assert result.returncode == 0, result.stderr
-    assert "UnknownEdgeType:" not in result.stderr, result.stderr
-    assert "DuplicateEdgeType:" not in result.stderr, result.stderr
+    kinds = ("UnknownEdgeType:", "UnknownRole:", "DuplicateEdgeType:")
+    return [
+        line
+        for line in result.stderr.splitlines()
+        if line.startswith(kinds) and "'spec-artifacts-process'" in line
+    ]
+
+
+@pytest.mark.trace("TC-152", "FR-010-AC-10")
+def test_every_allowed_link_verb_resolves_with_the_owner_modules_loaded():
+    # Alone, the borrowed verbs are reported, so the empty result below is real.
+    assert vocabulary_diagnostics(siblings=())
+    assert (
+        vocabulary_diagnostics(
+            siblings=("spec-artifacts-iso", "spec-objects-architecture")
+        )
+        == []
+    )
 
 
 @pytest.mark.trace("TC-094", "FR-010-AC-6")
