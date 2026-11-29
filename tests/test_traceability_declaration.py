@@ -47,7 +47,7 @@ def test_targets_mint_test_cases_and_criteria(traceability: dict) -> None:
     """TC-028 (FR-004-AC-1): the two id families the rollup reconciles."""
     targets = {t["name"]: t for t in traceability["trace_targets"]}
 
-    matrices = [t for t in targets.values() if t["section"] == "Test Case Summary"]
+    matrices = [t for t in targets.values() if t.get("section") == "Test Case Summary"]
     assert matrices, "no target mints test-case ids"
     for target in matrices:
         assert target["id_column"] == "Test ID"
@@ -55,7 +55,7 @@ def test_targets_mint_test_cases_and_criteria(traceability: dict) -> None:
     criteria = {
         t.get("archetype")
         for t in targets.values()
-        if t["section"] == "Acceptance Criteria"
+        if t.get("section") == "Acceptance Criteria"
     }
     # quire-rs#460: `interface` joins FR/NFR as a third Acceptance Criteria
     # source — an `object_types` archetype declared in a different module
@@ -203,14 +203,14 @@ def test_every_entry_binds_by_archetype_and_matrices_exclude_test_data(
         )
         assert entry.get("archetype"), f"{entry['name']} declares no archetype"
 
-        if entry["section"] == "Test Case Summary":
+        if entry.get("section") == "Test Case Summary":
             assert entry["archetype"] == "TestMatrix", entry["name"]
             excluded = entry.get("exclude") or []
             assert any(pattern.startswith("tests/") for pattern in excluded), (
                 f"{entry['name']} binds TestMatrix by archetype without excluding "
                 "test data — a fixture matrix would mint phantom ids"
             )
-        elif entry["section"] == "Acceptance Criteria":
+        elif entry.get("section") == "Acceptance Criteria":
             assert entry["archetype"] in ("FR", "NFR", "interface"), entry["name"]
 
 
@@ -1296,3 +1296,70 @@ class TestSupportedTraceTagDeclarations:
             "implements",
             "formalizes",
         }
+
+
+@pytest.mark.trace("FR-004-AC-42")
+def test_typed_test_cases_and_eval_scenarios_are_reference_targets(
+    traceability: dict,
+) -> None:
+    """FR-004-AC-42: the two reference-only targets and who may name them."""
+    targets = {t["name"]: t for t in traceability["trace_targets"]}
+    typed = targets["typed-test-case"]
+    assert (typed["archetype"], typed["from"]) == ("TC", "frontmatter_id")
+    scenario = targets["evaluation-scenario"]
+    assert (scenario["archetype"], scenario["section"], scenario["id_column"]) == (
+        "index",
+        "Scenarios",
+        "Eval",
+    )
+    for target in (typed, scenario):
+        assert target["required"] is False
+        assert target["evidence"] == "reference-only"
+
+    expected = {"test-case", "typed-test-case", "evaluation-scenario"}
+    references = {r["name"]: r for r in traceability["document_references"]}
+    for name in ("verification", "nfr-verification", "interface-verification"):
+        assert set(references[name]["targets"]) == expected, name
+    fix = references["anomaly-fix-verification"]
+    assert expected <= set(fix["targets"])
+    assert set(fix["kind_targets"]["Test"]) == expected
+
+
+@pytest.mark.trace("FR-004-AC-43")
+def test_typed_test_case_and_eval_references_resolve(tmp_path: pathlib.Path) -> None:
+    """FR-004-AC-43: typed `TC` and eval ids resolve; an absent id dangles."""
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "FR-001-example.md").write_text(
+        "---\nid: FR-001\ntitle: Example\ntype: FR\n---\n"
+        "# FR-001: Example\n\n## Acceptance Criteria\n\n"
+        "| ID | Criteria | Verification |\n"
+        "|----|----------|--------------|\n"
+        "| FR-001-AC-1 | Typed case. | Test (TC-900) |\n"
+        "| FR-001-AC-2 | Eval scenario. | Test (TC-EV-901) |\n"
+        "| FR-001-AC-3 | Absent case. | Test (TC-999) |\n"
+    )
+    (spec / "tc-900.md").write_text(
+        "---\nid: TC-900\ntitle: Typed case\ntype: TC\n---\n# TC-900: Typed case\n"
+    )
+    (spec / "evals.md").write_text(
+        "---\ntype: index\n---\n# Evals\n\n## Scenarios\n\n"
+        "| Eval | Title |\n|------|-------|\n| TC-EV-901 | Scenario |\n"
+    )
+
+    result = run_quire(
+        "validate",
+        "--okf",
+        "--scope",
+        str(tmp_path),
+        "--severity",
+        "trace:dangling-trace-reference=error",
+        siblings=("spec-artifacts-iso",),
+    )
+    dangling = [
+        line
+        for line in (result.stdout + result.stderr).splitlines()
+        if "[dangling-trace-reference]" in line
+    ]
+    assert len(dangling) == 1, result.stdout + result.stderr
+    assert "TC-999" in dangling[0]

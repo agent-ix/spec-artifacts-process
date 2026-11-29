@@ -1051,6 +1051,8 @@ def test_the_manifest_declares_the_fix_verification_table_and_its_reference(mani
             "acceptance-criterion",
             "nfr-acceptance-criterion",
             "test-case",
+            "typed-test-case",
+            "evaluation-scenario",
             "requirement-document",
             "nfr-document",
             "hazard-document",
@@ -1058,7 +1060,7 @@ def test_the_manifest_declares_the_fix_verification_table_and_its_reference(mani
     )
     assert reference["kind_targets"] == {
         "Criterion": ["acceptance-criterion", "nfr-acceptance-criterion"],
-        "Test": ["test-case"],
+        "Test": ["test-case", "typed-test-case", "evaluation-scenario"],
     }
 
 

@@ -50,6 +50,16 @@ modules can version apart.
   guarantee the minting section on every document **SHALL** declare
   `required: false`, so an ordinary document of that archetype without the
   section is healthy rather than a false `section-matches-nothing`.
+- `trace_targets` **SHALL** mint a `typed-test-case` target from the
+  frontmatter `id` of each `TC` document (`from: frontmatter_id`) and an
+  `evaluation-scenario` target from the `Eval` column of an `index` document's
+  `Scenarios` table. Both **SHALL** declare `required: false` and `evidence:
+  reference-only`: they let a reference to such a test case resolve, and add no
+  row to the evidence denominator.
+- The `verification`, `nfr-verification`, `interface-verification` and
+  `anomaly-fix-verification` document references **SHALL** resolve against
+  `test-case`, `typed-test-case` and `evaluation-scenario`. A reference to an
+  id none of them mints **SHALL** still be reported as a dangling reference.
 - `trace_targets` **SHALL** mint a `constraint` target from the `FR` `##
   Constraints` section's `ID` column, the same archetype-bound, `exclude`-scoped
   shape as `acceptance-criterion` — a `-CON-` id is minted by the same
@@ -77,11 +87,10 @@ modules can version apart.
   empty `targets` at module load (confirmed against
   the pinned engine, so an earlier draft of this requirement that emptied
   `verification`/`nfr-verification`'s `targets` would have failed module load
-  for every consumer). The existing `verification`, `nfr-verification` and
-  `interface-verification` document references are **unchanged** by this
-  requirement — they stay `targets: [test-case]` and keep resolving a `TC-…`
-  id exactly as before, and are retired later, with the Test Matrix itself,
-  not by this ticket.
+  for every consumer). The lint rule does not change the `verification`,
+  `nfr-verification` and `interface-verification` document references: they
+  keep resolving a `TC-…` id against the test-case targets above, and are
+  retired later, with the Test Matrix itself.
   - The rule's `allowed` set **SHALL** be the four IADT classes
     (`Test`/`Inspection`/`Analysis`/`Demonstration`) **union** every method id
     the manifest's `verification_catalog` declares, **union** the module's
@@ -248,7 +257,7 @@ modules can version apart.
 | FR-004-AC-14 | `trace_targets` declares a target minting StR validation-criterion ids from the `Validation Criteria` table, and declares none for IT or US — whose criteria are list items and headings, which a `section`+`id_column` target cannot mint. | Test (TC-074) |
 | FR-004-AC-19 | The `interface-acceptance-criterion` target declares `required: false`, so a corpus with no `interface` documents or an `interface` document without an Acceptance Criteria section is healthy; and an `interface_NNN-AC-N` id resolves everywhere an `FR`/`NFR` acceptance-criterion id already does — `inspection-obligation`, `traces-to`, the `Traces To` column check, the declared `implements` forms, and a new `interface-verification` reference covering its own `Verification` column. | Test (TC-147) |
 | FR-004-AC-20 | A `constraint` trace target is declared: archetype `FR`, section `Constraints`, `id_column: ID`, the same `exclude` glob set and evidence posture (`source`, not `reference_only`) as `acceptance-criterion`. `constraint` is added to the `targets` of `traces-to` and `inspection-obligation`. `quire coverage --json` over this repository mints `FR-NNN-CON-N` rows among `minted_targets`, and no authored `-CON-` reference in this repository reports `dangling-trace-reference`. | Test |
-| FR-004-AC-21 | A `lint_rules` entry (`table_column_values`, `severity: warning`) scoped to `FR`/`NFR`/`interface` requires the `Acceptance Criteria` table's `Verification` column to hold one of the four IADT classes (`Test`/`Inspection`/`Analysis`/`Demonstration`), a `verification_catalog` method id or an explicitly declared `vocabularies.retired` token, with no trailing `TC-…`/`IT-…` id. `quire lint --module <this module>` over a fixture document whose `Verification` cell reads `Test (TC-999)` reports a warning-severity finding naming the id; a cell naming a bare class or a bare catalog method id (e.g. `property-based-testing`) raises nothing; the rule is advisory, evaluated only by `quire lint`, and `quire validate` does not evaluate `lint_rules` at all. The `verification`/`nfr-verification`/`interface-verification` document references are unchanged. | Test |
+| FR-004-AC-21 | A `lint_rules` entry (`table_column_values`, `severity: warning`) scoped to `FR`/`NFR`/`interface` requires the `Acceptance Criteria` table's `Verification` column to hold one of the four IADT classes (`Test`/`Inspection`/`Analysis`/`Demonstration`), a `verification_catalog` method id or an explicitly declared `vocabularies.retired` token, with no trailing `TC-…`/`IT-…` id. `quire lint --module <this module>` over a fixture document whose `Verification` cell reads `Test (TC-999)` reports a warning-severity finding naming the id; a cell naming a bare class or a bare catalog method id (e.g. `property-based-testing`) raises nothing; the rule is advisory, evaluated only by `quire lint`, and `quire validate` does not evaluate `lint_rules` at all. The lint rule does not change the `verification`/`nfr-verification`/`interface-verification` document references. | Test |
 | FR-004-AC-22 | The lint rule's `allowed` set is exactly the four IADT classes union every key of the manifest's `verification_catalog` union the manifest's `traceability.vocabularies.retired` tokens — derived, not hand-maintained: a test loads both and asserts set equality, so an entry added to the catalog and the lint rule's `allowed` list cannot drift apart. `Eval` and `Manual` (`traceability.vocabularies.test_type` values, not catalog keys) are absent from `allowed`. | Test |
 | FR-004-AC-23 | The model declares exactly `vocabularies.retired: [Withdrawn]`, disjoint from the verification catalog, test types and `no_source_symbol`. The existing retired Status marker remains `⛔`. The Verification lint rule accepts the declared retirement token and still rejects `Planned` and misspelled retirement values; it does not classify them as retirement. | Test |
 | FR-004-AC-25 | The Rust `implements` attribute form captures each separately quoted id in a one- or multi-literal `#[implements("ID1", "ID2")]` attribute, including a trailing comma and an `interface_004-AC-1` id. | Test (TC-154) |
@@ -268,6 +277,8 @@ modules can version apart.
 | FR-004-AC-39 | The pattern captures the id list of `// formalizes: FR-012, FR-012-AC-3` as `FR-012, FR-012-AC-3` and of `// formalizes: ix://agent-ix/quire-rs/FR-001` as that qualified id, matches none of `formalizes: FR-001` (no `//`), `//formalizes FR-001` (no colon), `// verifies: FR-001` and `/// formalizes: FR-001`, and matches `// formalizes:`, `// formalizes:   ` and `// formalizes: ,` with an empty or comma-only capture. | Test (TC-228) |
 | FR-004-AC-40 | No form with `language: qsl` appears under `trace_tags.markers` or `trace_tags.implements`, no form of another language appears under `trace_tags.formalizes`, and no form name occurs in two of the three lists. | Test (TC-229) |
 | FR-004-AC-41 | `trace_tags` contains only the supported `markers`, `implements`, and `formalizes` declarations, so Quire accepts the module manifest without unknown fields. | Test (TC-250) |
+| FR-004-AC-42 | The model declares `typed-test-case` (archetype `TC`, `from: frontmatter_id`) and `evaluation-scenario` (archetype `index`, section `Scenarios`, `id_column: Eval`), each `required: false` and `evidence: reference-only`, and the `verification`, `nfr-verification`, `interface-verification` and `anomaly-fix-verification` references target `test-case`, `typed-test-case` and `evaluation-scenario`. | Test |
+| FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
