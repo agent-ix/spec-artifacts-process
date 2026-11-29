@@ -97,9 +97,7 @@ def coverage(corpus: Path) -> dict:
     return json.loads(result.stdout)
 
 
-def bundle(
-    corpus: Path, *, strict: bool = False
-) -> subprocess.CompletedProcess:
+def bundle(corpus: Path, *, strict: bool = False) -> subprocess.CompletedProcess:
     """`quire validate --okf` over a corpus: the run that resolves references."""
     strict_args = ["--strict"] if strict else []
     return subprocess.run(
