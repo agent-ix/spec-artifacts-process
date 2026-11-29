@@ -38,9 +38,9 @@ no-op (idempotent by content hash per FR-026-AC-1).
 
 **Conformance to that schema is verified nowhere in this repository today**, and
 this requirement claims no otherwise. It is verified where the schema is applied,
-at `POST /api/v1/modules/activate` — FR-001-AC-2 through AC-4, whose IT-001 has
-no implementing test. What
-*is* executed here is narrower and is not a substitute: `quire.Registry.load_from`
+by the service at `POST /api/v1/modules/activate`. FR-001-AC-2 through AC-4 run
+IT-001 against a mock of that endpoint, which applies no schema. What
+*is* executed here for the schema is narrower and is not a substitute: `quire.Registry.load_from`
 over this module loads every declared archetype
 (FR-010-AC-5, TC-093), and a `semantic` block gaining an unknown key is refused
 at load (FR-010-AC-6, TC-094 — whose "names the offender" half is a strict expected
@@ -51,9 +51,9 @@ breaking the loader ships green.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-001-AC-2 | Activation against clean filament-core succeeds with 200 | Integration Test |
-| FR-001-AC-3 | Re-activation returns no-op (same content hash) | Integration Test |
-| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Integration Test |
+| FR-001-AC-2 | Activating the manifest against a mock of the activation endpoint with empty tables succeeds with 200 | Integration Test |
+| FR-001-AC-3 | Re-activation against that mock is a no-op: same content hash, same module id, no added rows | Integration Test |
+| FR-001-AC-4 | Each declared archetype/object_type/artifact_type has exactly one row in the mock's corresponding table after activation | Integration Test |
 
 ## Notes
 
