@@ -151,8 +151,10 @@ modules can version apart.
   language — Python `@pytest.mark.trace(...)`, Rust `#[trace(...)]`, TypeScript
   `trace(...)`, shell `# trace: ...` — each carrying an authoring `template`,
   which is what makes a migration suggestion derivable. The shell form declares
-  `syntax: comment` and an `entry_paths` glob list (`scripts/audits/**/*.sh`);
-  only a script matching a glob can bind (quire-rs FR-051-AC-38).
+  `syntax: comment` and an `entry_paths` glob list containing
+  `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
+  declared glob can bind. This includes selftest run scripts while keeping
+  unrelated production shell scripts out of scope (quire-rs FR-051-AC-38).
 - `trace_tags.implements` **SHALL** retain the templated Rust
   `Implements:` line-comment form and add a templated Rust `#[implements(...)]`
   attribute form.
@@ -235,7 +237,7 @@ modules can version apart.
 |----|----------|--------------|
 | FR-004-AC-1 | The model declares trace targets minting test-case ids from the Test Matrix and acceptance-criterion ids from `FR`, `NFR` and `interface`, and loads without a validation error | Test (TC-028) |
 | FR-004-AC-2 | Every trace target and document reference is bound by `archetype` and declares no `document` path, the Test Matrix included; matrix entries additionally declare an `exclude` covering test data; and there is exactly one entry per kind of table (`test-case`, `traces-to`), never one per matrix filename | Test (TC-029, TC-039) |
-| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript and shell, each declares a `template`, and the shell marker declares `syntax: comment` and `entry_paths` | Test (TC-030) |
+| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript and shell, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test (TC-030) |
 | FR-004-AC-5 | Every `document_references.targets` name is a declared trace target, and every `pattern` compiles with at least one capture group | Test (TC-032) |
 | FR-004-AC-6 | `quire coverage` over this repo reports a non-zero backed count and mints no rows from `tests/fixtures/` | Test (TC-033) |
 | FR-004-AC-7 | The model declares `vocabularies.test_type_column` and a `no_source_symbol` list naming only test-type values whose verification method mints no source symbol. | Test (TC-034) |
@@ -245,7 +247,7 @@ modules can version apart.
 | FR-004-AC-13 | The `Traces To` column pattern admits a lone `-` as the explicit no-trace form for a row that traces to nothing, and still rejects prose, a bare word, and a malformed id. | Test (TC-073) |
 | FR-004-AC-14 | `trace_targets` declares a target minting StR validation-criterion ids from the `Validation Criteria` table, and declares none for IT or US — whose criteria are list items and headings, which a `section`+`id_column` target cannot mint. | Test (TC-074) |
 | FR-004-AC-19 | The `interface-acceptance-criterion` target declares `required: false`, so a corpus with no `interface` documents or an `interface` document without an Acceptance Criteria section is healthy; and an `interface_NNN-AC-N` id resolves everywhere an `FR`/`NFR` acceptance-criterion id already does — `inspection-obligation`, `traces-to`, the `Traces To` column check, the declared `implements` forms, and a new `interface-verification` reference covering its own `Verification` column. | Test (TC-147) |
-| FR-004-AC-20 | A `constraint` trace target is declared: archetype `FR`, section `Constraints`, `id_column: ID`, the same `exclude` glob set and evidence posture (`source`, not `reference_only`) as `acceptance-criterion`. `constraint` is added to the `targets` of `traces-to` and `inspection-obligation`. `quire coverage --json` over this repository mints `FR-NNN-CON-N` rows among `minted_targets`, and every `-CON-` reference already authored in `spec/tests.md`'s `Traces To` column resolves rather than reporting `dangling-trace-reference`. | Test |
+| FR-004-AC-20 | A `constraint` trace target is declared: archetype `FR`, section `Constraints`, `id_column: ID`, the same `exclude` glob set and evidence posture (`source`, not `reference_only`) as `acceptance-criterion`. `constraint` is added to the `targets` of `traces-to` and `inspection-obligation`. `quire coverage --json` over this repository mints `FR-NNN-CON-N` rows among `minted_targets`, and no authored `-CON-` reference in this repository reports `dangling-trace-reference`. | Test |
 | FR-004-AC-21 | A `lint_rules` entry (`table_column_values`, `severity: warning`) scoped to `FR`/`NFR`/`interface` requires the `Acceptance Criteria` table's `Verification` column to hold one of the four IADT classes (`Test`/`Inspection`/`Analysis`/`Demonstration`), a `verification_catalog` method id or an explicitly declared `vocabularies.retired` token, with no trailing `TC-…`/`IT-…` id. `quire lint --module <this module>` over a fixture document whose `Verification` cell reads `Test (TC-999)` reports a warning-severity finding naming the id; a cell naming a bare class or a bare catalog method id (e.g. `property-based-testing`) raises nothing; the rule is advisory, evaluated only by `quire lint`, and `quire validate` does not evaluate `lint_rules` at all. The `verification`/`nfr-verification`/`interface-verification` document references are unchanged. | Test |
 | FR-004-AC-22 | The lint rule's `allowed` set is exactly the four IADT classes union every key of the manifest's `verification_catalog` union the manifest's `traceability.vocabularies.retired` tokens — derived, not hand-maintained: a test loads both and asserts set equality, so an entry added to the catalog and the lint rule's `allowed` list cannot drift apart. `Eval` and `Manual` (`traceability.vocabularies.test_type` values, not catalog keys) are absent from `allowed`. | Test |
 | FR-004-AC-23 | The model declares exactly `vocabularies.retired: [Withdrawn]`, disjoint from the verification catalog, test types and `no_source_symbol`. The existing retired Status marker remains `⛔`. The Verification lint rule accepts the declared retirement token and still rejects `Planned` and misspelled retirement values; it does not classify them as retirement. | Test |
@@ -265,6 +267,7 @@ modules can version apart.
 | FR-004-AC-38 | `trace_tags.formalizes` declares exactly one form, `qsl-formalizes-comment`, with `language: qsl`, `syntax: comment`, pattern `^//\s*formalizes:\s*(.*)$` and template `// formalizes: {ids}`. | Test (TC-227) |
 | FR-004-AC-39 | The pattern captures the id list of `// formalizes: FR-012, FR-012-AC-3` as `FR-012, FR-012-AC-3` and of `// formalizes: ix://agent-ix/quire-rs/FR-001` as that qualified id, matches none of `formalizes: FR-001` (no `//`), `//formalizes FR-001` (no colon), `// verifies: FR-001` and `/// formalizes: FR-001`, and matches `// formalizes:`, `// formalizes:   ` and `// formalizes: ,` with an empty or comma-only capture. | Test (TC-228) |
 | FR-004-AC-40 | No form with `language: qsl` appears under `trace_tags.markers` or `trace_tags.implements`, no form of another language appears under `trace_tags.formalizes`, and no form name occurs in two of the three lists. | Test (TC-229) |
+| FR-004-AC-41 | `trace_tags` contains only the supported `markers`, `implements`, and `formalizes` declarations, so Quire accepts the module manifest without unknown fields. | Test (TC-250) |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.

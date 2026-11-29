@@ -232,11 +232,11 @@ def test_matrix_entries_are_not_enumerated_per_filename(traceability: dict) -> N
     ), f"one entry per table kind, not per filename: {matrix_entries}"
 
 
-@pytest.mark.trace("TC-030", "FR-004-AC-3")
+@pytest.mark.trace("FR-004-AC-3")
 def test_one_templated_marker_per_language(traceability: dict) -> None:
-    """TC-030 (FR-004-AC-3): a marker without a `template` yields no migration
-    suggestion — FR-051 emits one only "where the equivalent marker is
-    derivable", and the template is what makes it derivable."""
+    """FR-004-AC-3: a marker without a `template` yields no migration suggestion
+    — FR-051 emits one only "where the equivalent marker is derivable", and the
+    template is what makes it derivable."""
     markers = traceability["trace_tags"]["markers"]
     by_language = {m["language"]: m for m in markers}
 
@@ -248,18 +248,69 @@ def test_one_templated_marker_per_language(traceability: dict) -> None:
         re.compile(marker["pattern"])
 
 
-@pytest.mark.trace("FR-004-AC-3")
+@pytest.mark.trace(
+    "FR-004-AC-3",
+)
+def test_python_trace_marker_pattern_accepts_black_wrapped_trailing_comma(
+    traceability: dict,
+) -> None:
+    marker = next(
+        form
+        for form in traceability["trace_tags"]["markers"]
+        if form["language"] == "python"
+    )
+    pattern = re.compile(marker["pattern"])
+    wrapped = (
+        "@pytest.mark.trace(\n"
+        '    "FR-004-AC-3",\n'
+        ")\n"
+        "def test_wrapped():\n"
+        "    pass\n"
+    )
+    match = pattern.search(wrapped)
+    assert match is not None
+    assert re.findall(r'"([^"]+)"', match.group(1)) == ["FR-004-AC-3"]
+
+    control = '@pytest.mark.trace("FR-004-AC-3")\ndef test_inline():\n    pass\n'
+    control_match = pattern.search(control)
+    assert control_match is not None
+    assert re.findall(r'"([^"]+)"', control_match.group(1)) == ["FR-004-AC-3"]
+
+
+@pytest.mark.trace("TC-030", "FR-004-AC-3")
 def test_shell_marker_is_a_comment_form_gated_by_entry_paths(
     traceability: dict,
 ) -> None:
-    """FR-004-AC-3 (quire-rs FR-051-AC-38, AC-42, AC-43): shell has no attribute
-    syntax, so its canonical marker is a `#` comment, and only a script under an
-    `entry_paths` glob may bind."""
+    """TC-030 (FR-004-AC-3, quire-rs FR-051-AC-38, AC-42, AC-43): shell has no
+    attribute syntax, so its canonical marker is a `#` comment, and only a
+    script under an `entry_paths` glob may bind."""
     (form,) = [
         m for m in traceability["trace_tags"]["markers"] if m["language"] == "shell"
     ]
     assert form["syntax"] == "comment"
-    assert form["entry_paths"] == ["scripts/audits/**/*.sh"]
+    assert form["entry_paths"] == [
+        "scripts/audits/**/*.sh",
+        "selftest/**/run.sh",
+    ]
+    in_scope = [
+        "scripts/audits/trace/trace-check.sh",
+        "selftest/coverage/run.sh",
+    ]
+    out_of_scope = ["src/bin/production-check.sh", "scripts/deploy.sh"]
+    assert all(
+        any(
+            pathlib.PurePosixPath(path).match(pattern)
+            for pattern in form["entry_paths"]
+        )
+        for path in in_scope
+    )
+    assert all(
+        not any(
+            pathlib.PurePosixPath(path).match(pattern)
+            for pattern in form["entry_paths"]
+        )
+        for path in out_of_scope
+    )
     match = re.search(form["pattern"], "# trace: FR-024-AC-9, TC-502")
     assert match and match.group(1) == "FR-024-AC-9, TC-502"
     assert not re.search(form["pattern"], "# trace is not a tag")
@@ -812,8 +863,7 @@ def test_quire_matrix_computes_criterion_coverage_without_status(
     assert len(criteria) == 1, "the criterion must appear once in the computed matrix"
     assert criteria[0]["status"] == "tagged"
     assert any(
-        binder["qualified_name"] == "test_example"
-        for binder in criteria[0]["binders"]
+        binder["qualified_name"] == "test_example" for binder in criteria[0]["binders"]
     )
 
 
@@ -1224,3 +1274,25 @@ def test_formalizes_is_the_only_list_holding_qsl_forms(traceability: dict) -> No
         f["name"] for key in ("markers", "implements", "formalizes") for f in tags[key]
     ]
     assert len(names) == len(set(names))
+
+
+class TestSupportedTraceTagDeclarations:
+    """The module declares only trace-tag fields supported by Quire."""
+
+    @pytest.mark.trace("TC-250", "FR-004-AC-41")
+    def test_trace_tags_have_only_supported_lists(self, traceability: dict) -> None:
+        """A current Quire manifest has no retired trace-tag fields.
+
+        Assumptions:
+          - The fixture is the checked-in module's traceability declaration.
+          - Quire recognizes markers, implements, and formalizes as trace-tag lists.
+
+        Criteria:
+          - Each supported list is present.
+          - No unsupported or retired trace-tag field is present.
+        """
+        assert set(traceability["trace_tags"]) == {
+            "markers",
+            "implements",
+            "formalizes",
+        }

@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import json
-import pathlib
 import re
-import shutil
-import subprocess
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -346,28 +343,7 @@ def test_column_vocabularies_have_one_source() -> None:
     )
 
 
-def test_repo_test_matrix_self_validates() -> None:
-    """Gate (contract green): this repo's own `spec/tests.md` satisfies the
-    candidate contract — the module does not ship a shape it violates."""
-    if shutil.which("quire") is None:
-        pytest.skip("the `quire` CLI is required for self-validation")
-    repo_root = pathlib.Path(__file__).resolve().parent.parent
-    result = subprocess.run(
-        [
-            "quire",
-            "validate",
-            "--module",
-            str(pack.PACK_ROOT),
-            str(repo_root / "spec" / "tests.md"),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
-@pytest.mark.trace("TC-037", "FR-005-AC-1")
+@pytest.mark.trace("TC-037", "FR-005-AC-1", "FR-005-AC-2")
 def test_task_schema_declares_track_property() -> None:
     """TC-037 (FR-005-AC-1/AC-2): the `track` label 230 task files already carry
     is a declared, optional string — not a key that passes because

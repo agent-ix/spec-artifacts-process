@@ -106,14 +106,6 @@ artifact_types:
   body_extraction:
     yield_pattern:
       match:
-        feature_assessments:
-          from: table_row
-          under_section: Feature assessments
-          required: true
-          multiple: true
-          assert:
-            columns: [Requirement, Failure mode, Detection]
-            min_rows: 1
         rationale: {from: section_body, after_heading: Rationale, required: true}
         assurance_activities:
           from: table_row
@@ -1267,6 +1259,7 @@ traceability:
     id_column: ID
     required: false
     evidence: reference-only
+    required_references: [role-objective-metrics]
   - name: role-objective
     archetype: RoleSpec
     exclude: ['tests/**', 'tests_integration/**', 'fixtures/**']
@@ -1287,6 +1280,11 @@ traceability:
     section: Evaluations
     id_column: ID
     required: false
+    parent_target: role-rule
+    parent_id_column: Rule
+    all_children_value_warning:
+      column: Method
+      value: judgement
   - name: rubric-check
     archetype: Rubric
     exclude: ['tests/**', 'tests_integration/**', 'fixtures/**']
@@ -1294,6 +1292,16 @@ traceability:
     id_column: ID
     required: false
     evidence: reference-only
+  table_assertions:
+  - kind: unique_ids
+    name: unique-role-metric-ids
+    target: role-metric
+  - kind: all_pairs_unequal
+    name: metric-query-differs-from-evaluation-query
+    left_target: role-metric
+    left_column: Query
+    right_target: role-evaluation
+    right_column: Query or rubric
   # Requirement documents stay archetype-bound — but archetype binding requires
   # scope exclusion, because fixtures are legitimately typed. A test fixture
   # that exercises the `FR` contract *is* `type: FR`; that is what makes it a
@@ -1328,16 +1336,6 @@ traceability:
   # so such a cell contributes its first token only. The row is still backed
   # when that token is backed; it just under-counts the rest.
   document_references:
-  - name: feature-assessment-requirement
-    archetype: FeatureRiskRating
-    exclude: ['tests/**', 'tests_integration/**', 'fixtures/**']
-    section: Feature assessments
-    column: Requirement
-    row_id_column: Requirement
-    pattern: '\b(FR-[0-9]{3})\b'
-    targets: [requirement-document]
-    expand_ranges: false
-    strip_annotations: false
   # An inspection names the obligation it discharges. Reusing the existing
   # criterion targets means a typo in that cell dangles like any other broken
   # reference, instead of recording an act against nothing (#34).
@@ -1533,7 +1531,7 @@ traceability:
       template: '#[trace({ids})]'
     - name: pytest-trace-marker
       language: python
-      pattern: '@pytest\.mark\.trace\(((?:\s*"[^"]*"\s*,?)+)\)'
+      pattern: '@pytest\.mark\.trace\(((?:\s*"[^"]*"\s*,?)+)\s*\)'
       template: '@pytest.mark.trace({ids})'
     - name: ts-trace-helper
       language: typescript
@@ -1544,8 +1542,8 @@ traceability:
     # nodes (quire-rs FR-051-AC-40..42). Only a script's `entry_point` binds, and
     # only where its path matches `entry_paths` (AC-38): a production script
     # that merely mentions a requirement in a comment verifies nothing. The
-    # globs name the audit scripts, which are tests of the repo in all but
-    # extension. A marker that binds nothing is reported (AC-44), not dropped.
+    # globs name audit scripts and selftest run scripts. A marker that binds
+    # nothing is reported (AC-44), not dropped.
     - name: shell-trace-comment
       language: shell
       syntax: comment
@@ -1553,6 +1551,7 @@ traceability:
       template: '# trace: {ids}'
       entry_paths:
       - 'scripts/audits/**/*.sh'
+      - 'selftest/**/run.sh'
     # ── implements: what code a requirement is ABOUT (quire-rs FR-062) ──
     #
     # A SEPARATE list from `markers`, and the separation is the whole point:

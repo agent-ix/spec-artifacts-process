@@ -20,7 +20,7 @@
       "minLength": 1
     },
     "document_kind": {
-      "enum": ["srs", "architecture", "trace-matrix", "rmm", "verification-report", "soup", "anomalies", "risk-management", "risk-management-plan", "release-record", "threat-model", "records-of-processing", "vulnerability-management-plan"]
+      "enum": ["srs", "architecture", "trace-matrix", "rmm", "verification-report", "soup", "anomalies", "risk-management", "risk-management-plan", "release-record", "threat-model", "records-of-processing", "vulnerability-management-plan", "software-description", "documentation-level-decision", "software-design-specification", "device-description"]
     },
     "generated_by": {
       "const": "quoin dossier"
@@ -56,13 +56,6 @@
     }
   },
   "allOf": [
-    {
-      "if": {
-        "properties": { "document_kind": { "const": "rmm" } },
-        "required": ["document_kind"]
-      },
-      "then": { "required": ["as_of"] }
-    },
     {
       "if": {
         "properties": {

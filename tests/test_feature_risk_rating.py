@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import shlex
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -32,7 +36,7 @@ def rating(scope: str, verb: str) -> dict:
         "type": "FeatureRiskRating",
         "scope": scope,
         "rating": "not_high_process_risk",
-        "rated_by": "Named Reviewer",
+        "status": "proposed",
         "relationships": [],
     }
     if scope == "supplier":
@@ -51,10 +55,217 @@ def rating(scope: str, verb: str) -> dict:
     return document
 
 
+EA_RELEASE = os.environ.get("EA_TEST_RELEASE", "0.11.0")
+
+
+def engineering_assurance_binary() -> str:
+    """Require the released EA binary used by this cross-repository contract."""
+    configured = os.environ.get("EA_TEST_BINARY")
+    binary = configured or shutil.which("engineering-assurance")
+    assert binary, (
+        "EA_TEST_BINARY must name the released Engineering Assurance binary "
+        "used by the FR-027 Process integration tests."
+    )
+    version = subprocess.run(
+        [binary, "--version"], capture_output=True, text=True, check=False
+    )
+    assert version.returncode == 0, version.stderr
+    assert version.stdout.strip() == f"engineering-assurance {EA_RELEASE}", (
+        f"FR-027 integration tests require released EA {EA_RELEASE}; "
+        f"got {version.stdout.strip()!r} from {binary}"
+    )
+    return binary
+
+
+def run_git(repository: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run one Git operation in a fixture repository and retain its output."""
+    environment = os.environ.copy()
+    environment.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+    environment.pop("GIT_DIR", None)
+    return subprocess.run(
+        ["git", *args],
+        cwd=repository,
+        capture_output=True,
+        text=True,
+        env=environment,
+        check=False,
+    )
+
+
+def rating_markdown(*, rating_id: str, scope: str, status: str, rated_by: str) -> str:
+    """Render the minimal schema-valid rating record used by the CLI fixtures."""
+    document = rating(scope, "rates_feature" if scope == "supplier" else "re_rates")
+    document["id"] = rating_id
+    document["status"] = status
+    document["rated_by"] = rated_by
+    return f"---\n{json.dumps(document, indent=2)}\n---\n\n# Rating\n"
+
+
+def signed_rating_repository(
+    tmp_path: Path,
+    *,
+    status: str = "accepted",
+    signed: bool = True,
+    include_trailer: bool = True,
+    meaning_trailer: str = "Signed-off-meaning: feature-risk-rating-accepted",
+    allowed_principal: str = "alice@example.test",
+    map_signing_key: bool = True,
+    scopes: tuple[str, ...] = ("supplier",),
+) -> tuple[Path, Path]:
+    """Create a repository whose rating commit exercises EA's real CLI path."""
+    repository = tmp_path / "rating-repo"
+    (repository / "spec/validation").mkdir(parents=True)
+    key = tmp_path / "signing-key"
+    other_key = tmp_path / "other-key"
+    for key_path in (key, other_key):
+        generated = subprocess.run(
+            ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert generated.returncode == 0, generated.stderr
+
+    allowed_signers = tmp_path / "allowed_signers"
+    mapped_key = key if map_signing_key else other_key
+    public_key = mapped_key.with_suffix(".pub").read_text().split()
+    allowed_signers.write_text(
+        f'{allowed_principal} namespaces="git" {public_key[0]} {public_key[1]}\n'
+    )
+
+    initialized = run_git(repository, "init", "-q", "-b", "main")
+    assert initialized.returncode == 0, initialized.stderr
+    for name, value in (
+        ("user.name", "Rating Test"),
+        ("user.email", "rating@example.test"),
+        ("gpg.format", "ssh"),
+        ("user.signingkey", str(key)),
+        ("gpg.ssh.allowedSignersFile", str(allowed_signers)),
+    ):
+        configured = run_git(repository, "config", name, value)
+        assert configured.returncode == 0, configured.stderr
+
+    for index, scope in enumerate(scopes, start=1):
+        rating_path = repository / f"spec/validation/FRR-{index:03}.md"
+        rating_path.write_text(
+            rating_markdown(
+                rating_id=f"FRR-{index:03}",
+                scope=scope,
+                status=status,
+                rated_by="alice@example.test",
+            )
+        )
+    staged = run_git(repository, "add", "spec/validation")
+    assert staged.returncode == 0, staged.stderr
+
+    commit_args = ["commit", "--quiet", "-m", "rating proposal"]
+    if signed:
+        commit_args.insert(2, "-S")
+    if include_trailer:
+        commit_args.extend(["-m", meaning_trailer])
+    committed = run_git(repository, *commit_args)
+    assert committed.returncode == 0, committed.stderr
+    return repository, allowed_signers
+
+
+def run_rating_acceptance(
+    repository: Path, allowed_signers: Path
+) -> tuple[subprocess.CompletedProcess[str], dict]:
+    """Invoke released EA and return its command status and protocol result."""
+    request = {
+        "protocol": "engineering-assurance.rating-acceptance-request/v1",
+        "repository": str(repository.resolve()),
+        "allowed_signers": str(allowed_signers.resolve()),
+    }
+    output = subprocess.run(
+        [
+            engineering_assurance_binary(),
+            "rating-acceptance",
+            "--request",
+            json.dumps(request),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    result = json.loads(output.stdout)
+    assert result["protocol"] == "engineering-assurance.rating-acceptance-result/v1"
+    return output, result
+
+
+def install_verifier_process_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, failure: str
+) -> tuple[Path, Path]:
+    """Exercise the released EA CLI with a real verifier-child process failure."""
+    released = Path(engineering_assurance_binary())
+    executable = tmp_path / "engineering-assurance"
+    shutil.copy2(released, executable)
+    executable.chmod(0o755)
+
+    real_git = shutil.which("git")
+    assert real_git, "Git is required by the released rating-acceptance command"
+    bin_directory = tmp_path / "bin"
+    bin_directory.mkdir()
+    calls = tmp_path / "git-calls.log"
+    timeout_completed = tmp_path / "verifier-timeout-shim-completed"
+    shim = bin_directory / "git"
+    lines = [
+        "#!/bin/sh\n",
+        f"printf '%s\\n' \"$*\" >>{shlex.quote(str(calls))}\n",
+    ]
+    if failure == "unexpected-exit":
+        lines.extend(
+            [
+                'case " $* " in\n',
+                '  *" verify-commit "*) kill -KILL "$PPID"; exit 0 ;;\n',
+                "esac\n",
+            ]
+        )
+    elif failure == "timeout":
+        lines.extend(
+            [
+                'case " $* " in\n',
+                '  *" verify-commit "*) sleep 90; '
+                f"touch {shlex.quote(str(timeout_completed))}; exit 0 ;;\n",
+                "esac\n",
+            ]
+        )
+    elif failure == "malformed-output":
+        lines.extend(
+            [
+                'case " $* " in\n',
+                '  *"--format=%G?%x00%GF%x00%GS"*) '
+                'printf "not-a-verifier-record\\n"; exit 0 ;;\n',
+                "esac\n",
+            ]
+        )
+    lines.extend(
+        [
+            f'{shlex.quote(real_git)} "$@"\n',
+            "status=$?\n",
+        ]
+    )
+    if failure == "cannot-start":
+        lines.extend(
+            [
+                'if [ "$1" = status ] && [ "$status" -eq 0 ]; then\n',
+                f"  chmod 000 {shlex.quote(str(executable))}\n",
+                "fi\n",
+            ]
+        )
+    lines.append('exit "$status"\n')
+    shim.write_text("".join(lines))
+    shim.chmod(0o755)
+
+    monkeypatch.setenv("EA_TEST_BINARY", str(executable))
+    monkeypatch.setenv("PATH", f"{bin_directory}:{os.environ['PATH']}")
+    return executable, calls
+
+
 class TestFeatureRiskRating:
     """Tests for IntendedUse and FeatureRiskRating module contracts."""
 
-    @pytest.mark.trace("FR-025-AC-1", "FR-025-AC-4", "FR-026-AC-5")
+    @pytest.mark.trace("FR-025-AC-1", "FR-025-AC-4", "FR-025-AC-17", "FR-026-AC-5")
     @pytest.mark.parametrize(
         ("scope", "verb"),
         [("supplier", "rates_feature"), ("adopter", "re_rates")],
@@ -69,7 +280,7 @@ class TestFeatureRiskRating:
         Criteria:
             Supplier `rates_feature` and adopter `re_rates` metadata validate.
 
-        Trace: FR-025-AC-1, FR-025-AC-4, FR-026-AC-5
+        Trace: FR-025-AC-1, FR-025-AC-4, FR-025-AC-17, FR-026-AC-5
         """
         validator = Draft202012Validator(
             frontmatter_schema("feature-risk-rating-frontmatter.schema.json")
@@ -98,6 +309,405 @@ class TestFeatureRiskRating:
         )
         assert list(validator.iter_errors(rating(scope, verb)))
 
+    @pytest.mark.trace("FR-025-AC-17")
+    def test_proposed_and_accepted_ratings_have_consistent_authorship(self) -> None:
+        """Reject named proposals and require identity for accepted ratings.
+
+        Assumptions:
+            Scope and relationships are otherwise valid supplier metadata.
+        Criteria:
+            Proposed ratings reject `rated_by`; accepted ratings require it.
+
+        Trace: FR-025-AC-17
+        """
+        validator = Draft202012Validator(
+            frontmatter_schema("feature-risk-rating-frontmatter.schema.json")
+        )
+        proposed = rating("supplier", "rates_feature")
+        assert list(validator.iter_errors(proposed)) == []
+
+        proposed_with_rater = rating("supplier", "rates_feature")
+        proposed_with_rater["rated_by"] = "Allowed Principal"
+        assert list(validator.iter_errors(proposed_with_rater))
+
+        accepted_without_rater = rating("supplier", "rates_feature")
+        accepted_without_rater["status"] = "accepted"
+        assert list(validator.iter_errors(accepted_without_rater))
+
+        accepted = rating("supplier", "rates_feature")
+        accepted["status"] = "accepted"
+        accepted["rated_by"] = "Allowed Principal"
+        assert list(validator.iter_errors(accepted)) == []
+
+    @pytest.mark.trace("FR-027-AC-1", "FR-027-AC-7")
+    def test_released_ea_accepts_a_mapped_signed_rating_with_exact_meaning(
+        self, tmp_path: Path
+    ) -> None:
+        """Accept an accepted rating through the released EA command.
+
+        Assumptions:
+            The fixture commit is SSH-signed by the principal named in the
+            allowed-signers file and carries the exact acceptance trailer.
+        Criteria:
+            EA reports accepted only for the matching mapped signer and exact
+            trailer, using the versioned rating-acceptance result protocol.
+
+        Trace: FR-027-AC-1, FR-027-AC-7
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 0, output.stderr
+        assert len(result["results"]) == 1
+        assert result["results"][0]["status"] == "accepted"
+        assert result["results"][0]["reason"] is None
+        assert result["results"][0]["commit"]
+
+    @pytest.mark.trace("FR-027-AC-14")
+    @pytest.mark.skipif(
+        EA_RELEASE != "0.11.1",
+        reason="proposed-rating rejection requires Engineering Assurance 0.11.1",
+    )
+    def test_released_ea_does_not_accept_a_signed_proposed_rating(
+        self, tmp_path: Path
+    ) -> None:
+        """A valid signer and trailer cannot make a proposal accepted.
+
+        Assumptions:
+            The proposal's commit is signed by its mapped principal and has
+            the exact acceptance trailer; only the rating status is proposed.
+        Criteria:
+            The released EA command reports `not_accepted` with
+            `status_proposed` even when the signature evidence is valid.
+
+        Trace: FR-027-AC-14
+        """
+        repository, allowed_signers = signed_rating_repository(
+            tmp_path, status="proposed"
+        )
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "status_proposed"
+        assert result["results"][0]["commit"]
+
+    @pytest.mark.trace("FR-027-AC-5", "FR-027-AC-15")
+    def test_released_ea_acceptance_requires_matching_signer_and_exact_trailer(
+        self, tmp_path: Path
+    ) -> None:
+        """Require matching signer identity and meaning for an accepted rating.
+
+        Assumptions:
+            The positive case is accepted; each negative case changes only the
+            verified principal or the commit's meaning trailer.
+        Criteria:
+            A mismatched signer or a non-exact trailer makes an accepted
+            rating not_accepted.
+
+        """
+        valid_repo, valid_signers = signed_rating_repository(tmp_path / "valid")
+        valid_output, valid_result = run_rating_acceptance(valid_repo, valid_signers)
+        assert valid_output.returncode == 0, valid_output.stderr
+        assert valid_result["results"][0]["status"] == "accepted"
+
+        mismatch_repo, mismatch_signers = signed_rating_repository(
+            tmp_path / "mismatch", allowed_principal="bob@example.test"
+        )
+        mismatch_output, mismatch_result = run_rating_acceptance(
+            mismatch_repo, mismatch_signers
+        )
+        assert mismatch_output.returncode == 1, mismatch_output.stderr
+        assert mismatch_result["results"][0]["status"] == "not_accepted"
+        assert mismatch_result["results"][0]["reason"] == "principal_mismatch"
+
+        trailer_repo, trailer_signers = signed_rating_repository(
+            tmp_path / "trailer", include_trailer=False
+        )
+        trailer_output, trailer_result = run_rating_acceptance(
+            trailer_repo, trailer_signers
+        )
+        assert trailer_output.returncode == 1, trailer_output.stderr
+        assert trailer_result["results"][0]["status"] == "not_accepted"
+        assert trailer_result["results"][0]["reason"] == "meaning_missing"
+
+        wrong_trailer_repo, wrong_trailer_signers = signed_rating_repository(
+            tmp_path / "wrong-trailer",
+            meaning_trailer="Signed-off-meaning: feature-risk-rating-approved",
+        )
+        wrong_trailer_output, wrong_trailer_result = run_rating_acceptance(
+            wrong_trailer_repo, wrong_trailer_signers
+        )
+        assert wrong_trailer_output.returncode == 1, wrong_trailer_output.stderr
+        assert wrong_trailer_result["results"][0]["status"] == "not_accepted"
+        assert wrong_trailer_result["results"][0]["reason"] == "meaning_missing"
+
+    @pytest.mark.trace("FR-027-AC-2")
+    def test_released_ea_refuses_an_unsigned_rating_commit(
+        self, tmp_path: Path
+    ) -> None:
+        """Report an unsigned rating commit as not accepted.
+
+        Assumptions:
+            The rating is committed without an SSH signature.
+        Criteria:
+            The released command exits 1 and names the unsigned condition.
+
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path, signed=False)
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unsigned"
+
+    @pytest.mark.trace("FR-027-AC-3")
+    def test_released_ea_refuses_a_signature_without_a_mapped_principal(
+        self, tmp_path: Path
+    ) -> None:
+        """Report a valid signature from an unmapped key as not accepted.
+
+        Assumptions:
+            Allowed-signers maps a different key from the one that signed the
+            rating commit.
+        Criteria:
+            The released command names the signer mapping failure.
+
+        """
+        repository, allowed_signers = signed_rating_repository(
+            tmp_path, map_signing_key=False
+        )
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "signer_unmapped"
+
+    @pytest.mark.trace("FR-027-AC-4")
+    def test_released_ea_refuses_a_mapped_principal_that_differs_from_rated_by(
+        self, tmp_path: Path
+    ) -> None:
+        """Refuse a valid signature mapped to the wrong named principal.
+
+        Assumptions:
+            The signature key is trusted but allowed-signers maps it to Bob;
+            the rating names Alice in `rated_by`.
+        Criteria:
+            EA reports not_accepted with the principal mismatch reason.
+
+        """
+        repository, allowed_signers = signed_rating_repository(
+            tmp_path, allowed_principal="bob@example.test"
+        )
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "principal_mismatch"
+
+    @pytest.mark.trace("FR-027-AC-5")
+    def test_released_ea_refuses_a_signed_rating_without_the_exact_trailer(
+        self, tmp_path: Path
+    ) -> None:
+        """Refuse an otherwise valid signed rating without its meaning trailer.
+
+        Assumptions:
+            The rating commit is signed by the mapped `rated_by` principal.
+        Criteria:
+            EA reports not_accepted with reason `meaning_missing`.
+
+        """
+        repository, allowed_signers = signed_rating_repository(
+            tmp_path, include_trailer=False
+        )
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "meaning_missing"
+
+    @pytest.mark.trace("FR-027-AC-6")
+    def test_released_ea_uses_the_same_signature_conditions_for_both_scopes(
+        self, tmp_path: Path
+    ) -> None:
+        """Apply one mapped signed commit to supplier and adopter ratings.
+
+        Assumptions:
+            Both rating records are in one commit signed by the shared named
+            principal with the required trailer.
+        Criteria:
+            EA accepts both scopes, and the schema stores no commit identity.
+
+        """
+        repository, allowed_signers = signed_rating_repository(
+            tmp_path, scopes=("supplier", "adopter")
+        )
+        output, result = run_rating_acceptance(repository, allowed_signers)
+        schema = frontmatter_schema("feature-risk-rating-frontmatter.schema.json")
+
+        assert output.returncode == 0, output.stderr
+        assert [item["status"] for item in result["results"]] == [
+            "accepted",
+            "accepted",
+        ]
+        assert not {"commit_id", "digest"} & set(schema["properties"])
+
+        adopter_path = repository / "spec/validation/FRR-002.md"
+        adopter_path.write_text(
+            adopter_path.read_text().replace(
+                '"rated_by": "alice@example.test"',
+                '"rated_by": "bob@example.test"',
+            )
+        )
+        staged = run_git(repository, "add", "spec/validation/FRR-002.md")
+        assert staged.returncode == 0, staged.stderr
+        committed = run_git(
+            repository,
+            "commit",
+            "--quiet",
+            "-S",
+            "-m",
+            "update adopter rating",
+            "-m",
+            "Signed-off-meaning: feature-risk-rating-accepted",
+        )
+        assert committed.returncode == 0, committed.stderr
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert [item["status"] for item in result["results"]] == [
+            "accepted",
+            "not_accepted",
+        ]
+        assert result["results"][1]["reason"] == "principal_mismatch"
+
+    @pytest.mark.trace("FR-027-AC-11")
+    def test_released_ea_fails_closed_for_unavailable_and_malformed_signers(
+        self, tmp_path: Path
+    ) -> None:
+        """Never accept when allowed-signers input is missing or malformed.
+
+        Assumptions:
+            The rating itself is signed-valid and carries the exact trailer.
+        Criteria:
+            Missing and malformed allowed-signers inputs both produce
+            not_accepted, never a successful FR-037 invalid-input response.
+
+        """
+        for malformed in (False, True):
+            case = tmp_path / ("malformed" if malformed else "missing")
+            case.mkdir()
+            repository, allowed_signers = signed_rating_repository(case)
+            if malformed:
+                allowed_signers.write_text("this is not an allowed-signers entry\n")
+            else:
+                allowed_signers.unlink()
+
+            output, result = run_rating_acceptance(repository, allowed_signers)
+
+            assert output.returncode == 1, output.stderr
+            assert result["results"][0]["status"] == "not_accepted"
+
+        unreadable_case = tmp_path / "unreadable"
+        repository, allowed_signers = signed_rating_repository(unreadable_case)
+        allowed_signers.chmod(0)
+        unreadable = allowed_signers
+        if os.access(unreadable, os.R_OK):
+            unreadable = Path("/proc/kcore")
+        assert (
+            unreadable.is_file()
+        ), "no unreadable allowed-signers fixture is available"
+        assert not os.access(
+            unreadable, os.R_OK
+        ), "the unreadable allowed-signers fixture is readable in this environment"
+        output, result = run_rating_acceptance(repository, unreadable)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+
+    @pytest.mark.trace("FR-027-AC-8")
+    def test_released_ea_fails_closed_when_verifier_process_cannot_start(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A verifier child that becomes unavailable is reported not_accepted."""
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        executable, calls = install_verifier_process_failure(
+            tmp_path, monkeypatch, failure="cannot-start"
+        )
+
+        try:
+            output, result = run_rating_acceptance(repository, allowed_signers)
+        finally:
+            executable.chmod(0o755)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+        assert "status --porcelain" in calls.read_text()
+        assert "verify-commit" not in calls.read_text()
+
+    @pytest.mark.trace("FR-027-AC-9")
+    def test_released_ea_fails_closed_when_verifier_process_exits_unexpectedly(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A verifier child killed during signature verification is not accepted."""
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        _, calls = install_verifier_process_failure(
+            tmp_path, monkeypatch, failure="unexpected-exit"
+        )
+
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+        assert "verify-commit" in calls.read_text()
+
+    @pytest.mark.trace("FR-027-AC-9")
+    def test_released_ea_fails_closed_when_verifier_process_times_out(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A verifier child that exceeds the release timeout is not accepted."""
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        _, calls = install_verifier_process_failure(
+            tmp_path, monkeypatch, failure="timeout"
+        )
+
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+        assert "verify-commit" in calls.read_text()
+        assert not (tmp_path / "verifier-timeout-shim-completed").exists()
+
+    @pytest.mark.trace("FR-027-AC-10")
+    def test_released_ea_fails_closed_for_unparseable_verifier_output(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A successful Git process with malformed verifier fields is refused.
+
+        Assumptions:
+            The rating commit is signed and the real EA command uses the
+            captured Git verifier process for its signature evidence.
+        Criteria:
+            Unparseable verifier output never produces an accepted rating.
+
+        Trace: FR-027-AC-10
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        _, calls = install_verifier_process_failure(
+            tmp_path, monkeypatch, failure="malformed-output"
+        )
+
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+        assert "--format=%G?%x00%GF%x00%GS" in calls.read_text()
+
     @pytest.mark.trace("FR-025-AC-8", "FR-025-AC-9", "FR-025-AC-11", "FR-025-AC-16")
     def test_supplier_intended_use_is_one_typed_relationship(self) -> None:
         """Require a supplier rating to link to its IntendedUse artifact.
@@ -118,12 +728,14 @@ class TestFeatureRiskRating:
 
         missing = rating("supplier", "rates_feature")
         missing["relationships"] = [
-            edge for edge in missing["relationships"] if edge["type"] != "uses_intended_use"
+            edge
+            for edge in missing["relationships"]
+            if edge["type"] != "uses_intended_use"
         ]
         foreign = rating("supplier", "rates_feature")
-        foreign["relationships"][0]["target"] = (
-            "ix://agent-ix/spec-artifacts-process/FR-024"
-        )
+        foreign["relationships"][0][
+            "target"
+        ] = "ix://agent-ix/spec-artifacts-process/FR-024"
         duplicate = rating("supplier", "rates_feature")
         duplicate["relationships"].insert(1, duplicate["relationships"][0].copy())
 
@@ -132,26 +744,25 @@ class TestFeatureRiskRating:
         assert list(validator.iter_errors(duplicate))
 
     @pytest.mark.trace("FR-025-AC-3")
-    def test_supplier_rating_covers_two_existing_feature_targets(self, tmp_path: Path) -> None:
-        """Accept one assessment row for each of two existing feature targets.
+    def test_supplier_rating_covers_two_existing_feature_targets(
+        self, tmp_path: Path
+    ) -> None:
+        """Accept two existing feature targets without per-target tables.
 
         Assumptions:
             FR-009 and FR-024 exist in the loaded specification corpus.
         Criteria:
-            Two `rates_feature` edges and their two typed row references validate.
+            Two `rates_feature` edges validate without a Feature assessments section.
 
         Trace: FR-025-AC-3
         """
         content = (EXAMPLES_DIR / "FeatureRiskRating.md").read_text()
+        assert "## Feature assessments" not in content
         content = content.replace(
             "    type: rates_feature\n---",
             "    type: rates_feature\n"
             "  - target: ix://agent-ix/spec-artifacts-process/FR-024\n"
             "    type: rates_feature\n---",
-        ).replace(
-            "| FR-009 | An invalid schema may allow malformed records to appear valid. | Run schema validation against invalid and valid fixtures and inspect diagnostics. |",
-            "| FR-009 | An invalid schema may allow malformed records to appear valid. | Run schema validation against invalid and valid fixtures and inspect diagnostics. |\n"
-            "| FR-024 | An intended-use omission can hide a material operating limit. | Review the intended-use record and confirm the limit is stated. |",
         )
         path = tmp_path / "two-feature-rating.md"
         path.write_text(content)
@@ -198,7 +809,9 @@ class TestFeatureRiskRating:
         validator = Draft202012Validator(frontmatter_schema(schema_name))
         assert list(validator.iter_errors(document))
 
-    @pytest.mark.trace("FR-025-AC-6", "FR-025-AC-7", "NFR-003-AC-1")
+    @pytest.mark.trace(
+        "FR-025-AC-6", "FR-025-AC-7", "FR-025-AC-14", "NFR-003-AC-1", "NFR-003-M-1"
+    )
     def test_rating_is_human_authored_without_computed_fields(self) -> None:
         """Keep risk values person-authored and reject undeclared fields.
 
@@ -208,7 +821,7 @@ class TestFeatureRiskRating:
             Rating has no default, computed-risk fields are absent, and extra
             properties are rejected.
 
-        Trace: FR-025-AC-6, FR-025-AC-7, NFR-003-AC-1
+        Trace: FR-025-AC-6, FR-025-AC-7, NFR-003-AC-1, NFR-003-M-1
         """
         schema = frontmatter_schema("feature-risk-rating-frontmatter.schema.json")
         assert "default" not in schema["properties"]["rating"]
@@ -222,22 +835,56 @@ class TestFeatureRiskRating:
             "software_safety_class",
             "risk_acceptability",
         }
-        row_schema = frontmatter_schema("FeatureAssessmentRow.json")
-        assert set(row_schema["properties"]) == {
-            "requirement",
-            "failureMode",
-            "detection",
-            "line",
+        mappings = load_yaml_strict(
+            (REPO_ROOT / "spec_artifacts_process/mappings.yaml").read_text()
+        )
+        rating_mapping = mappings["models"]["FeatureRiskRating"]["properties"]
+        assert set(rating_mapping) == {
+            "id",
+            "title",
+            "type",
+            "scope",
+            "rating",
+            "status",
+            "ratedBy",
+            "intendedUse",
+            "relationships",
+            "provenance",
+            "rationale",
+            "assuranceActivities",
         }
+        assert "riskScore" not in rating_mapping
+        artifact = next(
+            item
+            for item in load_yaml_strict(MANIFEST_PATH.read_text())["artifact_types"]
+            if item["name"] == "FeatureRiskRating"
+        )
+        assert artifact["lint_rules_ref"] == []
+        assert set(artifact["body_extraction"]["yield_pattern"]["match"]) == {
+            "rationale",
+            "assurance_activities",
+        }
+        record_schema = json.loads((SCHEMAS_DIR / "FeatureRiskRating.json").read_text())
+        assert "featureAssessments" not in record_schema["properties"]
+        assert "failureMode" not in record_schema["properties"]
+        assert "detection" not in record_schema["properties"]
+        assert record_schema["unevaluatedProperties"] == {"not": {}}
+        assert "featureAssessments" not in json.loads(
+            (EXAMPLES_DIR / "FeatureRiskRating.record.json").read_text()
+        )
+        assert (
+            "## Feature assessments"
+            not in (SKELETONS_DIR / "FeatureRiskRating.md").read_text()
+        )
 
-    @pytest.mark.trace("FR-025-AC-2")
-    def test_invalid_rating_missing_rater_and_extra_fields_fail(self) -> None:
-        """Reject invalid enum values, missing identity and computed fields.
+    @pytest.mark.trace("FR-025-AC-2", "FR-025-AC-17")
+    def test_invalid_rating_missing_status_and_extra_fields_fail(self) -> None:
+        """Reject invalid enum values, missing status and computed fields.
 
         Assumptions:
             Each candidate begins as otherwise-valid supplier metadata.
         Criteria:
-            Invalid rating, absent named rater, and extra score each fail
+            Invalid rating, absent status, and extra score each fail
             frontmatter validation.
 
         Trace: FR-025-AC-2
@@ -247,13 +894,13 @@ class TestFeatureRiskRating:
         )
         invalid_value = rating("supplier", "rates_feature")
         invalid_value["rating"] = "medium"
-        missing_rater = rating("supplier", "rates_feature")
-        del missing_rater["rated_by"]
+        missing_status = rating("supplier", "rates_feature")
+        del missing_status["status"]
         computed_value = rating("supplier", "rates_feature")
         computed_value["score"] = 3
 
         assert list(validator.iter_errors(invalid_value))
-        assert list(validator.iter_errors(missing_rater))
+        assert list(validator.iter_errors(missing_status))
         assert list(validator.iter_errors(computed_value))
 
     @pytest.mark.trace("FR-024-AC-4", "FR-024-AC-6")
@@ -361,7 +1008,9 @@ class TestFeatureRiskRating:
         """
         functional = tmp_path / "spec" / "functional"
         functional.mkdir(parents=True)
-        source_fr = (REPO_ROOT / "spec/functional/FR-024-intended-use-archetype.md").read_text()
+        source_fr = (
+            REPO_ROOT / "spec/functional/FR-024-intended-use-archetype.md"
+        ).read_text()
         for number in range(1, 4):
             identifier = f"FR-{number:03d}"
             target = functional / f"{identifier}-feature.md"
@@ -381,15 +1030,21 @@ class TestFeatureRiskRating:
             (rating_dir / f"{record_id}.md").write_text(body)
 
         adopter = rating_template.replace("FRR-001", "FRR-003").replace(
-            "scope: supplier", "scope: adopter\nintended_use: Integrator production context"
+            "scope: supplier",
+            "scope: adopter\nintended_use: Integrator production context",
         )
-        adopter = adopter.replace(
-            "  - target: ix://agent-ix/spec-artifacts-process/IU-001\n    type: uses_intended_use\n",
-            "",
-        ).replace(
-            "ix://agent-ix/spec-artifacts-process/FR-009\n    type: rates_feature",
-            "ix://agent-ix/spec-artifacts-process/FRR-001\n    type: re_rates",
-        ).replace("FR-009", "FR-001")
+        adopter = (
+            adopter.replace(
+                "  - target: ix://agent-ix/spec-artifacts-process/IU-001\n"
+                "    type: uses_intended_use\n",
+                "",
+            )
+            .replace(
+                "ix://agent-ix/spec-artifacts-process/FR-009\n    type: rates_feature",
+                "ix://agent-ix/spec-artifacts-process/FRR-001\n    type: re_rates",
+            )
+            .replace("FR-009", "FR-001")
+        )
         (rating_dir / "adopter-rerating.md").write_text(adopter)
 
         documents = tuple(
@@ -397,8 +1052,11 @@ class TestFeatureRiskRating:
         )
 
         default = run_quire(
-            "validate", "--scope", str(tmp_path), *documents,
-            siblings=("spec-artifacts-iso",)
+            "validate",
+            "--scope",
+            str(tmp_path),
+            *documents,
+            siblings=("spec-artifacts-iso",),
         )
         enabled = run_quire(
             "validate",
@@ -437,7 +1095,8 @@ class TestFeatureRiskRating:
         """
         valid = (EXAMPLES_DIR / "IntendedUse.md").read_text()
         missing_section = valid.replace(
-            "## Limits\n\nThe tool is not a compliance oracle and does not decide product or clinical safety.\n\n",
+            "## Limits\n\nThe tool is not a compliance oracle and does not "
+            "decide product or clinical safety.\n\n",
             "",
         )
         missing_path = tmp_path / "missing-limits.md"
@@ -445,7 +1104,9 @@ class TestFeatureRiskRating:
         missing_result = quire_validate(missing_path, scope=REPO_ROOT)
 
         unknown_path = tmp_path / "unknown-field.md"
-        unknown_path.write_text(valid.replace("type: IntendedUse\n", "type: IntendedUse\nunknown: true\n"))
+        unknown_path.write_text(
+            valid.replace("type: IntendedUse\n", "type: IntendedUse\nunknown: true\n")
+        )
         unknown_result = quire_validate(unknown_path, scope=REPO_ROOT)
 
         assert missing_result.returncode != 0
@@ -454,8 +1115,10 @@ class TestFeatureRiskRating:
         assert "unknown" in unknown_result.stderr
 
     @pytest.mark.trace("FR-025-AC-10", "FR-025-AC-13")
-    def test_assessment_requirement_is_typed_as_an_existing_fr(self, tmp_path: Path) -> None:
-        """Reject a table requirement reference that names no FR.
+    def test_rates_feature_relationship_is_typed_as_an_existing_fr(
+        self, tmp_path: Path
+    ) -> None:
+        """Reject a rating relationship that names no FR.
 
         Assumptions:
             The fixture retains a valid supplier IntendedUse edge and all
@@ -467,8 +1130,11 @@ class TestFeatureRiskRating:
         Trace: FR-025-AC-10, FR-025-AC-13
         """
         valid = (EXAMPLES_DIR / "FeatureRiskRating.md").read_text()
-        invalid = valid.replace("| FR-009 |", "| FR-999 |")
-        path = tmp_path / "dangling-assessment-target.md"
+        invalid = valid.replace(
+            "ix://agent-ix/spec-artifacts-process/FR-009",
+            "ix://agent-ix/spec-artifacts-process/FR-999",
+        )
+        path = tmp_path / "dangling-rating-target.md"
         path.write_text(invalid)
 
         result = quire_validate(path, scope=REPO_ROOT)
@@ -490,9 +1156,13 @@ class TestFeatureRiskRating:
 
         Trace: FR-025-AC-11, FR-025-AC-15
         """
-        content = (EXAMPLES_DIR / "FeatureRiskRating.md").read_text().replace(
-            "ix://agent-ix/spec-artifacts-process/IU-001",
-            "ix://agent-ix/spec-artifacts-process/FR-024",
+        content = (
+            (EXAMPLES_DIR / "FeatureRiskRating.md")
+            .read_text()
+            .replace(
+                "ix://agent-ix/spec-artifacts-process/IU-001",
+                "ix://agent-ix/spec-artifacts-process/FR-024",
+            )
         )
         path = tmp_path / "foreign-intended-use.md"
         path.write_text(content)
@@ -522,14 +1192,18 @@ class TestFeatureRiskRating:
 
         Trace: FR-025-AC-4, FR-025-AC-5
         """
-        supplier_text = (EXAMPLES_DIR / "FeatureRiskRating.md").read_text().replace(
-            "FRR-001", "FRR-700"
+        supplier_text = (
+            (EXAMPLES_DIR / "FeatureRiskRating.md")
+            .read_text()
+            .replace("FRR-001", "FRR-700")
         )
         adopter_text = supplier_text.replace("FRR-700", "FRR-701").replace(
-            "scope: supplier", "scope: adopter\nintended_use: Integrator production context"
+            "scope: supplier",
+            "scope: adopter\nintended_use: Integrator production context",
         )
         adopter_text = adopter_text.replace(
-            "  - target: ix://agent-ix/spec-artifacts-process/IU-001\n    type: uses_intended_use\n",
+            "  - target: ix://agent-ix/spec-artifacts-process/IU-001\n"
+            "    type: uses_intended_use\n",
             "",
         ).replace(
             "ix://agent-ix/spec-artifacts-process/FR-009\n    type: rates_feature",
@@ -538,7 +1212,8 @@ class TestFeatureRiskRating:
         adopter_text = adopter_text.replace(
             "rating: not_high_process_risk", "rating: high_process_risk"
         ).replace(
-            "The named reviewer selected this rating for the stated repository-validation use.",
+            "The named reviewer selected this rating for the stated "
+            "repository-validation use.",
             "The adopter reviewer selected a different rating for its integration use.",
         )
         supplier_path = tmp_path / "supplier.md"
@@ -554,20 +1229,6 @@ class TestFeatureRiskRating:
         assert "rating: not_high_process_risk" in supplier_path.read_text()
         assert "rating: high_process_risk" in adopter_path.read_text()
 
-    @pytest.mark.trace(
-        "FR-024-AC-7",
-        "FR-027-AC-13",
-        "FR-026-AC-7",
-        "FR-026-AC-8",
-        "FR-026-AC-9",
-        "FR-026-AC-10",
-        "FR-026-AC-11",
-        "FR-026-AC-12",
-        "FR-026-AC-13",
-        "FR-026-AC-14",
-        "FR-026-AC-15",
-        "FR-026-AC-16",
-    )
     def test_ratings_command_contract_names_output_and_failure_behavior(self) -> None:
         """Keep the ratings command contract explicit for its Quoin owner.
 
@@ -578,7 +1239,6 @@ class TestFeatureRiskRating:
             Command, human output, JSON envelope, unreadable diagnostics,
             duplicate failure and read-only behavior remain specified.
 
-        Trace: FR-024-AC-7, FR-027-AC-13, FR-026-AC-7, FR-026-AC-8, FR-026-AC-9, FR-026-AC-10, FR-026-AC-11, FR-026-AC-12, FR-026-AC-13, FR-026-AC-14, FR-026-AC-15, FR-026-AC-16
         """
         spec = "\n".join(
             (REPO_ROOT / f"spec/functional/{name}").read_text()
@@ -592,10 +1252,10 @@ class TestFeatureRiskRating:
             "quoin validation ratings --repo DIR --repo-id ORG/REPO [--json]",
             "The command SHALL NOT inspect Git remotes or require a Git repository.",
             "FR-ID: STATUS (rating IDs: ID[, ID…])",
-            'exactly the top-level members `features` and `unreadable`',
-            'Each object in `features` SHALL contain exactly `feature_id`',
-            'status` (one of `unrated`, `rated`, `rated_more_than_once`)',
-            'exactly `path` (repository-relative path using `/`) and `reason`',
+            "exactly the top-level members `features` and `unreadable`",
+            "Each object in `features` SHALL contain exactly `feature_id`",
+            "status` (one of `unrated`, `rated`, `rated_more_than_once`)",
+            "exactly `path` (repository-relative path using `/`) and `reason`",
             "unreadable: PATH: REASON",
             "A `rated_more_than_once` status SHALL make the result partial",
             "The command SHALL NOT create repository files.",
@@ -608,30 +1268,92 @@ class TestFeatureRiskRating:
             "The command SHALL order each `rating_ids` array lexically by rating id.",
             "An unreadable input SHALL make the result partial.",
             "A partial result due to unreadable input SHALL exit with status 1.",
-            "A partial result due to duplicate supplier ratings SHALL exit with status 1.",
-            "A duplicate supplier rating identifies the FR and every conflicting rating id and exits with status 1.",
+            "A partial result due to duplicate supplier ratings SHALL exit "
+            "with status 1.",
+            "A duplicate supplier rating identifies the FR and every "
+            "conflicting rating id and exits with status 1.",
             "A `rated_more_than_once` status",
             "A missing or non-directory `DIR/spec/` returns a command error",
-            "Quoin [FR-217](ix://agent-ix/quoin/FR-217) SHALL produce the validation report containing external tool versions.",
-            "Quoin [FR-220](ix://agent-ix/quoin/FR-220) SHALL define the external-tools configuration index referenced by that report.",
         ):
             assert contract in spec
 
-    @pytest.mark.trace("NFR-002-AC-1", "NFR-003-AC-1", "FR-027-AC-6")
-    def test_authorship_and_computed_decision_boundaries_are_schema_visible(self) -> None:
+    def test_validation_report_owner_is_named_in_the_requirements(self) -> None:
+        """Keep the Quoin report ownership references explicit in the requirements.
+
+        Assumptions:
+            Quoin FR-217 and FR-220 own the report and configuration index.
+        Criteria:
+            FR-027 assigns report production and version-index entries to those
+            requirements.
+
+        """
+        acceptance_spec = (
+            REPO_ROOT / "spec/functional/FR-027-human-acceptance-of-risk-ratings.md"
+        ).read_text()
+        intended_use_spec = (
+            REPO_ROOT / "spec/functional/FR-024-intended-use-archetype.md"
+        ).read_text()
+        assert (
+            "| FR-027-AC-13 | The Quoin validation report identifies the versions "
+            "of external tools and references their FR-220 configuration-index "
+            "entries. | Test |"
+        ) in acceptance_spec
+        assert "Quoin [FR-217](ix://agent-ix/quoin/FR-217)" in acceptance_spec
+        assert "Quoin [FR-220](ix://agent-ix/quoin/FR-220)" in acceptance_spec
+        assert "| FR-024-AC-7 |" not in intended_use_spec
+        assert (
+            "External-tool report requirements are owned by [FR-027-AC-13]"
+            in intended_use_spec
+        )
+
+    @pytest.mark.trace("NFR-002-AC-1", "NFR-002-M-1", "NFR-003-AC-1")
+    def test_authorship_and_computed_decision_boundaries_are_schema_visible(
+        self,
+    ) -> None:
         """Keep human authorship and the absence of computed decisions explicit.
 
         Assumptions:
             The schemas and TypeSpec output are committed module data.
         Criteria:
-            `rated_by` is required; generated decision fields are absent; and
+            `status` is required; generated decision fields are absent; and
             the record model contains no commit identity for acceptance.
 
-        Trace: NFR-002-AC-1, NFR-003-AC-1, FR-027-AC-6
+        Trace: NFR-002-AC-1, NFR-002-M-1, NFR-003-AC-1
         """
         schema = frontmatter_schema("feature-risk-rating-frontmatter.schema.json")
-        assert "rated_by" in schema["required"]
+        assert "status" in schema["required"]
+        assert "rated_by" not in schema["required"]
         assert schema["additionalProperties"] is False
+
+        validator = Draft202012Validator(schema)
+        valid_supplier = rating("supplier", "rates_feature")
+        valid_adopter = rating("adopter", "re_rates")
+        valid_accepted_supplier = rating("supplier", "rates_feature")
+        valid_accepted_supplier["status"] = "accepted"
+        valid_accepted_supplier["rated_by"] = "Allowed Principal"
+        valid_accepted_adopter = rating("adopter", "re_rates")
+        valid_accepted_adopter["status"] = "accepted"
+        valid_accepted_adopter["rated_by"] = "Allowed Principal"
+        assert list(validator.iter_errors(valid_supplier)) == []
+        assert list(validator.iter_errors(valid_adopter)) == []
+        assert list(validator.iter_errors(valid_accepted_supplier)) == []
+        assert list(validator.iter_errors(valid_accepted_adopter)) == []
+
+        supplier = rating("supplier", "rates_feature")
+        supplier["relationships"] = [
+            edge
+            for edge in supplier["relationships"]
+            if edge["type"] != "uses_intended_use"
+        ]
+        assert list(validator.iter_errors(supplier))
+
+        adopter = rating("adopter", "re_rates")
+        adopter.pop("intended_use")
+        assert list(validator.iter_errors(adopter))
+
+        accepted_without_identity = rating("adopter", "re_rates")
+        accepted_without_identity["status"] = "accepted"
+        assert list(validator.iter_errors(accepted_without_identity))
         assert not set(schema["properties"]) & {
             "score",
             "risk_score",

@@ -39,7 +39,7 @@ no-op (idempotent by content hash per FR-026-AC-1).
 **Conformance to that schema is verified nowhere in this repository today**, and
 this requirement claims no otherwise. It is verified where the schema is applied,
 at `POST /api/v1/modules/activate` — FR-001-AC-2 through AC-4, whose IT-001 has
-no implementing test (`spec/tests.md` carries FR-001 as `🚧 Specified`). What
+no implementing test. What
 *is* executed here is narrower and is not a substitute: `quire.Registry.load_from`
 over this module loads every declared archetype
 (FR-010-AC-5, TC-093), and a `semantic` block gaining an unknown key is refused
