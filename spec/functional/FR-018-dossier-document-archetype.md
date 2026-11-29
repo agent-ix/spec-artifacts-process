@@ -49,6 +49,13 @@ a source-backed SOUP list needs it under quoin FR-197. This generic archetype
 cannot tell a source-backed document from a gap document, so it also accepts an
 `rmm` or SOUP gap document with no source binding and no `as_of`.
 
+An earlier rule required `as_of` on every `rmm` document, added for FND-001 of
+`reviews/plat-1436-spec-review-failure-domain.md` ("An `rmm` document with no
+`as_of` validates"). It is deliberately removed: it rejected the gap document
+quoin generates without a binding. The obligation on a source-backed matrix is
+the producer's (quoin FR-195-AC-7 writes nothing without `--as-of`). Do not add
+the schema rule back.
+
 ## Inputs
 
 - A Markdown file with `type: DossierDocument`.

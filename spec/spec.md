@@ -89,7 +89,8 @@ The requirement classes that make up this specification trace as follows:
 - `functional/` — FR-XXX functional requirements.
 - `non-functional/` — NFR-XXX non-functional requirements.
 - `integration/` — IT-XXX integration tests.
-- `tests.md` — test matrix linking FRs to integration tests.
+
+The test matrix is not kept by hand: `quire matrix` computes it from the tests' trace tags.
 
 FR-001 activates the manifest against filament-core; FR-002 through FR-008 declare the archetypes,
 the traceability model, the evidence layer and the verification catalog. The semantic-module
