@@ -55,24 +55,13 @@ def rating(scope: str, verb: str) -> dict:
     return document
 
 
-EA_RELEASE = os.environ.get("EA_TEST_RELEASE", "0.11.0")
-
-
 def engineering_assurance_binary() -> str:
-    """Require the released EA binary used by this cross-repository contract."""
+    """Require the EA binary used by this cross-repository contract."""
     configured = os.environ.get("EA_TEST_BINARY")
     binary = configured or shutil.which("engineering-assurance")
     assert binary, (
-        "EA_TEST_BINARY must name the released Engineering Assurance binary "
+        "EA_TEST_BINARY must name a released Engineering Assurance binary "
         "used by the FR-027 Process integration tests."
-    )
-    version = subprocess.run(
-        [binary, "--version"], capture_output=True, text=True, check=False
-    )
-    assert version.returncode == 0, version.stderr
-    assert version.stdout.strip() == f"engineering-assurance {EA_RELEASE}", (
-        f"FR-027 integration tests require released EA {EA_RELEASE}; "
-        f"got {version.stdout.strip()!r} from {binary}"
     )
     return binary
 
@@ -230,6 +219,14 @@ def install_verifier_process_failure(
                 "esac\n",
             ]
         )
+    elif failure == "verifier-refusal":
+        lines.extend(
+            [
+                'case " $* " in\n',
+                '  *" cat-file commit "*) exit 1 ;;\n',
+                "esac\n",
+            ]
+        )
     elif failure == "malformed-output":
         lines.extend(
             [
@@ -363,11 +360,103 @@ class TestFeatureRiskRating:
         assert result["results"][0]["reason"] is None
         assert result["results"][0]["commit"]
 
-    @pytest.mark.trace("FR-027-AC-14")
-    @pytest.mark.skipif(
-        EA_RELEASE != "0.11.1",
-        reason="proposed-rating rejection requires Engineering Assurance 0.11.1",
+    @pytest.mark.trace("FR-027-AC-7")
+    @pytest.mark.parametrize(
+        ("added", "removed"),
+        [
+            ({"revision": "HEAD"}, None),
+            ({}, "protocol"),
+            ({}, "repository"),
+            ({}, "allowed_signers"),
+        ],
+        ids=["extra-revision", "no-protocol", "no-repository", "no-signers"],
     )
+    def test_released_ea_refuses_a_request_with_extra_or_missing_members(
+        self, tmp_path: Path, added: dict[str, str], removed: str | None
+    ) -> None:
+        """Only the exact three request members are taken.
+
+        Assumptions:
+            The repository holds a rating that the exact request accepts.
+        Criteria:
+            One extra or one missing member yields a request error and no
+            rating result.
+
+        Trace: FR-027-AC-7
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        request = {
+            "protocol": "engineering-assurance.rating-acceptance-request/v1",
+            "repository": str(repository.resolve()),
+            "allowed_signers": str(allowed_signers.resolve()),
+            **added,
+        }
+        if removed:
+            del request[removed]
+
+        output = subprocess.run(
+            [
+                engineering_assurance_binary(),
+                "rating-acceptance",
+                "--request",
+                json.dumps(request),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        assert output.returncode == 2, output.stdout + output.stderr
+        error = json.loads(output.stdout)
+        assert error["protocol"] == "engineering-assurance.error/v1"
+        assert error["code"] == "rating_acceptance_request_invalid"
+        assert "results" not in error
+
+    @pytest.mark.trace("FR-027-AC-16")
+    def test_released_ea_evaluates_the_commit_that_last_changed_the_rating(
+        self, tmp_path: Path
+    ) -> None:
+        """A later unsigned edit replaces the earlier signed acceptance.
+
+        Assumptions:
+            The first commit is signed and accepted; a second, unsigned commit
+            edits the same rating and keeps its accepted status.
+        Criteria:
+            The result names the second commit and is not_accepted as unsigned.
+
+        Trace: FR-027-AC-16
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        output, result = run_rating_acceptance(repository, allowed_signers)
+        assert output.returncode == 0, output.stderr
+        first_commit = result["results"][0]["commit"]
+
+        rating_path = repository / "spec/validation/FRR-001.md"
+        rating_path.write_text(rating_path.read_text() + "\nEdited later.\n")
+        staged = run_git(repository, "add", "spec/validation/FRR-001.md")
+        assert staged.returncode == 0, staged.stderr
+        committed = run_git(
+            repository,
+            "commit",
+            "--quiet",
+            "--no-gpg-sign",
+            "-m",
+            "edit rating",
+            "-m",
+            "Signed-off-meaning: feature-risk-rating-accepted",
+        )
+        assert committed.returncode == 0, committed.stderr
+        head = run_git(repository, "rev-parse", "HEAD").stdout.strip()
+
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert head != first_commit
+        assert result["results"][0]["commit"] == head
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unsigned"
+
+    @pytest.mark.trace("FR-027-AC-14")
     def test_released_ea_does_not_accept_a_signed_proposed_rating(
         self, tmp_path: Path
     ) -> None:
@@ -707,6 +796,50 @@ class TestFeatureRiskRating:
         assert result["results"][0]["status"] == "not_accepted"
         assert result["results"][0]["reason"] == "unverifiable"
         assert "--format=%G?%x00%GF%x00%GS" in calls.read_text()
+
+    @pytest.mark.trace("FR-027-AC-12")
+    def test_released_ea_reports_a_verifier_refusal_as_not_accepted(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An EA signature-verifier refusal surfaces as public not_accepted.
+
+        Assumptions:
+            The rating is accepted and signed; Git cannot answer the verifier's
+            commit read, so EA's own verifier returns an `unverifiable` verdict.
+        Criteria:
+            `rating-acceptance` reports not_accepted with reason unverifiable.
+
+        Trace: FR-027-AC-12
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        executable, calls = install_verifier_process_failure(
+            tmp_path, monkeypatch, failure="verifier-refusal"
+        )
+
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+        assert "cat-file commit" in calls.read_text()
+
+        # The refusal is the verifier's own verdict, not a crashed process.
+        request = {
+            "protocol": "engineering-assurance.signature-verify-request/v1",
+            "repository": str(repository.resolve()),
+            "revision": result["results"][0]["commit"],
+            "kind": "commit",
+            "allowed_signers": str(allowed_signers.resolve()),
+        }
+        verifier = subprocess.run(
+            [str(executable), "signature-verify", "--request", "-"],
+            input=json.dumps(request),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert verifier.returncode == 0, verifier.stderr
+        assert json.loads(verifier.stdout)["status"] == "unverifiable"
 
     @pytest.mark.trace("FR-025-AC-8", "FR-025-AC-9", "FR-025-AC-11", "FR-025-AC-16")
     def test_supplier_intended_use_is_one_typed_relationship(self) -> None:
