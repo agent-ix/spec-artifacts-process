@@ -217,12 +217,12 @@ type: TestMatrix
 | TC-234 | No property name in the `DossierDocument` frontmatter schema, record schema or mapping, and no golden-record key, contains `digest`, `hash`, `sha`, `revision` or `provenance`, and the record schema does not `$ref` `Provenance.json`. | Unit | P1 | FR-018-AC-5 | ✅ |
 | TC-235 | The shipped `DossierDocument.md` skeleton validates with `quire validate`. | Unit | P1 | FR-018-AC-6 | ✅ |
 | TC-236 | `DossierDocument` carries the role `definition` in `mappings.yaml`. | Unit | P1 | FR-018-AC-7 | ✅ |
-| TC-237 | A `DossierDocument` with `document_kind: rmm` and no `as_of` fails `quire validate` naming `as_of`; the same with an `as_of` validates. | Unit | P1 | FR-018-AC-8 | ✅ |
+| TC-237 | A `DossierDocument` with `document_kind: rmm` validates with `quire validate` both with no `as_of` and with an `as_of`. | Unit | P1 | FR-018-AC-8 | ✅ |
 | TC-238 | A `DossierDocument` whose `as_of` is the date `2026-11-01` fails `quire validate` naming `as_of`. | Unit | P1 | FR-018-AC-9 | ✅ |
 | TC-239 | A `DossierDocument` with `id: SRS-2026` validates, one with an empty `id` fails naming `id`, and the manifest declares no `id_pattern` default for it. | Unit | P1 | FR-018-AC-10 | ✅ |
 | TC-240 | The `document_kind` and `generated_by` members of the frontmatter schema equal those of the projected record schema, and the manifest `body_extraction` of `DossierDocument` declares no `choices` for either. | Unit | P1 | FR-018-AC-11 | ✅ |
 | TC-241 | The schema generator's `--check` reports no drift, so `DossierDocument.json` equals a fresh projection of the TypeSpec model. | Unit | P1 | FR-018-AC-12 | ✅ |
-| TC-242 | The emitted `DossierDocument` record schema rejects a record with `documentKind: rmm` and no `asOf`, and accepts it with an RFC 3339 `asOf`. | Unit | P1 | FR-018-AC-13 | ✅ |
+| TC-242 | The emitted `DossierDocument` record schema accepts a record with `documentKind: rmm` with no `asOf` or a valid instant, and rejects a malformed `asOf`. | Unit | P1 | FR-018-AC-13 | ✅ |
 | TC-243 | Fixtures with each of `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan` and `release-record` validate with `quire validate` when their required fields are present. | Unit | P1 | FR-018-AC-14 | ✅ |
 | TC-244 | A `soup` gap document without `as_of` validates, one with a valid instant validates, and one with a malformed instant fails naming `as_of`. | Unit | P1 | FR-018-AC-15 | ✅ |
 | TC-245 | The emitted `DossierDocument` record schema accepts `documentKind: soup` with no `asOf` or a valid instant, and rejects a malformed instant. | Unit | P1 | FR-018-AC-16 | ✅ |

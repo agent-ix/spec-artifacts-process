@@ -186,9 +186,10 @@ def test_skeleton_validates():
 
 
 @pytest.mark.trace("FR-018-AC-8", "TC-237")
-def test_rmm_requires_as_of():
-    fails_naming(INVALID / "rmm-no-as-of.md", "as_of")
-    assert validate(VALID / "rmm.md").returncode == 0
+def test_rmm_frontmatter_accepts_a_gap_document_without_as_of():
+    for name in ("rmm", "rmm-gap"):
+        result = validate(VALID / f"{name}.md")
+        assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.trace("FR-018-AC-9", "TC-238")
@@ -222,12 +223,12 @@ def test_vocabularies_are_declared_once_per_schema_and_not_in_the_manifest(manif
 
 
 @pytest.mark.trace("FR-018-AC-13", "TC-242")
-def test_record_schema_requires_as_of_for_an_rmm(schema_registry):
+def test_record_schema_accepts_optional_as_of_for_an_rmm(schema_registry):
     golden = json.loads((EXAMPLES_DIR / "DossierDocument.record.json").read_text())
     rmm = {**golden, "documentKind": "rmm"}
     validator = schema_registry("DossierDocument")
     assert list(validator.iter_errors(golden)) == []
-    assert list(validator.iter_errors(rmm)) != []
+    assert list(validator.iter_errors(rmm)) == []
     assert list(validator.iter_errors({**rmm, "asOf": "2026-11-01T00:00:00Z"})) == []
     assert list(validator.iter_errors({**rmm, "asOf": "2026-11-01"})) != []
 
@@ -370,3 +371,27 @@ def test_vulnerability_management_plan_kind_is_valid_in_frontmatter_and_record(
     golden = json.loads((EXAMPLES_DIR / "DossierDocument.record.json").read_text())
     plan = {**golden, "documentKind": kind}
     assert list(schema_registry("DossierDocument").iter_errors(plan)) == []
+
+
+PRODUCT_KINDS = (
+    "software-description",
+    "documentation-level-decision",
+    "software-design-specification",
+    "device-description",
+)
+
+
+@pytest.mark.trace("FR-018-AC-23")
+@pytest.mark.parametrize("kind", PRODUCT_KINDS)
+def test_each_product_kind_is_valid_in_frontmatter_and_record(
+    kind: str, tmp_path: Path, schema_registry
+):
+    """Every product document kind `quoin dossier` generates validates."""
+    document = tmp_path / "dossier.md"
+    document.write_text(m2_document(kind))
+    result = quire_validate(document, scope=tmp_path)
+    assert result.returncode == 0, result.stderr
+
+    golden = json.loads((EXAMPLES_DIR / "DossierDocument.record.json").read_text())
+    record = {**golden, "documentKind": kind}
+    assert list(schema_registry("DossierDocument").iter_errors(record)) == []

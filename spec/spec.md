@@ -30,7 +30,7 @@ This document specifies the requirements for spec-artifacts-process, a Filament 
 - The `Anomaly` artifact type: its state, resolution, named closer and safety-impact assessment, fix verification and release rationale (US-003, FR-014, FR-015, FR-016, NFR-001).
 - The `IntendedUse` and `FeatureRiskRating` artifact types for human-authored tool risk decisions, supplier ratings and adopter re-ratings (FR-024 through FR-027, NFR-002 and NFR-003).
 - The `ADR` archetype's `allowed_links`, including the design-realization verb (FR-017) and the segregation verb (FR-019).
-- The `DossierDocument` artifact type for generated submission-dossier documents: required identity and kind members, an RFC 3339 `as_of` required for a requirements mapping matrix, the vulnerability-management plan document kind, and no digest or `provenance` because the commit is the identity (FR-018).
+- The `DossierDocument` artifact type for generated submission-dossier documents: required identity and kind members, an optional RFC 3339 `as_of`, the vulnerability-management plan and product document kinds, and no digest or `provenance` because the commit is the identity (FR-018).
 - The templates and schemas this module ships for agent CLI generators (minijinja-cli).
 - The semantic-module contract (issue #78): a TypeSpec source importing `@agent-ix/semantic-core`, one emitted JSON Schema per declared artifact type under `spec_artifacts_process/schemas/`, the manifest `semantic` block with reference-form `data_schema`, the published Markdown mapping, and the skeletons rewritten as executable fixtures with negative counterparts.
 

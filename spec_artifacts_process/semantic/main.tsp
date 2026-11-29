@@ -284,6 +284,10 @@ enum DossierKind {
   `threat-model`,
   `records-of-processing`,
   `vulnerability-management-plan`,
+  `software-description`,
+  `documentation-level-decision`,
+  `software-design-specification`,
+  `device-description`,
 }
 
 /** What a fix-verification row points at: an acceptance criterion or a test case. */
@@ -1046,13 +1050,11 @@ model DossierProducerIdentity {
 /**
  * Dossier document record (archetype `DossierDocument`, FR-018): one generated
  * document of a submission dossier. `version` is required for every kind
- * except `records-of-processing`; `asOf` is required for a requirements mapping
- * matrix (`rmm`). A source-backed SOUP list supplies `asOf`, while a SOUP gap
- * document may omit it.
+ * except `records-of-processing`. A source-backed requirements mapping matrix
+ * (`rmm`) or SOUP list supplies `asOf`, while a gap document of either kind may
+ * omit it.
  */
 @extension("allOf", #[
-  #{ `if`: #{ `properties`: #{ `documentKind`: #{ `const`: "rmm" } }, `required`: #["documentKind"] },
-     `then`: #{ `required`: #["asOf"] } },
   #{ `if`: #{ `properties`: #{ `documentKind`: #{ `not`: #{ `const`: "records-of-processing" } } }, `required`: #["documentKind"] },
      `then`: #{ `required`: #["version"] } }
 ])
