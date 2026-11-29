@@ -34,10 +34,10 @@ The impact table records the supporting rationale.
 
 For an anomaly released without a fix, add a Release Rationale row with the author's name and reason. For a closed anomaly, set `closed_by` to the person who closed it.
 
-4. From the repository root, validate the document with the Process module:
+4. From the repository root, validate the document with the installed modules:
 
 ```bash
-quire validate spec/anomalies/AN-001.md --module "$PROCESS_MODULE"
+quire validate spec/anomalies/AN-001.md
 ```
 
 Quire reports structural errors such as a missing severity or an incomplete assessment table. Before closing the record, run `quoin anomaly check .` from the repository root to check status transitions against Git history.

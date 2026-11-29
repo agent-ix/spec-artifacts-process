@@ -88,9 +88,13 @@ def ix_module(name: str) -> str:
 
 
 def run_quire(
-    *args: str, siblings: tuple[str, ...] = ()
+    *args: str,
+    siblings: tuple[str, ...] = (),
+    module: pathlib.Path = PACKAGE_ROOT,
 ) -> subprocess.CompletedProcess:
-    """Run `quire <args>` with the named sibling modules and this module loaded."""
+    """Run `quire <args>` with the named sibling modules and this module loaded.
+
+    `module` replaces this module's package with an altered copy of it."""
     assert shutil.which("quire"), (
         "the `quire` CLI is not on PATH; run `make semantic-install` (it installs "
         "the quire-cli the semantic package pins, which loads the manifest "
@@ -99,7 +103,7 @@ def run_quire(
     modules: list[str] = []
     for name in siblings:
         modules += ["--module", ix_module(name)]
-    modules += ["--module", str(PACKAGE_ROOT)]
+    modules += ["--module", str(module)]
     return subprocess.run(
         ["quire", *args, *modules], capture_output=True, text=True, check=False
     )

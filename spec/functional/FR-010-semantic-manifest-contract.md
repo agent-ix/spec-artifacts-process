@@ -32,8 +32,7 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
 
 - `manifest.yaml` carrying a `semantic` block and a reference-form
   `data_schema` on each of the twelve declared artifact types.
-- `manifest.yaml` carrying an `edge_types` registry for process-owned verbs;
-  `covers` and `realizes_requirement` are supplied by their canonical modules.
+- `manifest.yaml` carrying an `edge_types` registry for process-owned verbs.
 
 ## Behavior
 
@@ -47,12 +46,10 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
   `SuiteRegistry`, `Inspections`.
 - Every declared artifact type SHALL carry `data_schema: { schema: schemas/<Model>.json }`.
 - No artifact type SHALL carry an inline `data_schema`.
-- This module SHALL register every process-owned verb listed in an artifact
-  type's `allowed_links` in its top-level `edge_types` registry. The canonical
-  owner of `covers` is `spec-artifacts-iso`; the canonical owner of
-  `realizes_requirement` is `spec-objects-architecture`. Consumers resolve
-  these links with both owner modules loaded, and this module does not duplicate
-  either declaration.
+- Every verb and role in an artifact type's `allowed_links` SHALL resolve when
+  this module is loaded with the modules that declare the ones it does not
+  declare itself. Consumers load those modules together, as the default module
+  set does.
 - `manifest_version` SHALL stay `1.0.0`, because it names the manifest format
   rather than this module.
 - The `Status` column pattern `^(✅|❌|🚧|⛔)(\s+.*)?$` SHALL admit exactly the four markers it names.
@@ -90,7 +87,7 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
 | FR-010-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by the loader. | Test |
 | FR-010-AC-8 | The `object_types` entry `standard` carries no `data_schema` and its locator requires `code` from frontmatter, while the artifact type `Standard` carries the reference form; a document is dispatched on frontmatter `type:` to the artifact type and on `object:` to the object type. | Test |
 | FR-010-AC-9 | The refusal of an unknown `semantic` key names the key. Both refusals are silent, so this criterion is a **strict expected failure** naming `agent-ix/quire-rs#221`: the test asserts the current silence and turns red the day the engine starts naming them. It is never skipped — a skipped row is not coverage. | Test |
-| FR-010-AC-10 | Every process-owned `allowed_links` verb is registered locally, while `covers` and `realizes_requirement` are declared exactly once by their canonical ISO and architecture owners and resolve without unknown or duplicate edge types when those modules are loaded with this module. | Test |
+| FR-010-AC-10 | `quire validate` with this module, spec-artifacts-iso and spec-objects-architecture loaded reports no `UnknownEdgeType`, `UnknownRole` or `DuplicateEdgeType` naming this module. | Test |
 
 ## Dependencies
 
