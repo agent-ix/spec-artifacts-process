@@ -85,12 +85,12 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-010-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the set of `artifact_types[].name` — derived from the manifest, so the count in `spec.md` and the declared type list cannot drift apart. | Test (TC-089) |
-| FR-010-AC-5 | `quire.Registry.load_from` over the module directory lists every declared archetype and reports no load failure. | Test (TC-093) |
-| FR-010-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by the loader. | Test (TC-094) |
-| FR-010-AC-8 | The `object_types` entry `standard` carries no `data_schema` and its locator requires `code` from frontmatter, while the artifact type `Standard` carries the reference form; a document is dispatched on frontmatter `type:` to the artifact type and on `object:` to the object type. | Test (TC-096) |
-| FR-010-AC-9 | The refusal of an unknown `semantic` key names the key. Both refusals are silent, so this criterion is a **strict expected failure** naming `agent-ix/quire-rs#221`: the test asserts the current silence and turns red the day the engine starts naming them. It is never skipped — a skipped row is not coverage. | Test (TC-135) |
-| FR-010-AC-10 | Every process-owned `allowed_links` verb is registered locally, while `covers` and `realizes_requirement` are declared exactly once by their canonical ISO and architecture owners and resolve without unknown or duplicate edge types when those modules are loaded with this module. | Test (TC-152) |
+| FR-010-AC-1 | The loaded `semantic` block equals the eight admitted keys with the values above, and `exports` equals the set of `artifact_types[].name` — derived from the manifest, so the count in `spec.md` and the declared type list cannot drift apart. | Test |
+| FR-010-AC-5 | `quire.Registry.load_from` over the module directory lists every declared archetype and reports no load failure. | Test |
+| FR-010-AC-6 | A manifest copy whose `semantic` block gains a key `foo` is refused by the loader. | Test |
+| FR-010-AC-8 | The `object_types` entry `standard` carries no `data_schema` and its locator requires `code` from frontmatter, while the artifact type `Standard` carries the reference form; a document is dispatched on frontmatter `type:` to the artifact type and on `object:` to the object type. | Test |
+| FR-010-AC-9 | The refusal of an unknown `semantic` key names the key. Both refusals are silent, so this criterion is a **strict expected failure** naming `agent-ix/quire-rs#221`: the test asserts the current silence and turns red the day the engine starts naming them. It is never skipped — a skipped row is not coverage. | Test |
+| FR-010-AC-10 | Every process-owned `allowed_links` verb is registered locally, while `covers` and `realizes_requirement` are declared exactly once by their canonical ISO and architecture owners and resolve without unknown or duplicate edge types when those modules are loaded with this module. | Test |
 
 ## Dependencies
 

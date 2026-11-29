@@ -932,17 +932,17 @@ files = [
 
 [[package]]
 name = "quire"
-version = "0.60.0"
+version = "0.63.5"
 description = "Python bindings for quire-rs: parse, corpus load, and whole-spec queries (FR-023)."
 optional = false
 python-versions = ">=3.9"
 groups = ["dev"]
 files = [
-    {file = "quire-0.60.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:a2907aeee0f531ef502ce2b049980715739feb8fb20f26c85aa0986ef51cc11f"},
-    {file = "quire-0.60.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:2b2e8203f50263162ba2b66634d0dce21b946597f4cd3dc247c6c9853e041e52"},
-    {file = "quire-0.60.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:74368a66602715c05706952dc5b8bd9dde68026d882e604c170628e9b5348685"},
-    {file = "quire-0.60.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:fcb14f71b07b192127fc6e657df27ec5b3560c10c66e39953089c794936cf592"},
-    {file = "quire-0.60.0-cp39-abi3-win_amd64.whl", hash = "sha256:2d33e1569a2286f9766121db12d67c4008d035356270d00759b9db4664ddbac8"},
+    {file = "quire-0.63.5-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:221a9e794631eb24566fa7a6607b4fa615812bf10c179ca0804459c746d97bb4"},
+    {file = "quire-0.63.5-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:d78c9b72cb880f6de5f17cd3ca0c06d07f84463864caf5fe0a2434ad008e43c6"},
+    {file = "quire-0.63.5-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:fa24e4c0a883c9ce9b2806b0deb8d5f8fd5ed6c984a596cf870ba5942e359ec1"},
+    {file = "quire-0.63.5-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:922fdc184a92d59eea76be70bd7975bc9ec2be825123d15a0510235d2a332a97"},
+    {file = "quire-0.63.5-cp39-abi3-win_amd64.whl", hash = "sha256:8bd0664d14cd2db454d20396f244131f7abb801d5248944ed44fc21f8e070667"},
 ]
 
 [package.source]
@@ -1191,4 +1191,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<3.14"
-content-hash = "a4a5814e5624ff8a7cdb10fef0bc89ae529430a967aa0171a089832c6912ec68"
+content-hash = "49dccd07e22f634f91c94a39e0324808fceb5c17ee6db38f28049a65fa84dadf"
