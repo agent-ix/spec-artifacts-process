@@ -114,14 +114,14 @@ other broken trace reference instead of recording an act against nothing.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-006-AC-1 | The manifest declares `SuiteRegistry` with a frontmatter schema and a `body_extraction` asserting the five required columns, `min_rows: 1`, and the `^SUITE-\d+$` id pattern. | Test (TC-040) |
-| FR-006-AC-2 | The manifest declares `Inspections` with the six columns, `Note` optional, the `^INSP-\d+$` id pattern, and the closed `Pass\|Fail\|Waived` verdict vocabulary. | Test (TC-041) |
-| FR-006-AC-3 | The `Evidence Kind` choices are exactly the declared `traceability.vocabularies.test_type` values, so the registry and the coverage rollup cannot disagree about what a kind means. | Test (TC-042) |
-| FR-006-AC-4 | The traceability model declares `suite` and `inspection` trace targets bound by archetype, so both id classes mint and are referenceable. | Test (TC-043) |
-| FR-006-AC-5 | A conformant suite registry validates, and copies mutating the id pattern, dropping a required column, or using an undeclared evidence kind each fail with a line-numbered diagnostic. | Test (TC-044) |
-| FR-006-AC-6 | A conformant inspection record validates, a copy with an undeclared verdict fails, and a copy omitting the optional `Note` column still passes. | Test (TC-045) |
-| FR-006-AC-7 | Both skeletons validate against their own archetypes as authored, so the shipped authoring path produces a conformant document. | Test (TC-046) |
-| FR-006-AC-8 | A repository declaring neither document loads and validates exactly as it did before these archetypes existed. | Test (TC-047) |
+| FR-006-AC-1 | The manifest declares `SuiteRegistry` with a frontmatter schema and a `body_extraction` asserting the five required columns, `min_rows: 1`, and the `^SUITE-\d+$` id pattern. | Test |
+| FR-006-AC-2 | The manifest declares `Inspections` with the six columns, `Note` optional, the `^INSP-\d+$` id pattern, and the closed `Pass\|Fail\|Waived` verdict vocabulary. | Test |
+| FR-006-AC-3 | The `Evidence Kind` choices are exactly the declared `traceability.vocabularies.test_type` values, so the registry and the coverage rollup cannot disagree about what a kind means. | Test |
+| FR-006-AC-4 | The traceability model declares `suite` and `inspection` trace targets bound by archetype, so both id classes mint and are referenceable. | Test |
+| FR-006-AC-5 | A conformant suite registry validates, and copies mutating the id pattern, dropping a required column, or using an undeclared evidence kind each fail with a line-numbered diagnostic. | Test |
+| FR-006-AC-6 | A conformant inspection record validates, a copy with an undeclared verdict fails, and a copy omitting the optional `Note` column still passes. | Test |
+| FR-006-AC-7 | Both skeletons validate against their own archetypes as authored, so the shipped authoring path produces a conformant document. | Test |
+| FR-006-AC-8 | A repository declaring neither document loads and validates exactly as it did before these archetypes existed. | Test |
 
 ## Dependencies
 
