@@ -53,9 +53,9 @@ this requirement makes it evidence.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-005-AC-1 | The Task frontmatter schema declares `track` as an optional string with `minLength: 1`, and `track` is absent from `required` | Test (TC-037) |
-| FR-005-AC-2 | A task declaring `track: C` validates against the schema; `track: ""` and a non-string `track` fail | Test (TC-037) |
-| FR-005-AC-3 | Scope guard: the manifest declares no `Track` archetype and no `Track` artifact type, and the Task artifact type's `allowed_links` and `defaults` are unchanged | Test (TC-038) |
+| FR-005-AC-1 | The Task frontmatter schema declares `track` as an optional string with `minLength: 1`, and `track` is absent from `required` | Test |
+| FR-005-AC-2 | A task declaring `track: C` validates against the schema; `track: ""` and a non-string `track` fail | Test |
+| FR-005-AC-3 | Scope guard: the manifest declares no `Track` archetype and no `Track` artifact type, and the Task artifact type's `allowed_links` and `defaults` are unchanged | Test |
 
 > **CR-026 note (2026-08-15):** The competing design — `Track` as a first-class archetype with
 > `Plan contains [Track, Task]` — was proposed as agent-ix/spec-artifacts-process#9 and is

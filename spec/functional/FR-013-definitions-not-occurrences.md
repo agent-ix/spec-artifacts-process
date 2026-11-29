@@ -81,14 +81,14 @@ from the schema alone which concept a document owns.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-013-AC-1 | Every exported model carries exactly one role, `definition` or `evidence-act`, and the assignment matches the list above. | Test (TC-120) |
-| FR-013-AC-2 | No emitted model declares a property whose **name** matches the run-record lexicon (`run`, `runId`, `startedAt`, `finishedAt`, `duration`, `passed`, `failed`, `log`, `artifact`) as a whole word. | Test (TC-121) |
-| FR-013-AC-3 | `Plan` and `Task` declare no execution property; a Task record carries its authored `track`, dependencies and verification references only. | Test (TC-122) |
-| FR-013-AC-4 | `SpecReview` findings rows carry `id`, `severity`, `summary`, `refs` and an optional `escapeCause`, and a `Finding` document id matches `FIND-` while a row id matches `FND-`. | Test (TC-123) |
-| FR-013-AC-5 | `TestMatrix` and `TestMatrixIndex` rows carry their trace tokens as an ordered list, and a matrix record answers "which criteria does this row claim to cover" without re-parsing the cell. | Test (TC-124) |
-| FR-013-AC-6 | `mappings.yaml` records the run-record concepts this module does not model and names their owner. | Test (TC-125) |
-| FR-013-AC-8 | A reviewer has read every emitted model's property documentation and recorded that none *means* a run outcome under a different name. A test can check names; only a reader can check meaning, and presenting that judgement as a test would be the fabrication this module's own escape-cause vocabulary exists to name. | Inspection (TC-143) |
-| FR-013-AC-9 | A TestMatrix row may omit `Status`; when present it is an authored tracking annotation, and criterion coverage is computed from requirements and test tags without requiring that value | Test (TC-196) |
+| FR-013-AC-1 | Every exported model carries exactly one role, `definition` or `evidence-act`, and the assignment matches the list above. | Test |
+| FR-013-AC-2 | No emitted model declares a property whose **name** matches the run-record lexicon (`run`, `runId`, `startedAt`, `finishedAt`, `duration`, `passed`, `failed`, `log`, `artifact`) as a whole word. | Test |
+| FR-013-AC-3 | `Plan` and `Task` declare no execution property; a Task record carries its authored `track`, dependencies and verification references only. | Test |
+| FR-013-AC-4 | `SpecReview` findings rows carry `id`, `severity`, `summary`, `refs` and an optional `escapeCause`, and a `Finding` document id matches `FIND-` while a row id matches `FND-`. | Test |
+| FR-013-AC-5 | `TestMatrix` and `TestMatrixIndex` rows carry their trace tokens as an ordered list, and a matrix record answers "which criteria does this row claim to cover" without re-parsing the cell. | Test |
+| FR-013-AC-6 | `mappings.yaml` records the run-record concepts this module does not model and names their owner. | Test |
+| FR-013-AC-8 | A reviewer has read every emitted model's property documentation and recorded that none *means* a run outcome under a different name. A test can check names; only a reader can check meaning, and presenting that judgement as a test would be the fabrication this module's own escape-cause vocabulary exists to name. | Inspection |
+| FR-013-AC-9 | A TestMatrix row may omit `Status`; when present it is an authored tracking annotation, and criterion coverage is computed from requirements and test tags without requiring that value | Test |
 
 ## Dependencies
 

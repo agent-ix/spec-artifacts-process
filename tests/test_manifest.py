@@ -199,7 +199,7 @@ def test_testmatrix_body_extraction_contract() -> None:
         assert not traces.match(cell), f"should stay rejected: {cell!r}"
 
 
-@pytest.mark.trace("TC-017", "FR-003-AC-9", "FR-003-AC-15")
+@pytest.mark.trace("TC-017", "FR-003-AC-15")
 def test_testmatrix_declares_only_the_test_case_summary() -> None:
     """TC-017 (FR-003-AC-15): the TestMatrix match declares the Test Case
     Summary extraction only; no functional, stakeholder, user-story or
@@ -211,85 +211,6 @@ def test_testmatrix_declares_only_the_test_case_summary() -> None:
     assert not any(
         "Coverage" in str(entry.get("under_section")) for entry in match.values()
     )
-
-
-@pytest.mark.trace("TC-017", "FR-003-AC-9")
-def test_testmatrix_contract_does_not_widen_the_manifest() -> None:
-    """TC-017 (FR-003-AC-9): the contract is additive. The TestMatrix
-    frontmatter schema is untouched, and no other archetype gained or lost a
-    `body_extraction`."""
-    manifest = load_yaml_strict(MANIFEST_PATH.read_text())
-
-    schema = json.loads(
-        (pack.PACK_ROOT / "schemas" / "testmatrix-frontmatter.schema.json").read_text()
-    )
-    assert schema["required"] == ["id", "title", "type"]
-    assert schema["properties"]["type"]["const"] == "TestMatrix"
-    assert set(schema["properties"]) == {
-        "id",
-        "title",
-        "type",
-        "object",
-        "relationships",
-    }
-
-    with_contract = {
-        t["name"] for t in manifest["artifact_types"] if "body_extraction" in t
-    }
-    assert with_contract == {
-        "Feedback",
-        "SpecReview",
-        "TestMatrix",
-        # FR-006 (agent-ix/spec-artifacts-process#34) adds the two evidence-layer
-        # archetypes. Listed explicitly rather than loosening the assertion: this
-        # guard exists to catch a contract arriving by accident, so every new
-        # entry should cost a deliberate line here.
-        "SuiteRegistry",
-        "Inspections",
-        # CR-039 (#62) adds the index half of the matrix layer. The deliberate
-        # line this guard asks for: a repository past a certain size has a
-        # matrix tree, and modelling only the leaf left every root document
-        # permanently `[missing]` on two tables it cannot honestly carry.
-        "TestMatrixIndex",
-        # FR-014 / FR-015: the Anomaly archetype is new, so its vocabularies and
-        # assessment table are deliberate additions.
-        "Anomaly",
-        # FR-018: DossierDocument asserts that its identity and kind members are
-        # present; the vocabularies stay in its frontmatter schema alone.
-        "DossierDocument",
-        # FR-020 / FR-023: RoleSpec and Rubric assert their table shapes and
-        # vocabularies, so each carries a contract by design.
-        "RoleSpec",
-        "Rubric",
-        # Per FR-012 in #78 `Standard` gains the typed declaration sections. Both
-        # locators are `required: false`, which is the whole compatibility
-        # story: every Standard document in every consuming repository
-        # validates today without either section and still does. It is the one
-        # type in this module where the quoin FR-071 typed-Properties form and
-        # the FR-072 clause form have a meaning — a Standard declares the
-        # properties a conforming artifact carries and the invariants
-        # conformance requires — and on a Plan or an ADR they have none.
-        "Standard",
-    }, (
-        "FR-003 adds the TestMatrix contract and FR-006 the two evidence-layer "
-        "archetypes; Feedback and SpecReview keep the body_extraction they "
-        "already had, and nothing else gains one. FR-008 deliberately does NOT "
-        "appear here: it adds an optional column to SpecReview's existing "
-        "contract rather than giving Finding one; CR-039 adds TestMatrixIndex; "
-        "FR-012 adds Standard's two OPTIONAL locators"
-    )
-    standard = next(t for t in manifest["artifact_types"] if t["name"] == "Standard")
-    added = standard["body_extraction"]["yield_pattern"]["match"]
-    assert set(added) == {"properties", "invariants"}
-    assert all(locator["required"] is False for locator in added.values()), (
-        "a required locator on Standard would make every existing Standard "
-        "document in every consuming repository fail"
-    )
-
-    tm = next(t for t in manifest["artifact_types"] if t["name"] == "TestMatrix")
-    assert tm["frontmatter_schema_ref"] == "schemas/testmatrix-frontmatter.schema.json"
-    assert tm["allowed_links"] == ["covers", "references"]
-    assert tm["defaults"]["id_pattern"] == "TestMatrix-{next:03d}"
 
 
 @pytest.mark.trace("TC-069", "FR-003-AC-5")

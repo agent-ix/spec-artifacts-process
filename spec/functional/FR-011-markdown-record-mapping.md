@@ -149,24 +149,24 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-011-AC-1 | `mappings.yaml` validates against `mappings.schema.json`, and every model FR-009 emits has an entry declaring the authority and the round-trip policy. | Test (TC-097) |
-| FR-011-AC-2 | Every property of every emitted model is named by exactly one mapping entry, and every mapping entry names a property its model declares. | Test (TC-098) |
-| FR-011-AC-3 | Every section and column `mappings.yaml` names is declared by the manifest's `body_extraction` for that type. | Test (TC-099) |
-| FR-011-AC-4 | For each shipped skeleton, the reference mapping builds a record that validates against that type's emitted schema, and the record equals the shipped `examples/<Type>.record.json` byte for byte. | Test (TC-100) |
-| FR-011-AC-5 | A `Status` cell carrying a marker and a note splits into `marker` and `note`; a bare marker yields no `note`. | Test (TC-101) |
-| FR-011-AC-6 | The `Traces To` parse expands the elided-parent and slash shorthands into the tokens they abbreviate, carries a parenthesised remainder as `note`, and maps a lone `-` to an empty list with `noTrace: true`. | Test (TC-102) |
-| FR-011-AC-7 | A table omitting a declared optional column yields rows without that key rather than rows with a synthesised value. | Test (TC-103) |
-| FR-011-AC-8 | Prose under the clause section yields an empty clause list; an orphan fence, a second fence in one subsection, an unterminated fence and a duplicate `clauseId` each report their named error and build no record. | Test (TC-104) |
-| FR-011-AC-9 | A document carrying both the typed table and the `sysml` fence under one section reports `both-forms` and builds no record. | Test (TC-105) |
-| FR-011-AC-10 | A document with three independent defects reports three errors in one pass, each naming the model, the property and the line. | Test (TC-106) |
-| FR-011-AC-11 | Two rows sharing an id report `duplicate-row-id` naming both lines. | Test (TC-107) |
-| FR-011-AC-12 | An escaped pipe inside a cell is carried as a literal pipe and does not split the row. | Test (TC-108) |
-| FR-011-AC-13 | A CRLF copy of a skeleton produces the same record as its LF original. | Test (TC-109) |
-| FR-011-AC-14 | Every frontmatter key a model does not declare is listed in that model's dropped key set. | Test (TC-110) |
-| FR-011-AC-15 | For every key an emitted model and that type's `frontmatter_schema_ref` both describe, the two agree on type and pattern — the drift this ticket exists to end is not replaced by a new pair of drifting declarations. | Test (TC-137) |
-| FR-011-AC-16 | The totality walk visits every schema reachable from the emitted models and terminates when a reference cycle is present. | Test (TC-138) |
-| FR-011-AC-17 | Two rows sharing an id in **different** tables of one document are accepted; two in the same table are not. | Test (TC-139) |
-| FR-011-AC-18 | Every mapping kind named in `semantic.mappings` is used by at least one model property. | Test (TC-140) |
+| FR-011-AC-1 | `mappings.yaml` validates against `mappings.schema.json`, and every model FR-009 emits has an entry declaring the authority and the round-trip policy. | Test |
+| FR-011-AC-2 | Every property of every emitted model is named by exactly one mapping entry, and every mapping entry names a property its model declares. | Test |
+| FR-011-AC-3 | Every section and column `mappings.yaml` names is declared by the manifest's `body_extraction` for that type. | Test |
+| FR-011-AC-4 | For each shipped skeleton, the reference mapping builds a record that validates against that type's emitted schema, and the record equals the shipped `examples/<Type>.record.json` byte for byte. | Test |
+| FR-011-AC-5 | A `Status` cell carrying a marker and a note splits into `marker` and `note`; a bare marker yields no `note`. | Test |
+| FR-011-AC-6 | The `Traces To` parse expands the elided-parent and slash shorthands into the tokens they abbreviate, carries a parenthesised remainder as `note`, and maps a lone `-` to an empty list with `noTrace: true`. | Test |
+| FR-011-AC-7 | A table omitting a declared optional column yields rows without that key rather than rows with a synthesised value. | Test |
+| FR-011-AC-8 | Prose under the clause section yields an empty clause list; an orphan fence, a second fence in one subsection, an unterminated fence and a duplicate `clauseId` each report their named error and build no record. | Test |
+| FR-011-AC-9 | A document carrying both the typed table and the `sysml` fence under one section reports `both-forms` and builds no record. | Test |
+| FR-011-AC-10 | A document with three independent defects reports three errors in one pass, each naming the model, the property and the line. | Test |
+| FR-011-AC-11 | Two rows sharing an id report `duplicate-row-id` naming both lines. | Test |
+| FR-011-AC-12 | An escaped pipe inside a cell is carried as a literal pipe and does not split the row. | Test |
+| FR-011-AC-13 | A CRLF copy of a skeleton produces the same record as its LF original. | Test |
+| FR-011-AC-14 | Every frontmatter key a model does not declare is listed in that model's dropped key set. | Test |
+| FR-011-AC-15 | For every key an emitted model and that type's `frontmatter_schema_ref` both describe, the two agree on type and pattern — the drift this ticket exists to end is not replaced by a new pair of drifting declarations. | Test |
+| FR-011-AC-16 | The totality walk visits every schema reachable from the emitted models and terminates when a reference cycle is present. | Test |
+| FR-011-AC-17 | Two rows sharing an id in **different** tables of one document are accepted; two in the same table are not. | Test |
+| FR-011-AC-18 | Every mapping kind named in `semantic.mappings` is used by at least one model property. | Test |
 
 ## Dependencies
 

@@ -104,15 +104,15 @@ between the source and the shipped bytes fails the build.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-009-AC-2 | Every shipped projection declares the 2020-12 `$schema` and an `$id` of `https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/<Model>.json` matching its file name. | Test (TC-081) |
-| FR-009-AC-3 | Every `$ref` across the shipped projections resolves to a shipped sibling or to a semantic-core model; a `$ref` to any other host is absent. | Test (TC-082) |
-| FR-009-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped projection is changed it exits non-zero naming that file and writes nothing. | Test (TC-083) |
-| FR-009-AC-6 | `make schemas-check` on a tree carrying an extra `spec_artifacts_process/schemas/Stale.json` exits non-zero naming that file, while the hand-authored `*-frontmatter.schema.json` files are neither reported nor removed. | Test (TC-085) |
-| FR-009-AC-7 | The wheel built by `make build` contains `spec_artifacts_process/schemas/<Model>.json` for every exported model, and the tree `scripts/stage-npm.mjs` stages carries `manifest.yaml` with a sibling `schemas/` holding the same set. | Test (TC-086) |
-| FR-009-AC-8 | Running the generator twice over one tree produces byte-identical files. | Test (TC-087) |
-| FR-009-AC-10 | With the toolchain uninstalled, the generator exits non-zero naming the missing component and `make semantic-install`, and does not fail inside the compiler. | Test (TC-132) |
+| FR-009-AC-2 | Every shipped projection declares the 2020-12 `$schema` and an `$id` of `https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/<Model>.json` matching its file name. | Test |
+| FR-009-AC-3 | Every `$ref` across the shipped projections resolves to a shipped sibling or to a semantic-core model; a `$ref` to any other host is absent. | Test |
+| FR-009-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped projection is changed it exits non-zero naming that file and writes nothing. | Test |
+| FR-009-AC-6 | `make schemas-check` on a tree carrying an extra `spec_artifacts_process/schemas/Stale.json` exits non-zero naming that file, while the hand-authored `*-frontmatter.schema.json` files are neither reported nor removed. | Test |
+| FR-009-AC-7 | The wheel built by `make build` contains `spec_artifacts_process/schemas/<Model>.json` for every exported model, and the tree `scripts/stage-npm.mjs` stages carries `manifest.yaml` with a sibling `schemas/` holding the same set. | Test |
+| FR-009-AC-8 | Running the generator twice over one tree produces byte-identical files. | Test |
+| FR-009-AC-10 | With the toolchain uninstalled, the generator exits non-zero naming the missing component and `make semantic-install`, and does not fail inside the compiler. | Test |
 | FR-009-AC-13 | Every test in the suite that asserts a property of all declared types derives the type list from `manifest.yaml` or from the emitted bundle; none carries a hard-coded list. | Inspection |
-| FR-009-AC-14 | `make schemas-check` neither reports nor removes `AnomalyFields.json`, and still reports a stale `Stale.json`. | Test (TC-193) |
+| FR-009-AC-14 | `make schemas-check` neither reports nor removes `AnomalyFields.json`, and still reports a stale `Stale.json`. | Test |
 
 ## Dependencies
 
