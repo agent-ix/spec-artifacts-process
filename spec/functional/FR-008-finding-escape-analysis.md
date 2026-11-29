@@ -76,12 +76,12 @@ contract for a form nobody produces is the mistake this FR exists to avoid repea
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-008-AC-1 | The `SpecReview` findings assert declares `Escape Cause` as the fifth column and lists it in `optional_columns`, so a four-column findings table remains valid. | Test (TC-060) |
-| FR-008-AC-2 | `Escape Cause` is constrained to exactly the four declared values. | Test (TC-061) |
-| FR-008-AC-3 | `Severity` keeps its own vocabulary unchanged and independent — the two columns classify different things and neither derives from the other. | Test (TC-061) |
-| FR-008-AC-4 | `Finding.defaults.id_pattern` mints an id satisfying the archetype's own frontmatter schema — the property `Finding-{next:03d}` violated for every id it produced — and does **not** collide with the `^FND-\d+$` namespace SpecReview's findings rows use. | Test (TC-063) |
-| FR-008-AC-5 | `Finding` declares no `body_extraction`: nothing authors one, and the two corpus documents typed `Finding` are mistyped analyses. | Test (TC-064) |
-| FR-008-AC-6 | The `SpecReview` skeleton documents the column and all four values, so an author never opens the manifest to find the options. | Test (TC-062) |
+| FR-008-AC-1 | The `SpecReview` findings assert declares `Escape Cause` as the fifth column and lists it in `optional_columns`, so a four-column findings table remains valid. | Test |
+| FR-008-AC-2 | `Escape Cause` is constrained to exactly the four declared values. | Test |
+| FR-008-AC-3 | `Severity` keeps its own vocabulary unchanged and independent — the two columns classify different things and neither derives from the other. | Test |
+| FR-008-AC-4 | `Finding.defaults.id_pattern` mints an id satisfying the archetype's own frontmatter schema — the property `Finding-{next:03d}` violated for every id it produced — and does **not** collide with the `^FND-\d+$` namespace SpecReview's findings rows use. | Test |
+| FR-008-AC-5 | `Finding` declares no `body_extraction`: nothing authors one, and the two corpus documents typed `Finding` are mistyped analyses. | Test |
+| FR-008-AC-6 | The `SpecReview` skeleton documents the column and all four values, so an author never opens the manifest to find the options. | Test |
 
 ## Constraints
 
