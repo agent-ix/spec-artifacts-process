@@ -13,4 +13,4 @@ producer_identity:
 
 ## Gaps
 
-Gaps: none
+- `no_clause_binding` this document: no --clause-binding or --pack was supplied

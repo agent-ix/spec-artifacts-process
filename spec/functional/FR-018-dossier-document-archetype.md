@@ -29,7 +29,9 @@ documents into a repository, and `quire export` renders them. Both need a
 document type that validates, so this module declares the artifact type
 `DossierDocument`. Its document kinds include the vulnerability-management plan
 that records a tool's vulnerability intake, coordination, remediation and
-communication process.
+communication process, and the four product documents: software description,
+documentation-level decision, software design specification and device
+description.
 
 `quire export` reads `title`, `id` and, for document kinds that use it, `version`
 from its committed input ([quire-cli FR-034](ix://agent-ix/quire-cli/FR-034)). The records-of-processing
@@ -41,10 +43,18 @@ also declares the distinct producer tool name and version in `producer_identity`
 the generator and do not identify the document or its subject.
 
 The producer names each document's `id` (for example `DOS-SRS`); this module
-constrains it to non-empty text and mints no default. This module requires
-`as_of` for `rmm`. A source-backed SOUP list needs the producer's `as_of`
-under quoin FR-197, but this generic archetype also accepts a SOUP gap
-document with no source binding and no `as_of`.
+constrains it to non-empty text and mints no default. A source-backed
+requirements mapping matrix needs the producer's `as_of` under quoin FR-195, and
+a source-backed SOUP list needs it under quoin FR-197. This generic archetype
+cannot tell a source-backed document from a gap document, so it also accepts an
+`rmm` or SOUP gap document with no source binding and no `as_of`.
+
+An earlier rule required `as_of` on every `rmm` document, added for FND-001 of
+`reviews/plat-1436-spec-review-failure-domain.md` ("An `rmm` document with no
+`as_of` validates"). It is deliberately removed: it rejected the gap document
+quoin generates without a binding. The obligation on a source-backed matrix is
+the producer's (quoin FR-195-AC-7 writes nothing without `--as-of`). Do not add
+the schema rule back.
 
 ## Inputs
 
@@ -60,7 +70,7 @@ document with no source binding and no `as_of`.
 - The `DossierDocument` frontmatter schema SHALL require `id`, `title`, `document_kind` and `generated_by`.
 - For every `document_kind` other than `records-of-processing`, the frontmatter schema SHALL require a non-empty `version`. For `records-of-processing`, `version` SHALL be optional and, when present, non-empty.
 - The `DossierDocument` frontmatter schema SHALL accept only non-empty text for `id`, `title` and any present `version`.
-- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing` or `vulnerability-management-plan` for `document_kind`.
+- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification` or `device-description` for `document_kind`.
 - The `DossierDocument` frontmatter schema SHALL accept only `quoin dossier` for `generated_by`.
 - The `DossierDocument` frontmatter schema SHALL require `producer_identity` as an object.
 - The `producer_identity` object SHALL contain exactly `name` and `version`.
@@ -68,12 +78,12 @@ document with no source binding and no `as_of`.
 - The `producer_identity.version` value SHALL be non-empty text.
 - The archetype SHALL treat `producer_identity` solely as generator identity, not as dossier-document or subject identity.
 - The `DossierDocument` frontmatter schema SHALL accept `as_of` only as an RFC 3339 `date-time` instant in its upper-case `T` and `Z` form.
-- Where `document_kind` is `rmm`, the `DossierDocument` frontmatter schema SHALL require `as_of`.
+- Where `document_kind` is `rmm`, the `DossierDocument` frontmatter schema SHALL accept a document with no `as_of`.
 - The schema generator SHALL project the `DossierDocument` record schema from the `DossierDocument` TypeSpec model, with the same conditional `version` requirement as the frontmatter schema.
 - The `DossierDocument` TypeSpec model SHALL declare `producerIdentity` with exactly `name` and `version`.
 - The mapping SHALL copy those two values from `producer_identity` without deriving either value from the document's `version`, source document or Git commit.
 - The emitted `DossierDocument` record schema SHALL require `producerIdentity.name` to be `quoin` and `producerIdentity.version` to be non-empty text.
-- Where `documentKind` is `rmm`, the `DossierDocument` record schema SHALL require `asOf`.
+- Where `documentKind` is `rmm`, the `DossierDocument` record schema SHALL accept a record with no `asOf`.
 - The `DossierDocument` frontmatter schema SHALL be the only validation authority for the `document_kind` and `generated_by` vocabularies.
 - The `DossierDocument` TypeSpec model SHALL list the same `document_kind` and `generated_by` members as the frontmatter schema.
 - The manifest SHALL declare no `choices` for `document_kind` or `generated_by`.
@@ -94,12 +104,12 @@ document with no source binding and no `as_of`.
 | FR-018-AC-5 | No property name in the `DossierDocument` frontmatter schema, record schema or mapping, and no key of the golden record, contains `digest`, `hash`, `sha`, `revision` or `provenance` (case-insensitive), and the record schema has no `$ref` to `Provenance.json`. | Test |
 | FR-018-AC-6 | The skeleton `DossierDocument.md` validates with `quire validate`. | Test |
 | FR-018-AC-7 | `DossierDocument` carries the role `definition` in `mappings.yaml`. | Test |
-| FR-018-AC-8 | A fixture with `document_kind: rmm` and no `as_of` fails `quire validate` with a diagnostic naming `as_of`, and a fixture with `document_kind: rmm` and an `as_of` validates. | Test |
+| FR-018-AC-8 | A fixture with `document_kind: rmm` validates with `quire validate` both with no `as_of`, as a gap document, and with an RFC 3339 `as_of`. | Test |
 | FR-018-AC-9 | A fixture whose `as_of` is the date `2026-11-01`, which is not an RFC 3339 `date-time`, fails `quire validate` with a diagnostic naming `as_of`. | Test |
 | FR-018-AC-10 | A fixture with `id: SRS-2026` validates, a fixture with an empty `id` fails with a diagnostic naming `id`, and the manifest declares no `id_pattern` default for `DossierDocument`. | Test |
 | FR-018-AC-11 | The `document_kind` and `generated_by` members of the frontmatter schema equal those of the projected record schema, and the manifest `body_extraction` of `DossierDocument` declares no `choices` for either. | Test |
 | FR-018-AC-12 | `DossierDocument.json` matches a fresh projection of the TypeSpec model, so the schema generator's `--check` reports no drift. | Test |
-| FR-018-AC-13 | The emitted record schema rejects a record with `documentKind: rmm` and no `asOf`, and accepts the same record with an RFC 3339 `asOf`. | Test |
+| FR-018-AC-13 | The emitted record schema accepts a record with `documentKind: rmm` both without `asOf` and with an RFC 3339 `asOf`, and rejects a malformed `asOf`. | Test |
 | FR-018-AC-14 | Fixtures using `document_kind` values `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan` and `release-record` each validate with `quire validate` when their required fields are present. | Test |
 | FR-018-AC-15 | A `soup` fixture with no `as_of` validates as a gap document; the same fixture with a valid RFC 3339 `as_of` validates, while a malformed `as_of` fails `quire validate` naming `as_of`. | Test |
 | FR-018-AC-16 | The emitted record schema accepts a `soup` record both without `asOf` and with a valid RFC 3339 `asOf`, and rejects a malformed `asOf`. | Test |
@@ -109,9 +119,10 @@ document with no source binding and no `as_of`.
 | FR-018-AC-20 | A `DossierDocument` fixture with `producer_identity: {name: quoin, version: "0.36.8"}` validates; omitting `producer_identity`, omitting either member, using a name other than `quoin`, using an empty version, or adding a third member fails validation naming `producer_identity`. | Test |
 | FR-018-AC-21 | Mapping a valid dossier fixture copies its `producer_identity.name` and `producer_identity.version` values unchanged to `producerIdentity.name` and `producerIdentity.version`, without deriving either value from document version, source document or Git commit. | Test |
 | FR-018-AC-22 | The projected `DossierDocument` record schema accepts a valid `producerIdentity` object and rejects a missing `producerIdentity`, missing `name`, missing `version`, or an additional member. | Test |
+| FR-018-AC-23 | For each of `software-description`, `documentation-level-decision`, `software-design-specification` and `device-description`, a versioned fixture validates with `quire validate` and the emitted record schema accepts the `documentKind`. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-012](./FR-012-executable-skeletons.md), quire-cli [FR-034](ix://agent-ix/quire-cli/FR-034)
-- **Downstream**: quoin [FR-191](ix://agent-ix/quoin/FR-191) and its M2 content requirements [FR-196](ix://agent-ix/quoin/FR-196), [FR-197](ix://agent-ix/quoin/FR-197), [FR-198](ix://agent-ix/quoin/FR-198), [FR-199](ix://agent-ix/quoin/FR-199), [FR-200](ix://agent-ix/quoin/FR-200), [FR-201](ix://agent-ix/quoin/FR-201), M3 threat-model content [FR-202](ix://agent-ix/quoin/FR-202), and records-of-processing content [FR-207](ix://agent-ix/quoin/FR-207).
+- **Downstream**: quoin [FR-191](ix://agent-ix/quoin/FR-191) and its M2 content requirements [FR-196](ix://agent-ix/quoin/FR-196), [FR-197](ix://agent-ix/quoin/FR-197), [FR-198](ix://agent-ix/quoin/FR-198), [FR-199](ix://agent-ix/quoin/FR-199), [FR-200](ix://agent-ix/quoin/FR-200), [FR-201](ix://agent-ix/quoin/FR-201), M3 threat-model content [FR-202](ix://agent-ix/quoin/FR-202), records-of-processing content [FR-207](ix://agent-ix/quoin/FR-207), and product document content [FR-229](ix://agent-ix/quoin/FR-229) to [FR-232](ix://agent-ix/quoin/FR-232).
 - **Merge order**: quoin FR-191 defines the producer and precedes this archetype.

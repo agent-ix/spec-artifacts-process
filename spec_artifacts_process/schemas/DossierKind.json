@@ -15,7 +15,11 @@
     "release-record",
     "threat-model",
     "records-of-processing",
-    "vulnerability-management-plan"
+    "vulnerability-management-plan",
+    "software-description",
+    "documentation-level-decision",
+    "software-design-specification",
+    "device-description"
   ],
   "description": "The document a dossier carries; the record and frontmatter schemas both enumerate it (FR-018)."
 }
