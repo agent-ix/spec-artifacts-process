@@ -443,7 +443,9 @@ def installed_module(package: str) -> Path:
     return Path(spec.origin).parent
 
 
-def bundle_validate(tmp_path: Path, anomaly: Path) -> subprocess.CompletedProcess:
+def bundle_validate(
+    tmp_path: Path, anomaly: Path, *, corpus: Path | None = None
+) -> subprocess.CompletedProcess:
     """Validate the fixture corpus plus one anomaly as a bundle.
 
     Reference resolution (quire-rs FR-049) runs over the bundle, so the anomaly
@@ -455,8 +457,9 @@ def bundle_validate(tmp_path: Path, anomaly: Path) -> subprocess.CompletedProces
         installed_module("spec_artifacts_iso"),
         installed_module("spec_objects_safety"),
     ]
-    corpus = tmp_path / "corpus"
-    shutil.copytree(CORPUS, corpus)
+    if corpus is None:
+        corpus = tmp_path / "corpus"
+        shutil.copytree(CORPUS, corpus)
     (corpus / "spec" / "anomalies").mkdir()
     shutil.copy(anomaly, corpus / "spec" / "anomalies" / "AN-001.md")
     return subprocess.run(
@@ -1144,6 +1147,50 @@ def test_a_verification_target_of_the_wrong_kind_is_a_kind_mismatch(
     assert f"'{target}'" in found[0]
     assert f"(row '{kind}')" in found[0]
     assert dangling_findings(result) == []
+
+
+def typed_test_bundle(tmp_path: Path, kind: str, target: str):
+    """The fixture corpus plus a typed `TC`, an eval scenario and one anomaly
+    whose only Fix Verification row is `kind`/`target`."""
+    source = VALID_BY_NAME["closed-fixed-test-only"].read_text()
+    row = "| Test | TC-001 |"
+    assert source.count(row) == 1
+    anomaly = tmp_path / "anomaly.md"
+    anomaly.write_text(source.replace(row, f"| {kind} | {target} |"))
+    corpus = tmp_path / "typed-corpus"
+    shutil.copytree(CORPUS, corpus)
+    (corpus / "spec" / "tc-900.md").write_text(
+        "---\nid: TC-900\ntitle: Typed case\ntype: TC\n---\n# TC-900: Typed case\n"
+    )
+    (corpus / "spec" / "evals.md").write_text(
+        "---\ntype: index\n---\n# Evals\n\n## Scenarios\n\n"
+        "| Eval | Title |\n|------|-------|\n| TC-EV-901 | Scenario |\n"
+    )
+    return bundle_validate(tmp_path, anomaly, corpus=corpus)
+
+
+@pytest.mark.parametrize("target", ["TC-900", "TC-EV-901"])
+@pytest.mark.trace("FR-015-AC-11")
+def test_a_test_row_may_name_a_typed_test_case_or_eval_scenario(
+    tmp_path: Path, target: str
+):
+    result = typed_test_bundle(tmp_path, "Test", target)
+    assert result.returncode == 0, result.stderr
+    assert dangling_findings(result) == [], result.stderr
+    assert reference_findings(result, "reference-kind-mismatch") == [], result.stderr
+
+
+@pytest.mark.parametrize("target", ["TC-900", "TC-EV-901"])
+@pytest.mark.trace("FR-015-AC-11")
+def test_a_criterion_row_naming_a_typed_test_case_is_a_kind_mismatch(
+    tmp_path: Path, target: str
+):
+    result = typed_test_bundle(tmp_path, "Criterion", target)
+    found = reference_findings(result, "reference-kind-mismatch")
+    assert len(found) == 1, result.stderr
+    assert f"'{target}'" in found[0]
+    assert "(row 'Criterion')" in found[0]
+    assert dangling_findings(result) == [], result.stderr
 
 
 @pytest.mark.parametrize(

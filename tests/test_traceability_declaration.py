@@ -1363,3 +1363,23 @@ def test_typed_test_case_and_eval_references_resolve(tmp_path: pathlib.Path) -> 
     ]
     assert len(dangling) == 1, result.stdout + result.stderr
     assert "TC-999" in dangling[0]
+
+
+@pytest.mark.trace("FR-004-AC-42")
+def test_typed_test_cases_and_eval_scenarios_add_no_coverage_rows(
+    tmp_path: pathlib.Path,
+) -> None:
+    """FR-004-AC-42: `reference-only` keeps both new targets out of the
+    evidence denominator; the acceptance criterion beside them is counted."""
+    report = _quire_coverage(
+        tmp_path,
+        {
+            "spec/tc-900.md": "---\nid: TC-900\ntitle: Typed case\ntype: TC\n"
+            "---\n# TC-900: Typed case\n",
+            "spec/evals.md": "---\ntype: index\n---\n# Evals\n\n## Scenarios\n\n"
+            "| Eval | Title |\n|------|-------|\n| TC-EV-901 | Scenario |\n",
+        },
+    )
+    minted = {row["id"] for row in report["minted_targets"]}
+    assert "FR-001-AC-1" in minted, minted
+    assert not minted & {"TC-900", "TC-EV-901"}, minted
