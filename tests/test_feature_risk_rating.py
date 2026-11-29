@@ -55,6 +55,40 @@ def rating(scope: str, verb: str) -> dict:
     return document
 
 
+def dangling_references(
+    root: Path, rating_text: str, edge: str
+) -> tuple[subprocess.CompletedProcess, list[str]]:
+    """Validate a rating in a bundle holding FR-009 and IU-001.
+
+    Returns the strict run and its dangling-reference errors for `edge`. Quire
+    resolves references only in bundle mode.
+    """
+    spec = root / "spec"
+    spec.mkdir(parents=True)
+    source_fr = (
+        REPO_ROOT / "spec/functional/FR-024-intended-use-archetype.md"
+    ).read_text()
+    (spec / "FR-009-feature.md").write_text(source_fr.replace("FR-024", "FR-009"))
+    (spec / "IntendedUse.md").write_text((EXAMPLES_DIR / "IntendedUse.md").read_text())
+    (spec / "rating.md").write_text(rating_text)
+    result = run_quire(
+        "validate",
+        "--okf",
+        "--strict",
+        "--scope",
+        str(root),
+        siblings=("spec-artifacts-iso",),
+    )
+    findings = [
+        line
+        for line in result.stderr.splitlines()
+        if line.endswith("[dangling-reference]")
+        and f"(edge '{edge}')" in line
+        and not line.startswith("warning:")
+    ]
+    return result, findings
+
+
 def engineering_assurance_binary() -> str:
     """Require the EA binary used by this cross-repository contract."""
     configured = os.environ.get("EA_TEST_BINARY")
@@ -1180,24 +1214,21 @@ class TestFeatureRiskRating:
         )
         (rating_dir / "adopter-rerating.md").write_text(adopter)
 
-        documents = tuple(
-            str(path) for path in sorted((tmp_path / "spec").rglob("*.md"))
-        )
-
+        # Completeness is a corpus rule: Quire checks it only in bundle mode.
         default = run_quire(
             "validate",
+            "--okf",
             "--scope",
             str(tmp_path),
-            *documents,
             siblings=("spec-artifacts-iso",),
         )
         enabled = run_quire(
             "validate",
+            "--okf",
             "--severity",
             "trace:feature-without-risk-rating=error",
             "--scope",
             str(tmp_path),
-            *documents,
             siblings=("spec-artifacts-iso",),
         )
 
@@ -1267,12 +1298,15 @@ class TestFeatureRiskRating:
             "ix://agent-ix/spec-artifacts-process/FR-009",
             "ix://agent-ix/spec-artifacts-process/FR-999",
         )
-        path = tmp_path / "dangling-rating-target.md"
-        path.write_text(invalid)
 
-        result = quire_validate(path, scope=REPO_ROOT)
+        _, control = dangling_references(tmp_path / "valid", valid, "rates_feature")
+        assert not control
+
+        result, findings = dangling_references(
+            tmp_path / "invalid", invalid, "rates_feature"
+        )
         assert result.returncode != 0
-        assert "FR-999" in result.stderr
+        assert len(findings) == 1 and "FR-999" in findings[0], result.stderr
 
     @pytest.mark.trace("FR-025-AC-11", "FR-025-AC-15")
     def test_intended_use_relationship_rejects_an_existing_non_intended_use(
@@ -1305,13 +1339,11 @@ class TestFeatureRiskRating:
         assert "FR-024" in result.stderr
 
         missing_intended_use = content.replace("/FR-024", "/IU-999")
-        missing_path = tmp_path / "missing-intended-use.md"
-        missing_path.write_text(missing_intended_use)
-        missing_result = run_quire(
-            "validate", "--strict", "--scope", str(REPO_ROOT), str(missing_path)
+        missing_result, findings = dangling_references(
+            tmp_path / "missing", missing_intended_use, "uses_intended_use"
         )
         assert missing_result.returncode != 0
-        assert "IU-999" in missing_result.stderr
+        assert len(findings) == 1 and "IU-999" in findings[0], missing_result.stderr
 
     @pytest.mark.trace("FR-025-AC-4", "FR-025-AC-5")
     def test_adopter_rerating_is_separate_and_read_only(self, tmp_path: Path) -> None:
