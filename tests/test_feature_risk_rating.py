@@ -230,6 +230,14 @@ def install_verifier_process_failure(
                 "esac\n",
             ]
         )
+    elif failure == "verifier-refusal":
+        lines.extend(
+            [
+                'case " $* " in\n',
+                '  *" cat-file commit "*) exit 1 ;;\n',
+                "esac\n",
+            ]
+        )
     elif failure == "malformed-output":
         lines.extend(
             [
@@ -707,6 +715,50 @@ class TestFeatureRiskRating:
         assert result["results"][0]["status"] == "not_accepted"
         assert result["results"][0]["reason"] == "unverifiable"
         assert "--format=%G?%x00%GF%x00%GS" in calls.read_text()
+
+    @pytest.mark.trace("FR-027-AC-12")
+    def test_released_ea_reports_a_verifier_refusal_as_not_accepted(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An EA signature-verifier refusal surfaces as public not_accepted.
+
+        Assumptions:
+            The rating is accepted and signed; Git cannot answer the verifier's
+            commit read, so EA's own verifier returns an `unverifiable` verdict.
+        Criteria:
+            `rating-acceptance` reports not_accepted with reason unverifiable.
+
+        Trace: FR-027-AC-12
+        """
+        repository, allowed_signers = signed_rating_repository(tmp_path)
+        executable, calls = install_verifier_process_failure(
+            tmp_path, monkeypatch, failure="verifier-refusal"
+        )
+
+        output, result = run_rating_acceptance(repository, allowed_signers)
+
+        assert output.returncode == 1, output.stderr
+        assert result["results"][0]["status"] == "not_accepted"
+        assert result["results"][0]["reason"] == "unverifiable"
+        assert "cat-file commit" in calls.read_text()
+
+        # The refusal is the verifier's own verdict, not a crashed process.
+        request = {
+            "protocol": "engineering-assurance.signature-verify-request/v1",
+            "repository": str(repository.resolve()),
+            "revision": result["results"][0]["commit"],
+            "kind": "commit",
+            "allowed_signers": str(allowed_signers.resolve()),
+        }
+        verifier = subprocess.run(
+            [str(executable), "signature-verify", "--request", "-"],
+            input=json.dumps(request),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert verifier.returncode == 0, verifier.stderr
+        assert json.loads(verifier.stdout)["status"] == "unverifiable"
 
     @pytest.mark.trace("FR-025-AC-8", "FR-025-AC-9", "FR-025-AC-11", "FR-025-AC-16")
     def test_supplier_intended_use_is_one_typed_relationship(self) -> None:
