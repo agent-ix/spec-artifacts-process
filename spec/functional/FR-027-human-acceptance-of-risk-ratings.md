@@ -85,6 +85,7 @@ A rating is a person's judgement about a stated intended use. The module SHALL d
 | FR-027-AC-13 | The Quoin validation report identifies the versions of external tools and references their FR-220 configuration-index entries. | Test |
 | FR-027-AC-14 | A rating marked `proposed` is reported `not_accepted`, including when its commit is otherwise signed-valid. | Test |
 | FR-027-AC-15 | An accepted rating requires a `rated_by` principal matching the verified signer and the exact acceptance trailer. | Test |
+| FR-027-AC-16 | A rating is evaluated against the commit that last changed it: after an unsigned commit edits a rating whose earlier signed commit was accepted, the result names the later commit and is `not_accepted` with reason `unsigned`. | Test |
 
 ## Dependencies
 
