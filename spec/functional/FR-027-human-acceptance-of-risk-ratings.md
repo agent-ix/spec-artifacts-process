@@ -33,7 +33,6 @@ A rating is a person's judgement about a stated intended use. The module SHALL d
 ## Outputs
 
 - An acceptance result of `accepted` or `not_accepted` with a reason.
-- External-tool version and configuration-index evidence in the Quoin validation report.
 
 ## Behavior
 
@@ -63,8 +62,6 @@ A rating is a person's judgement about a stated intended use. The module SHALL d
 - The `accepted` status SHALL mean the signed acceptance record satisfies the stated verification conditions.
 - The workflow SHALL NOT decide whether a person should accept the risk.
 - The person responsible for the intended use SHALL decide whether to accept the risk.
-- Quoin [FR-217](ix://agent-ix/quoin/FR-217) SHALL produce the validation report containing external tool versions.
-- Quoin [FR-220](ix://agent-ix/quoin/FR-220) SHALL define the external-tools configuration index referenced by that report.
 
 ## Acceptance Criteria
 
@@ -82,7 +79,6 @@ A rating is a person's judgement about a stated intended use. The module SHALL d
 | FR-027-AC-10 | Verifier output that cannot be parsed produces `not_accepted` with a verifier failure reason. | Test |
 | FR-027-AC-11 | Missing, unreadable or malformed allowed-signers input produces `not_accepted`; FR-037's `signature_verify_allowed_signers_invalid` error never produces acceptance. | Test |
 | FR-027-AC-12 | An Engineering Assurance signature-verifier refusal (`unverifiable`) shows in the `rating-acceptance` result as `not_accepted` with reason `unverifiable`. | Test |
-| FR-027-AC-13 | The Quoin validation report identifies the versions of external tools and references their FR-220 configuration-index entries. | Test |
 | FR-027-AC-14 | A rating marked `proposed` is reported `not_accepted`, including when its commit is otherwise signed-valid. | Test |
 | FR-027-AC-15 | An accepted rating requires a `rated_by` principal matching the verified signer and the exact acceptance trailer. | Test |
 | FR-027-AC-16 | A rating is evaluated against the commit that last changed it: after an unsigned commit edits a rating whose earlier signed commit was accepted, the result names the later commit and is `not_accepted` with reason `unsigned`. | Test |

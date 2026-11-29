@@ -1410,35 +1410,6 @@ class TestFeatureRiskRating:
         ):
             assert contract in spec
 
-    def test_validation_report_owner_is_named_in_the_requirements(self) -> None:
-        """Keep the Quoin report ownership references explicit in the requirements.
-
-        Assumptions:
-            Quoin FR-217 and FR-220 own the report and configuration index.
-        Criteria:
-            FR-027 assigns report production and version-index entries to those
-            requirements.
-
-        """
-        acceptance_spec = (
-            REPO_ROOT / "spec/functional/FR-027-human-acceptance-of-risk-ratings.md"
-        ).read_text()
-        intended_use_spec = (
-            REPO_ROOT / "spec/functional/FR-024-intended-use-archetype.md"
-        ).read_text()
-        assert (
-            "| FR-027-AC-13 | The Quoin validation report identifies the versions "
-            "of external tools and references their FR-220 configuration-index "
-            "entries. | Test |"
-        ) in acceptance_spec
-        assert "Quoin [FR-217](ix://agent-ix/quoin/FR-217)" in acceptance_spec
-        assert "Quoin [FR-220](ix://agent-ix/quoin/FR-220)" in acceptance_spec
-        assert "| FR-024-AC-7 |" not in intended_use_spec
-        assert (
-            "External-tool report requirements are owned by [FR-027-AC-13]"
-            in intended_use_spec
-        )
-
     @pytest.mark.trace("NFR-002-AC-1", "NFR-002-M-1", "NFR-003-AC-1")
     def test_authorship_and_computed_decision_boundaries_are_schema_visible(
         self,

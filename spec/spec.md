@@ -50,8 +50,8 @@ This document specifies the requirements for spec-artifacts-process, a Filament 
   repository holds no copy of it and depends on no package that redistributes it
   as a document this repository validates against (PLAT-902). It is verified
   where it is applied, at activation — and **that is not verified here today**:
-  IT-001 has no implementing test and IT-002 is a strict expected failure
-  (GAP-003, `agent-ix/quoin#347`). The executed, copy-free checks are narrower
+  IT-001 runs against a mock activation endpoint that applies no schema, and
+  IT-002 is a strict expected failure (GAP-003, `agent-ix/quoin#347`). The executed, copy-free checks are narrower
   and do not substitute for it: the module loads with its full archetype set
   (FR-010-AC-5, TC-093) and an unknown `semantic` key is refused at load
   (FR-010-AC-6, TC-094).
@@ -92,7 +92,7 @@ The requirement classes that make up this specification trace as follows:
 
 The test matrix is not kept by hand: `quire matrix` computes it from the tests' trace tags.
 
-FR-001 activates the manifest against filament-core; FR-002 through FR-008 declare the archetypes,
+FR-001 activates the manifest against filament-core (tested against a mock activation endpoint); FR-002 through FR-008 declare the archetypes,
 the traceability model, the evidence layer and the verification catalog. The semantic-module
 contract sits on top of those: FR-009 emits one JSON Schema per declared artifact type from a
 TypeSpec source, FR-010 declares the contract in the manifest,

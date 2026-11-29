@@ -41,7 +41,6 @@ A person who rates a tool feature needs a stable account of what the tool is mea
 - `Limits` SHALL state which conclusions the tool does not establish, including that the tool is not a compliance oracle and does not decide product or clinical safety.
 - `Operating context` SHALL describe material inputs, execution environments and external tools used by the package.
 - An `IntendedUse` document SHALL identify each external tool used by the package.
-- External-tool report requirements are owned by [FR-027-AC-13](./FR-027-human-acceptance-of-risk-ratings.md).
 - The document SHALL use generic language.
 - The document MAY name the public FDA guidance "Computer Software Assurance for Production and Quality System Software" as context.
 - The document SHALL NOT reproduce that guidance's text.
