@@ -1205,8 +1205,8 @@ def _testmatrix_extraction() -> dict:
 
 
 @pytest.mark.trace("TC-227", "FR-004-AC-38")
-def test_formalizes_declares_qsl_and_lean_comment_forms(traceability: dict) -> None:
-    """The manifest declares the exact QSL and Lean comment forms."""
+def test_formalizes_declares_only_the_qsl_comment_form(traceability: dict) -> None:
+    """The manifest declares the exact QSL comment form."""
     assert traceability["trace_tags"]["formalizes"] == [
         {
             "name": "qsl-formalizes-comment",
@@ -1215,33 +1215,16 @@ def test_formalizes_declares_qsl_and_lean_comment_forms(traceability: dict) -> N
             "pattern": r"^//\s*formalizes:\s*(.*)$",
             "template": "// formalizes: {ids}",
         },
-        {
-            "name": "lean-formalizes-comment",
-            "language": "lean",
-            "syntax": "comment",
-            "pattern": r"^--\s*formalizes:\s*(.*)$",
-            "template": "-- formalizes: {ids}",
-        },
     ]
 
 
 @pytest.mark.trace("TC-228", "FR-004-AC-39")
-@pytest.mark.parametrize(
-    ("language", "prefix", "other_prefix", "qualified_id"),
-    [
-        ("qsl", "//", "--", "ix://agent-ix/quire-rs/FR-001"),
-        ("lean", "--", "//", "ix://agent-ix/quire-rs/FR-001-AC-1"),
-    ],
-)
 def test_formalizes_pattern_captures_ids_and_rejects_other_lines(
-    traceability: dict, language: str, prefix: str, other_prefix: str, qualified_id: str
+    traceability: dict,
 ) -> None:
-    """Each language captures authored ids only after its own marker prefix."""
-    by_language = {
-        form["language"]: form for form in traceability["trace_tags"]["formalizes"]
-    }
-    assert language in by_language, f"missing {language} formalizes form"
-    pattern = re.compile(by_language[language]["pattern"])
+    """The QSL pattern captures authored IDs after its marker prefix."""
+    pattern = re.compile(traceability["trace_tags"]["formalizes"][0]["pattern"])
+    qualified_id = "ix://agent-ix/quire-rs/FR-001"
 
     for suffix, capture in [
         (" FR-001-AC-1", "FR-001-AC-1"),
@@ -1251,30 +1234,30 @@ def test_formalizes_pattern_captures_ids_and_rejects_other_lines(
         ("   ", ""),
         (" ,", ","),
     ]:
-        line = f"{prefix} formalizes:{suffix}"
+        line = f"// formalizes:{suffix}"
         match = pattern.match(line)
         assert match, line
         assert match.group(1) == capture
 
     for line in [
         "formalizes: FR-001-AC-1",
-        f"{prefix}formalizes FR-001-AC-1",
-        f"{prefix} verifies: FR-001-AC-1",
-        f"{prefix}{prefix[0]} formalizes: FR-001-AC-1",
-        f"{other_prefix} formalizes: FR-001-AC-1",
+        "//formalizes FR-001-AC-1",
+        "// verifies: FR-001-AC-1",
+        "/// formalizes: FR-001-AC-1",
+        "-- formalizes: FR-001-AC-1",
     ]:
         assert not pattern.match(line), line
 
 
 @pytest.mark.trace("TC-229", "FR-004-AC-40")
-def test_formalizes_is_the_only_list_holding_qsl_and_lean_forms(
+def test_formalizes_is_the_only_list_holding_qsl_forms(
     traceability: dict,
 ) -> None:
-    """QSL and Lean forms belong under formalizes and every name is unique."""
+    """QSL occupies the formalizes list and Lean uses the compiler export."""
     tags = traceability["trace_tags"]
     for key in ("markers", "implements"):
         assert {form["language"] for form in tags[key]}.isdisjoint({"qsl", "lean"}), key
-    assert {form["language"] for form in tags["formalizes"]} == {"qsl", "lean"}
+    assert {form["language"] for form in tags["formalizes"]} == {"qsl"}
 
     names = [
         f["name"] for key in ("markers", "implements", "formalizes") for f in tags[key]
@@ -1286,10 +1269,10 @@ class TestSupportedTraceTagDeclarations:
     """The module declares only trace-tag fields supported by Quire."""
 
     @pytest.mark.trace("TC-250", "FR-004-AC-41")
-    def test_quire_loads_supported_lists_and_reports_both_formalizes_forms(
+    def test_quire_reports_qsl_binding_and_ignores_lean_source_comment(
         self, traceability: dict, tmp_path: pathlib.Path
     ) -> None:
-        """Quire loads the manifest and reports QSL and Lean source links."""
+        """Quire binds the QSL source marker and emits zero Lean comment claims."""
         assert set(traceability["trace_tags"]) == {
             "markers",
             "implements",
@@ -1330,7 +1313,6 @@ class TestSupportedTraceTagDeclarations:
             (claim["path"], claim["symbol"], claim["form"], claim["trace_id"])
             for claim in claims["formalizes"]
         ] == [
-            ("Proof.lean", "Example.linked", "lean-formalizes-comment", "FR-001-AC-1"),
             ("Rule.qsl", "LinkedRule", "qsl-formalizes-comment", "FR-001-AC-1"),
         ]
         assert not claims["verifies"]

@@ -76,6 +76,12 @@ quire extract <DOC> --module ./spec_artifacts_process --archetype ADR
 
 See https://github.com/agent-ix/quire-cli#usage-instructions.
 
+### Formalization links
+
+Use `// formalizes: FR-001-AC-1` above the corresponding QSL declaration.
+For a Lean theorem, use the `ix-trace-lean` attribute and give Quire the binding
+manifest exported by Lean.
+
 ## Development
 
 - **Library:** `spec_artifacts_process` (flat layout, Python 3.13+, [Poetry](https://python-poetry.org/))

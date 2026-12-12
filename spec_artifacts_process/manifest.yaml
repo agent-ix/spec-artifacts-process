@@ -1620,22 +1620,17 @@ traceability:
       syntax: typescript_wrapper
       pattern: '\A(?:ixTrace\.)?implementing\(\s*("(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)"(?:\s*,\s*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)")*\s*,?)\s*\)'
       template: 'implementing({ids})'
-    # ── formalizes: source links from QSL declarations and Lean theorems (FR-094) ──
+    # ── formalizes: source comments on QSL declarations (FR-094) ──
     #
-    # The engine binds each comment form in its own language. Empty captures
-    # give the engine the marker location for its diagnostics. Formalizes links
-    # contribute zero obligation coverage.
+    # Empty captures give the engine the marker location for diagnostics.
+    # Lean bindings come from a compiled manifest. Formalizes links contribute
+    # zero obligation coverage.
     formalizes:
     - name: qsl-formalizes-comment
       language: qsl
       syntax: comment
       pattern: '^//\s*formalizes:\s*(.*)$'
       template: '// formalizes: {ids}'
-    - name: lean-formalizes-comment
-      language: lean
-      syntax: comment
-      pattern: '^--\s*formalizes:\s*(.*)$'
-      template: '-- formalizes: {ids}'
   status:
     column: Status
     complete: ["✅"]
