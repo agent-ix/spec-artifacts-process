@@ -211,20 +211,17 @@ modules can version apart.
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
   acceptance criterion — and `implements` mints scope, which may not. A shared
   list with a discriminator field would put one typo between the two.
-- `trace_tags.formalizes` **SHALL** declare exactly two comment forms as a third
-  list beside `markers` and `implements`. `qsl-formalizes-comment` uses
-  `language: qsl`, pattern `^//\s*formalizes:\s*(.*)$`, and template
-  `// formalizes: {ids}`. `lean-formalizes-comment` uses `language: lean`,
-  pattern `^--\s*formalizes:\s*(.*)$`, and template
-  `-- formalizes: {ids}`. Both use `syntax: comment` and render `{ids}` as
-  unquoted ids joined by `, `.
-  Authors place the marker in source above the QSL declaration or named Lean
-  theorem. Quire-rs FR-094 owns marker attachment, resolution, and diagnostics.
-  Both patterns accept empty and comma-only lists so Quire can report invalid
-  claims at the marker location.
-  The module **SHALL** reserve QSL and Lean forms for `formalizes` and reserve
-  `formalizes` for those two languages. A `formalizes` relation establishes a
-  source link that contributes zero obligation coverage.
+- `trace_tags.formalizes` **SHALL** declare one source comment form,
+  `qsl-formalizes-comment`, as a third list beside `markers` and `implements`.
+  The QSL form uses `language: qsl`, `syntax: comment`, pattern
+  `^//\s*formalizes:\s*(.*)$`, and template `// formalizes: {ids}`.
+  Authors place the marker above the QSL declaration and join unquoted IDs
+  with `, `. The pattern accepts empty and comma-only lists so Quire can
+  report invalid claims at the marker location. Quire-rs FR-094 owns marker
+  attachment, resolution, and diagnostics.
+  The module **SHALL** reserve QSL forms for `formalizes`. Lean bindings
+  come from the compiler-exported manifest. A `formalizes` relation
+  contributes zero obligation coverage.
 - Every `document_references` entry **SHALL** name only declared `targets`, and
   **SHALL** opt into `expand_ranges` and `strip_annotations` where the corpus
   authors ranges (`FR-001-AC-1 .. FR-001-AC-4`) or qualifiers
@@ -273,10 +270,10 @@ modules can version apart.
 | FR-004-AC-35 | A fixture tree carrying a structural `implements` marker on a test symbol, and a `trace` marker on a production symbol, binds nothing from either, for Python and TypeScript. | Test |
 | FR-004-AC-36 | The Rust `Implements:` line-comment form requires `Implements:` before a comma-separated id list and binds no id from a sentence that merely names a requirement. | Test |
 | FR-004-AC-37 | `trace_tags.implements` declares for Python only `python-implements-decorator` and for TypeScript only `typescript-implements-decorator` then `typescript-implements-wrapper`, each templated as the Behavior section pins, and no Python or TypeScript line-comment form. | Test |
-| FR-004-AC-38 | `trace_tags.formalizes` declares exactly `qsl-formalizes-comment` with `language: qsl`, pattern `^//\s*formalizes:\s*(.*)$`, and template `// formalizes: {ids}`, and `lean-formalizes-comment` with `language: lean`, pattern `^--\s*formalizes:\s*(.*)$`, and template `-- formalizes: {ids}`. Both declare `syntax: comment`. | Test |
-| FR-004-AC-39 | Each pattern captures the literal id list after its own comment prefix and `formalizes:`, including comma-separated and repository-qualified ids. An empty, whitespace-only, or comma-only list produces the corresponding empty or comma-only capture. An absent prefix, an extra delimiter character, the other language's prefix, a missing colon, or a different marker keyword produces no match. | Test |
-| FR-004-AC-40 | Both `qsl` and `lean` are absent from `trace_tags.markers` and `trace_tags.implements`. Only `qsl` and `lean` appear under `trace_tags.formalizes`. Each form has a unique name across the three lists. | Test |
-| FR-004-AC-41 | `trace_tags` contains only `markers`, `implements`, and `formalizes`. When Quire loads this manifest and searches for a criterion marked in QSL and Lean source, the report lists both declarations under `formalizes` with their respective forms. It reports no `verifies` or `implements` claim from those markers. | Test |
+| FR-004-AC-38 | `trace_tags.formalizes` contains exactly `qsl-formalizes-comment` with `language: qsl`, `syntax: comment`, pattern `^//\s*formalizes:\s*(.*)$`, and template `// formalizes: {ids}`. | Test |
+| FR-004-AC-39 | The QSL pattern captures the literal ID list after `// formalizes:`, including comma-separated and repository-qualified IDs. An empty, whitespace-only, or comma-only list produces the corresponding empty or comma-only capture. An absent prefix, extra delimiter, Lean comment prefix, missing colon, or different keyword produces no match. | Test |
+| FR-004-AC-40 | QSL forms appear only under `trace_tags.formalizes`. Lean is absent from all three `trace_tags` lists. Form names are unique across those lists. | Test |
+| FR-004-AC-41 | `trace_tags` contains only `markers`, `implements`, and `formalizes`. Given QSL and Lean source comments naming the same criterion, loading this manifest and querying the criterion produces one QSL `formalizes` claim and zero Lean, `verifies`, or `implements` claims from those comments. | Test |
 | FR-004-AC-42 | The model declares `typed-test-case` (archetype `TC`, `from: frontmatter_id`) and `evaluation-scenario` (archetype `index`, section `Scenarios`, `id_column: Eval`), each `required: false` and `evidence: reference-only`, and the `verification`, `nfr-verification`, `interface-verification` and `anomaly-fix-verification` references target `test-case`, `typed-test-case` and `evaluation-scenario`. | Test |
 | FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
 
@@ -572,7 +569,7 @@ modules can version apart.
   extraction + trace tags) and quire-rs FR-036 (declarative `lint_rules`,
   `table_column_values`) for AC-21, and quire-rs
   [FR-094](ix://agent-ix/quire-rs/spec/functional/FR-094) (the `formalizes`
-  relation and diagnostics for QSL declarations and Lean theorems) for
+  relation and diagnostics for QSL source comments and exported Lean bindings) for
   AC-38..AC-41
 - **Ships with (PLAT-1085, spec-artifacts-iso)**: removal of `iso`'s
   conflicting `ac-verification-method` lint rule and the `TC-…` annotation on
