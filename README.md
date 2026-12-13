@@ -99,4 +99,4 @@ make use-upstream p=<name>  # switch dep back to upstream
 make local-publish    # build and publish to local pypi.ix
 ```
 
-Required CI secrets/variables: `GCP_SERVICE_ACCOUNT_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
+Required CI secrets/variables: `GCP_PYPI_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
