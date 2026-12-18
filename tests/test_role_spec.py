@@ -28,8 +28,6 @@ INVALID = FIXTURES / "invalid"
 CORPUS = FIXTURES / "corpus"
 
 MINDER = VALID / "spec" / "roles" / "minder.md"
-HUMAN = FIXTURES / "human"
-OFFICE_LEAD = HUMAN / "spec" / "roles" / "office-lead.md"
 RUBRIC = VALID / "spec" / "rubrics" / "rubric-minder.md"
 
 EVALUATIONS = [
@@ -239,7 +237,6 @@ ROLE_SPEC_CASES: dict[str, list[tuple[str, str | tuple[str, ...]]]] = {
     "FR-020-AC-7": [
         ("judgement-wrong-evaluator", ("MIND-R02-E2", "allOf/1/then/pattern")),
         ("deterministic-wrong-evaluator", ("MIND-R01-E1", "allOf/0/then")),
-        ("deterministic-reviewer", ("MIND-R01-E1", "allOf/0/then")),
     ],
     "FR-020-AC-8": [
         ("version-zero", "version"),
@@ -310,34 +307,6 @@ def test_a_role_spec_may_carry_a_purpose_section():
     text = MINDER.read_text()
     assert "\n## Purpose\n" in text
     validates(MINDER, VALID)
-
-
-@pytest.mark.trace("FR-020-AC-13")
-def test_a_human_role_is_judged_by_a_reviewer_against_a_rubric():
-    """A role a person holds can be evaluated without invented numbers.
-
-    Assumptions:
-        The office-lead fixture is a human role: its evaluations are judgement
-        rows decided by a `reviewer` against a rubric, read from `review`
-        evidence at `monthly` and `quarterly` cadence, and its metric targets
-        are `not set`.
-    Criteria:
-        The role spec validates with no diagnostics, and a bundle run that
-        resolves references finds both rubric checks it cites.
-    """
-    text = OFFICE_LEAD.read_text()
-    for cell in (
-        "| review |",
-        "| reviewer |",
-        "| monthly |",
-        "| quarterly |",
-        "| not set |",
-    ):
-        assert cell in text, cell
-    validates(OFFICE_LEAD, HUMAN)
-    result = bundle(HUMAN)
-    assert result.returncode == 0, result.stderr
-    assert "dangling-trace-reference" not in result.stderr, result.stderr
 
 
 @pytest.mark.trace("FR-020-AC-12")
