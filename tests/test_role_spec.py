@@ -322,7 +322,8 @@ def test_a_human_role_is_judged_by_a_reviewer_against_a_rubric():
         evidence at `monthly` and `quarterly` cadence, and its metric targets
         are `not set`.
     Criteria:
-        The role spec validates with no diagnostics.
+        The role spec validates with no diagnostics, and a bundle run that
+        resolves references finds both rubric checks it cites.
     """
     text = OFFICE_LEAD.read_text()
     for cell in (
@@ -334,6 +335,9 @@ def test_a_human_role_is_judged_by_a_reviewer_against_a_rubric():
     ):
         assert cell in text, cell
     validates(OFFICE_LEAD, HUMAN)
+    result = bundle(HUMAN)
+    assert result.returncode == 0, result.stderr
+    assert "dangling-trace-reference" not in result.stderr, result.stderr
 
 
 @pytest.mark.trace("FR-020-AC-12")
