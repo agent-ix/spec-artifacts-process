@@ -9,8 +9,7 @@
     "linear",
     "github",
     "transcript",
-    "ix-board-metric",
-    "review"
+    "ix-board-metric"
   ],
   "description": "The sources an evaluator reads evidence from. The vocabulary of the `Evidence source` columns."
 }

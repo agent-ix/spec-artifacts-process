@@ -22,7 +22,7 @@
     },
     "target": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json",
-      "description": "free text: the target as authored, or `not set` while no target is decided."
+      "description": "free text: the target as authored."
     },
     "direction": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/MetricDirection.json"
