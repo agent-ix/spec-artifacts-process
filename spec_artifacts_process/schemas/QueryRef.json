@@ -3,5 +3,5 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/QueryRef.json",
   "type": "string",
   "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$",
-  "description": "A query registered with the evaluator, `<source>.<name>`; whether it is registered is the evaluator's binding check."
+  "description": "A named query in the system that holds the evidence, `<source>.<name>`; whether the query exists is the reading tool's check, not this module's."
 }

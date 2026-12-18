@@ -4,7 +4,7 @@ title: "Example plan — checksum verification on artifact import"
 type: Plan
 status: active
 relationships:
-  - target: "ix://agent-ix/example/FR-001"
+  - target: "ix://example-org/example-kb/FR-001"
     type: "references"
 ---
 <!-- Plan authoring skeleton (spec-artifacts-process). Fill every section with

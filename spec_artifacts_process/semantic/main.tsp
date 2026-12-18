@@ -636,8 +636,8 @@ model FeedbackAnchor {
 @pattern("^[A-Z]{2,6}$")
 scalar RolePrefix extends string;
 
-/** A rubric's `id`: a lower-case slug starting with `rubric-`. */
-@pattern("^rubric-[a-z0-9]+(-[a-z0-9]+)*$")
+/** A rubric's `id`: a lower-case hyphenated slug (`support-quality`). */
+@pattern("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 scalar RubricId extends string;
 
 /** A positive integer document version. */
@@ -660,7 +660,7 @@ scalar RuleId extends string;
 @pattern("^[A-Z]{2,6}-R[0-9]{2}-E[0-9]+$")
 scalar EvaluationId extends string;
 
-/** A query registered with the evaluator, `<source>.<name>`; whether it is registered is the evaluator's binding check. */
+/** A named query in the system that holds the evidence, `<source>.<name>`; whether the query exists is the reading tool's check, not this module's. */
 @pattern("^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$")
 scalar QueryRef extends string;
 
@@ -672,16 +672,30 @@ scalar RubricCheckRef extends string;
 @pattern("^-?[0-9]+(\\.[0-9]+)?$")
 scalar NumericText extends string;
 
-/** The sources an evaluator reads evidence from. The vocabulary of the `Evidence source` columns. */
-enum EvidenceSource {
-  ledger,
-  relayReceipts: "relay-receipts",
-  hookEvents: "hook-events",
-  linear,
-  github,
-  transcript,
-  ixBoardMetric: "ix-board-metric",
-}
+/**
+ * A value that an org or an integration adds to one of the default lists below,
+ * written `<namespace>:<value>` (`acme:call-recording`). The namespace keeps an
+ * added value apart from the defaults and from another org's values.
+ */
+const extensionValue = "[a-z][a-z0-9-]*:[a-z][a-z0-9-]*";
+
+/**
+ * The body of an ISO 8601 duration such as `PT4H` or `P1DT12H`, the same form
+ * business schedules use.
+ */
+const reviewDurationBody = "P(?:(?:[0-9]+Y(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+M(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+W(?:[0-9]+D)?|[0-9]+D)(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))?|T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))";
+
+/** The body of an RFC 5545 RRULE value, the same form business schedules use. */
+const reviewRecurrenceBody = "(?:RRULE:)?FREQ=(?:SECONDLY|MINUTELY|HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY)(?:;[A-Z]+=[A-Za-z0-9,+-]+)*";
+
+/**
+ * Where a metric or an evaluation reads its evidence. The defaults suit any
+ * business: `document`, `meeting`, `system-record`, `metric`, `survey`,
+ * `feedback`, `observation` and `self-assessment`. An org or an integration
+ * adds its own as `<namespace>:<value>`.
+ */
+@pattern("^(?:document|meeting|system-record|metric|survey|feedback|observation|self-assessment|${extensionValue})$")
+scalar EvidenceSource extends string;
 
 /** Which way a metric improves. */
 enum MetricDirection {
@@ -695,14 +709,14 @@ enum EvaluationMethod {
   judgement,
 }
 
-/** How often an evaluation runs. */
-enum EvaluationCadence {
-  tick,
-  sessionEnd: "session-end",
-  threeHours: "3h",
-  daily,
-  weekly,
-}
+/**
+ * How often an evaluation runs: a default name (`daily`, `weekly`, `monthly`,
+ * `quarterly`, `yearly`), an ISO 8601 duration (`PT3H`), an RFC 5545
+ * recurrence rule (`FREQ=MONTHLY;BYMONTHDAY=1`), or a value an org or an
+ * integration adds as `<namespace>:<value>`.
+ */
+@pattern("^(?:daily|weekly|monthly|quarterly|yearly|${reviewDurationBody}|${reviewRecurrenceBody}|${extensionValue})$")
+scalar EvaluationCadence extends string;
 
 /** A threshold comparator. */
 enum Comparator {
@@ -713,12 +727,14 @@ enum Comparator {
   gt: ">",
 }
 
-/** Who decides an evaluation: the evaluator for a deterministic row, the director or team-retro for a judgement row. */
-enum EvaluatorKind {
-  evaluator,
-  director,
-  `team-retro`,
-}
+/**
+ * Who reviews an evaluation: a role or a unit, written as a lower-case slug
+ * (`support-manager`), a namespaced slug, or an `ix://` reference. Never a
+ * named tool; which reviewers an org allows is that org's or its integration's
+ * check.
+ */
+@pattern("^(?:[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?|ix://[^\\s|]+)$")
+scalar Reviewer extends string;
 
 /** One `## Metrics` row: a measured quantity and where its evidence comes from. */
 model MetricRow {
@@ -726,11 +742,12 @@ model MetricRow {
   /** free text: what is measured. */
   name: NonEmptyText;
   evidenceSource: EvidenceSource;
-  query: QueryRef;
+  /** Absent when the measure has no named query. */
+  query?: QueryRef;
   /** free text: the unit of the measure. */
   unit: NonEmptyText;
-  /** free text: the target as authored. */
-  target: NonEmptyText;
+  /** free text: the target as authored. Absent when no target is set yet. */
+  target?: NonEmptyText;
   direction: MetricDirection;
   line: LineNumber;
 }
@@ -761,26 +778,27 @@ model RuleRow {
 
 /**
  * One `## Evaluations` row: how a rule is checked. A `deterministic` row names a
- * query reference and is decided by the `evaluator`; a `judgement` row names a
- * versioned rubric check, is decided by the `director` or `team-retro`, and never
- * runs at cadence `tick`.
+ * query reference; a `judgement` row names a versioned rubric check. Who
+ * reviews it, how often and from what evidence are the org's own values, from
+ * the defaults or its own extensions.
  */
 @extension("allOf", #[
   #{ `if`: #{ `properties`: #{ `method`: #{ `const`: "deterministic" } }, `required`: #["method"] },
-     `then`: #{ `properties`: #{ `evaluator`: #{ `const`: "evaluator" }, `queryOrRubric`: #{ `$ref`: "QueryRef.json" } } } },
+     `then`: #{ `properties`: #{ `queryOrRubric`: #{ `$ref`: "QueryRef.json" } } } },
   #{ `if`: #{ `properties`: #{ `method`: #{ `const`: "judgement" } }, `required`: #["method"] },
-     `then`: #{ `properties`: #{ `evaluator`: #{ `enum`: #["director", "team-retro"] }, `queryOrRubric`: #{ `$ref`: "RubricCheckRef.json" }, `cadence`: #{ `not`: #{ `const`: "tick" } } } } }
+     `then`: #{ `properties`: #{ `queryOrRubric`: #{ `$ref`: "RubricCheckRef.json" } } } }
 ])
 model EvaluationRow {
   id: EvaluationId;
   /** free text: the rule id as authored. */
   rule: NonEmptyText;
   evidenceSource: EvidenceSource;
-  trigger: QueryRef;
+  /** free text: when the rule applies. Absent when it always applies. */
+  trigger?: NonEmptyText;
   method: EvaluationMethod;
   /** A query reference when `method` is `deterministic`, a rubric check reference when `judgement`. */
   queryOrRubric: string;
-  evaluator: EvaluatorKind;
+  reviewer: Reviewer;
   comparator: Comparator;
   value: NumericText;
   /** free text: the unit of the threshold. */
@@ -1173,13 +1191,16 @@ model Inspections {
 
 /**
  * Role spec (archetype `RoleSpec`). A **definition**: what a role is for, which
- * behavior it requires or forbids, and how each statement is checked. It records
- * no evaluation result (FR-013).
+ * behavior it requires or forbids, and how each statement is checked. It says
+ * nothing about whether a person or an agent fills the role, and records no
+ * evaluation result (FR-013).
  */
 model RoleSpec {
   id: RolePrefix;
   /** free text: the role name. */
   role: NonEmptyText;
+  /** free text or an `ix://` reference: the unit the role sits in. Absent when not stated. */
+  unit?: NonEmptyText;
   type: "RoleSpec";
   version: DocVersion;
   /** Absent when the author declared none; the frontmatter schema does not require the key (FR-011-AC-15). */
@@ -1192,8 +1213,8 @@ model RoleSpec {
 }
 
 /**
- * Rubric (archetype `Rubric`). A **definition**: the versioned checks that
- * judgement evaluations in a role spec cite. It records no score (FR-013).
+ * Rubric (archetype `Rubric`). A **definition**: the versioned criteria and
+ * scoring levels that judgement evaluations in a role spec cite. It records no score (FR-013).
  */
 model Rubric {
   id: RubricId;

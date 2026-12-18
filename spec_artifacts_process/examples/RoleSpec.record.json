@@ -1,17 +1,17 @@
 {
   "evaluations": [
     {
-      "cadence": "tick",
+      "cadence": "monthly",
       "comparator": "=",
-      "evaluator": "evaluator",
-      "evidenceSource": "ledger",
+      "evidenceSource": "system-record",
       "id": "ROLE-R01-E1",
-      "line": 65,
+      "line": 74,
       "method": "deterministic",
-      "queryOrRubric": "ledger.example_violations",
+      "queryOrRubric": "records.example_violations",
+      "reviewer": "role-manager",
       "rule": "ROLE-R01",
-      "trigger": "ledger.example_trigger",
-      "unit": "ticks",
+      "trigger": "An example event occurs",
+      "unit": "cases",
       "value": "0"
     }
   ],
@@ -19,30 +19,30 @@
   "metrics": [
     {
       "direction": "lower",
-      "evidenceSource": "ledger",
+      "evidenceSource": "system-record",
       "id": "ROLE-M01",
-      "line": 47,
+      "line": 56,
       "name": "Example metric",
-      "query": "ledger.example_metric",
-      "target": "30",
-      "unit": "minutes/day"
+      "query": "records.example_metric",
+      "target": "2",
+      "unit": "days"
     }
   ],
   "objectives": [
     {
       "id": "ROLE-O01",
-      "line": 53,
+      "line": 62,
       "metrics": "ROLE-M01",
       "objective": "Example objective"
     }
   ],
   "provenance": {
-    "digest": "sha256:212cd7262843ce3b7539f62fa58a0a14e3d9b870ccf6d1e732b8eeba61b40e48",
+    "digest": "sha256:3007cac69c782b3473f9dbe8eb432f87651bfe67daf12cd52f79497ca733b7f3",
     "path": "skeletons/RoleSpec.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/dev-team/FR-006",
+      "target": "ix://example-org/example-kb/POL-001",
       "type": "satisfies"
     }
   ],
@@ -51,12 +51,13 @@
     {
       "class": "example-class",
       "id": "ROLE-R01",
-      "line": 59,
+      "line": 68,
       "objective": "ROLE-O01",
       "rule": "The role SHALL do the example thing.",
-      "source": "Example incident"
+      "source": "Example review finding"
     }
   ],
   "type": "RoleSpec",
+  "unit": "example-unit",
   "version": 1
 }

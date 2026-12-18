@@ -6,12 +6,12 @@
   },
   "id": "FIND-001",
   "provenance": {
-    "digest": "sha256:45439cf29d7faafca8819a7e6e503721bc6a0bafc778ff31757ea42b8a64f9fd",
+    "digest": "sha256:e41adcc9919302521fb9dd25ca300a85de05e9d497e56950442cfab28f577b0c",
     "path": "skeletons/Finding.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/example/FR-001",
+      "target": "ix://example-org/example-kb/FR-001",
       "type": "found_in"
     }
   ],

@@ -6,12 +6,12 @@
   },
   "id": "Plan-001",
   "provenance": {
-    "digest": "sha256:835778afb1266670c8de13681539965ed963a014c0df0f1ae8e1356ecde44370",
+    "digest": "sha256:b12d5cc183b188dc6ffb2344df1745aefd71340170668d01629dc9edd9a5f772",
     "path": "skeletons/Plan.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/example/FR-001",
+      "target": "ix://example-org/example-kb/FR-001",
       "type": "references"
     }
   ],

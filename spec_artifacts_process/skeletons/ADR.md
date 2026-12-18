@@ -3,7 +3,7 @@ id: ADR-001
 title: "Bind emitted schemas by digest rather than by version"
 type: ADR
 relationships:
-  - target: "ix://agent-ix/example/ADR-000"
+  - target: "ix://example-org/example-kb/ADR-000"
     type: "relates_to"
 ---
 <!-- ADR authoring skeleton (spec-artifacts-process). Fill every section with

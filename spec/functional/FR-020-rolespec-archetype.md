@@ -13,16 +13,16 @@ relationships:
     type: "depends_on"
   - target: "ix://agent-ix/spec-artifacts-process/FR-012"
     type: "depends_on"
-  - target: "ix://agent-ix/dev-team/FR-006"
-    type: "implements"
 ---
 # FR-020: RoleSpec archetype: a role as typed tables of metrics, objectives, rules and evaluations
 
 ## Description
 
-The module SHALL declare the artifact type `RoleSpec` so that a role spec at `spec/roles/<role>.md` ([dev-team FR-006](ix://agent-ix/dev-team/FR-006)) validates under `quire validate`. A role spec says what a role is for, which behavior it requires or forbids, and how each statement is checked. Giving it an archetype means a malformed role spec fails before any evaluator reads it, and the vocabularies the evaluator relies on (evidence source, method, cadence, comparator) have one declared home rather than one copy per consumer.
+The module SHALL declare the artifact type `RoleSpec` so that a role spec validates under `quire validate`. A role spec says what a role is for, which behavior it requires or forbids, and how each statement is reviewed. It says nothing about whether a person or an agent fills the role. A sales lead reviewed by a manager once a quarter against a rubric and an automated role checked every few hours from system records are both role specs; the difference sits in the values an org writes, not in the type.
 
-This requirement covers the document shape and the checks that read one row or one field. Checks that relate rows to each other, including the all-judgement warning, are [FR-021](./FR-021-rolespec-trace-and-cross-row-checks.md). Rubrics that judgement evaluations cite are [FR-023](./FR-023-rubric-archetype.md). Checks that need git history or other files are [FR-022](./FR-022-rolespec-lint-ownership.md).
+The structure is generic, with sensible defaults that an org or an integration can extend. Evidence sources and cadences ship a default list, and an org adds its own values as `<namespace>:<value>`, for example `acme:call-recording`. A reviewer is any role or unit. An org or an integration that wants a closed list, such as only its own reviewers, adds that check in its own repository ([FR-022](./FR-022-rolespec-lint-ownership.md)).
+
+This requirement covers the document shape and the checks that read one row or one field. Checks that relate rows to each other are [FR-021](./FR-021-rolespec-trace-and-cross-row-checks.md). Rubrics that judgement evaluations cite are [FR-023](./FR-023-rubric-archetype.md).
 
 ## Inputs
 
@@ -30,13 +30,13 @@ This requirement covers the document shape and the checks that read one row or o
 
 ## Outputs
 
-- Frontmatter members: `id` (the role's rule prefix, for example `MIND`), `role`, `version` (a positive integer) and `relationships`.
+- Frontmatter members: `id` (the role's rule prefix, for example `CSL`), `role`, an optional `unit` (the unit the role sits in), `version` (a positive integer) and `relationships`.
 - Four required sections, each a table with a stable id column: `Metrics`, `Objectives`, `Rules`, `Evaluations`.
 - A skeleton for `RoleSpec` (FR-012) and a frontmatter schema.
 
 ## Behavior
 
-- The `RoleSpec` frontmatter schema SHALL require `id`, `role`, `version` and `type`.
+- The `RoleSpec` frontmatter schema SHALL require `id`, `role`, `version` and `type`, and SHALL accept `unit` as a non-empty string.
 - The `RoleSpec` frontmatter schema SHALL accept `id` only as an upper-case prefix of 2 to 6 letters.
 - The `RoleSpec` frontmatter schema SHALL accept `version` only as an integer of at least 1.
 - The `RoleSpec` manifest entry SHALL declare `allowed_links` of `satisfies` and `depends_on`, and the module SHALL register `satisfies` in its `edge_types`.
@@ -45,17 +45,21 @@ This requirement covers the document shape and the checks that read one row or o
   - `Metrics`: `ID`, `Name`, `Evidence source`, `Query`, `Unit`, `Target`, `Direction`.
   - `Objectives`: `ID`, `Objective`, `Metrics`.
   - `Rules`: `ID`, `Rule`, `Objective`, `Class`, `Source`.
-  - `Evaluations`: `ID`, `Rule`, `Evidence source`, `Trigger`, `Method`, `Query or rubric`, `Evaluator`, `Comparator`, `Value`, `Unit`, `Cadence`.
+  - `Evaluations`: `ID`, `Rule`, `Evidence source`, `Trigger`, `Method`, `Query or rubric`, `Reviewer`, `Comparator`, `Value`, `Unit`, `Cadence`.
 - Each table SHALL require at least one row.
 - Row ids SHALL match, with the frontmatter `id` interpolated as the prefix: metrics `^<id>-M\d{2}$`, objectives `^<id>-O\d{2}$`, rules `^<id>-R\d{2}$`, evaluations `^<id>-R\d{2}-E\d+$`. An id whose prefix differs from the frontmatter `id` fails.
-- The `Evidence source` columns (metrics and evaluations) SHALL accept only `ledger`, `relay-receipts`, `hook-events`, `linear`, `github`, `transcript` or `ix-board-metric`.
-- `Direction` SHALL accept only `higher` or `lower`. `Method` SHALL accept only `deterministic` or `judgement`. `Cadence` SHALL accept only `tick`, `session-end`, `3h`, `daily` or `weekly`. `Comparator` SHALL accept only `<`, `<=`, `=`, `>=` or `>`.
-- A query reference is the id of a query registered with the evaluator (`ix-board retro eval`, SWM-221), written as `<source>.<name>` with a lower-case `<source>` and a lower-case snake_case `<name>`, for example `ledger.unknown_lane_ticks`. The `RoleSpec` archetype SHALL assert the pattern `^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$` for every query reference. Whether the id is registered is the evaluator's binding check, not this module's.
-- The `Query` column of a metric and the `Trigger` column of an evaluation SHALL each hold a query reference, because dev-team FR-006 defines a trigger as a deterministic query reference.
+- An extension value SHALL be written `<namespace>:<value>`, each part a lower-case slug.
+- The `Evidence source` columns (metrics and evaluations) SHALL accept `document`, `meeting`, `system-record`, `metric`, `survey`, `feedback`, `observation`, `self-assessment` or an extension value.
+- The `Cadence` column SHALL accept `daily`, `weekly`, `monthly`, `quarterly` or `yearly`, an ISO 8601 duration such as `PT3H`, an RFC 5545 recurrence rule such as `FREQ=MONTHLY;BYMONTHDAY=1`, or an extension value. The duration and recurrence forms are the ones business schedules use.
+- The `Reviewer` column SHALL accept a role or unit written as a lower-case slug, a slug with a namespace, or an `ix://` reference. It never names a tool.
+- `Direction` SHALL accept only `higher` or `lower`. `Method` SHALL accept only `deterministic` or `judgement`. `Comparator` SHALL accept only `<`, `<=`, `=`, `>=` or `>`.
+- A query reference names a query in the system that holds the evidence, written as `<source>.<name>` with a lower-case `<source>` and a lower-case snake_case `<name>`, for example `helpdesk.first_response_p90`. The `RoleSpec` archetype SHALL assert the pattern `^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$` for every query reference. Whether the query exists is the reading tool's check, not this module's.
+- The `Query` column of a metric MAY be empty; when present it SHALL be a query reference.
+- The `Target` column of a metric and the `Trigger` column of an evaluation MAY be empty. A trigger is free text that says when a rule applies; an empty trigger means it always applies.
 - The `Value` column SHALL hold a number.
 - The `Unit` column SHALL be non-empty, so a threshold is always comparator, value and unit.
-- The `RoleSpec` record schema SHALL apply the following to each evaluation row and report the failures in the same run as the shape checks. For a `deterministic` row, `Evaluator` is `evaluator` and `Query or rubric` is a query reference. For a `judgement` row, `Evaluator` is `director` or `team-retro`, `Query or rubric` has the form `<rubric>@<version>#<check-slug>`, and `Cadence` is not `tick`.
-- The enum vocabularies SHALL be declared once in the archetype's schema and mirrored by no other declaration in the module.
+- The `RoleSpec` record schema SHALL apply the following to each evaluation row and report the failures in the same run as the shape checks: for a `deterministic` row, `Query or rubric` is a query reference; for a `judgement` row, `Query or rubric` has the form `<rubric>@<version>#<check-slug>`.
+- The vocabularies and patterns SHALL be declared once in the archetype's schema and once in the manifest, and mirrored by no other declaration in the module.
 - The module SHALL ship `RoleSpec` as a validated archetype in `manifest.yaml`, with a schema for the emitted record projected from the TypeSpec source (FR-009) and an entry in the markdown mapping (FR-011) with role `definition`.
 
 ## Acceptance Criteria
@@ -63,20 +67,19 @@ This requirement covers the document shape and the checks that read one row or o
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-020-AC-1 | A complete role spec with all four tables validates; removing the `Evaluations` table, any required column, or `version` fails with a diagnostic naming the missing element. | Test |
-| FR-020-AC-2 | An evaluation with an evidence source outside the closed list, a cadence outside `tick`, `session-end`, `3h`, `daily`, `weekly`, or a method other than `deterministic` or `judgement` fails, each naming the offending cell. A metric with an evidence source outside the list or a direction other than `higher` or `lower` fails. | Test |
-| FR-020-AC-3 | A deterministic evaluation whose `Query or rubric` is empty, is a rubric reference or is free text, a judgement evaluation whose `Query or rubric` is not of the form `<rubric>@<version>#<check-slug>`, and an evaluation whose `Trigger` is empty or free text each fail. A metric whose `Query` is free text fails. | Test |
-| FR-020-AC-4 | A judgement evaluation with cadence `tick` fails. | Test |
-| FR-020-AC-11 | A role spec carrying a `## Purpose` section in addition to the four tables validates. | Test |
-| FR-020-AC-12 | The `RoleSpec` manifest entry declares `allowed_links` of exactly `satisfies` and `depends_on`, and `quire validate --strict` exits nonzero on a `RoleSpec` with any other relationship verb. Without `--strict` the engine reports the verb as a warning (quire-rs gap, SWM-248). | Test |
+| FR-020-AC-2 | An evaluation with an evidence source that is neither a default nor an extension value, a cadence that is neither a default, a duration, a recurrence rule nor an extension value, or a method other than `deterministic` or `judgement` fails, each naming the offending cell. A metric with such an evidence source or a direction other than `higher` or `lower` fails. | Test |
+| FR-020-AC-3 | A deterministic evaluation whose `Query or rubric` is empty, is a rubric reference or is free text, and a judgement evaluation whose `Query or rubric` is not of the form `<rubric>@<version>#<check-slug>`, each fail. A metric whose `Query` is free text fails. | Test |
+| FR-020-AC-4 | A role spec whose evidence source and cadence are extension values such as `example-org:call-recording`, and whose cadences include a duration and a recurrence rule, validates. An extension value with an upper-case namespace fails naming the cell. | Test |
 | FR-020-AC-5 | A row id whose prefix differs from the frontmatter `id`, or whose shape differs from its table's id pattern, fails naming the id. | Test |
 | FR-020-AC-6 | A threshold with a comparator outside the five accepted, a non-numeric `Value`, or an empty `Unit` fails. | Test |
-| FR-020-AC-7 | A judgement evaluation whose `Evaluator` is neither `director` nor `team-retro`, and a deterministic evaluation whose `Evaluator` is not `evaluator`, each fail. | Test |
+| FR-020-AC-7 | A `Reviewer` that is not a lower-case slug, a namespaced slug or an `ix://` reference, such as `Support Manager`, fails naming the cell. | Test |
 | FR-020-AC-8 | `version: 0`, a non-integer `version`, and a lower-case or over-long `id` each fail naming the field. | Test |
-| FR-020-AC-9 | The enum vocabularies are declared once in the `RoleSpec` schema; the manifest and mapping declare none of the same values. | Inspection |
+| FR-020-AC-9 | Each vocabulary and pattern is declared once in the `RoleSpec` schema and once in the manifest; the mapping declares none of the same values. | Inspection |
 | FR-020-AC-10 | The `RoleSpec` skeleton validates, and a negative counterpart exists for each failing case above (FR-012). | Test |
+| FR-020-AC-11 | A role spec carrying a `## Purpose` section in addition to the four tables validates. | Test |
+| FR-020-AC-12 | The `RoleSpec` manifest entry declares `allowed_links` of exactly `satisfies` and `depends_on`, and `quire validate --strict` exits nonzero on a `RoleSpec` with any other relationship verb. Without `--strict` the engine reports the verb as a warning (quire-rs gap, SWM-248). | Test |
+| FR-020-AC-13 | A metric with an empty `Target` or `Query` and an evaluation with an empty `Trigger` validate. | Test |
 
 ## Dependencies
 
 - [FR-001](./FR-001-module-manifest-activates.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-011](./FR-011-markdown-record-mapping.md) and [FR-012](./FR-012-executable-skeletons.md) for the manifest, record schema, mapping and skeleton mechanics.
-- dev-team FR-006, the format this archetype validates (SWM-245).
-- The evaluator query registry (SWM-221), which owns what a registered query id is.

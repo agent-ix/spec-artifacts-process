@@ -6,16 +6,16 @@
   },
   "id": "Task-001",
   "provenance": {
-    "digest": "sha256:42139110390eb3c4503c04a1f4f7e8555d0554b507f38f7dd6df07aa1fe0d670",
+    "digest": "sha256:8af7ee76c722f4a288585228a40859fa0904ece489fb47b2dab6d6309e5fb510",
     "path": "skeletons/Task.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/example/FR-001",
+      "target": "ix://example-org/example-kb/FR-001",
       "type": "references"
     },
     {
-      "target": "ix://agent-ix/example/TC-001",
+      "target": "ix://example-org/example-kb/TC-001",
       "type": "verifies"
     }
   ],

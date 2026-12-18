@@ -14,7 +14,8 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/EvidenceSource.json"
     },
     "trigger": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/QueryRef.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json",
+      "description": "free text: when the rule applies. Absent when it always applies."
     },
     "method": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/EvaluationMethod.json"
@@ -23,8 +24,8 @@
       "type": "string",
       "description": "A query reference when `method` is `deterministic`, a rubric check reference when `judgement`."
     },
-    "evaluator": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/EvaluatorKind.json"
+    "reviewer": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/Reviewer.json"
     },
     "comparator": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/Comparator.json"
@@ -47,10 +48,9 @@
     "id",
     "rule",
     "evidenceSource",
-    "trigger",
     "method",
     "queryOrRubric",
-    "evaluator",
+    "reviewer",
     "comparator",
     "value",
     "unit",
@@ -60,7 +60,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "One `## Evaluations` row: how a rule is checked. A `deterministic` row names a\nquery reference and is decided by the `evaluator`; a `judgement` row names a\nversioned rubric check, is decided by the `director` or `team-retro`, and never\nruns at cadence `tick`.",
+  "description": "One `## Evaluations` row: how a rule is checked. A `deterministic` row names a\nquery reference; a `judgement` row names a versioned rubric check. Who\nreviews it, how often and from what evidence are the org's own values, from\nthe defaults or its own extensions.",
   "allOf": [
     {
       "if": {
@@ -75,9 +75,6 @@
       },
       "then": {
         "properties": {
-          "evaluator": {
-            "const": "evaluator"
-          },
           "queryOrRubric": {
             "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/QueryRef.json"
           }
@@ -97,19 +94,8 @@
       },
       "then": {
         "properties": {
-          "evaluator": {
-            "enum": [
-              "director",
-              "team-retro"
-            ]
-          },
           "queryOrRubric": {
             "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/RubricCheckRef.json"
-          },
-          "cadence": {
-            "not": {
-              "const": "tick"
-            }
           }
         }
       }

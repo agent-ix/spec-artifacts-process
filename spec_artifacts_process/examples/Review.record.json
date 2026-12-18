@@ -6,12 +6,12 @@
   },
   "id": "RV-001",
   "provenance": {
-    "digest": "sha256:c1dcf72894f2256bbc44b1068b3432e92196710c49325b1277246fdc62ba6a0f",
+    "digest": "sha256:c486d900af777ddf1cd9d0b4f5a103d668da3eef66821879b575163794b5aecd",
     "path": "skeletons/Review.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/example/FR-001",
+      "target": "ix://example-org/example-kb/FR-001",
       "type": "reviews"
     }
   ],
