@@ -3,7 +3,7 @@ id: FIND-001
 title: "Import re-verification is not performed on read"
 type: Finding
 relationships:
-  - target: "ix://agent-ix/example/FR-001"
+  - target: "ix://example-org/example-kb/FR-001"
     type: "found_in"
 ---
 <!-- Finding authoring skeleton (spec-artifacts-process). Fill every section

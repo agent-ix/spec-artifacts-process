@@ -14,7 +14,8 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/EvidenceSource.json"
     },
     "query": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/QueryRef.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/QueryRef.json",
+      "description": "Absent when the measure has no named query."
     },
     "unit": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json",
@@ -22,7 +23,7 @@
     },
     "target": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json",
-      "description": "free text: the target as authored."
+      "description": "free text: the target as authored. Absent when no target is set yet."
     },
     "direction": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/MetricDirection.json"
@@ -35,9 +36,7 @@
     "id",
     "name",
     "evidenceSource",
-    "query",
     "unit",
-    "target",
     "direction",
     "line"
   ],

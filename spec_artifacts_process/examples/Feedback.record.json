@@ -23,12 +23,12 @@
   "id": "FB-001",
   "kind": "comment",
   "provenance": {
-    "digest": "sha256:5d0acb90da9f78aaa40388422a92f4b7ddeb050f9cb684909ff5c74249bd3916",
+    "digest": "sha256:1440c00727455cb947606bd0d268f0d02bb4cc393b25aae449540ca5ecbabf14",
     "path": "skeletons/Feedback.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/example/FR-003",
+      "target": "ix://example-org/example-kb/FR-003",
       "type": "references"
     }
   ],

@@ -2,12 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/EvaluationCadence.json",
   "type": "string",
-  "enum": [
-    "tick",
-    "session-end",
-    "3h",
-    "daily",
-    "weekly"
-  ],
-  "description": "How often an evaluation runs."
+  "pattern": "^(?:daily|weekly|monthly|quarterly|yearly|P(?:(?:[0-9]+Y(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+M(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+W(?:[0-9]+D)?|[0-9]+D)(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))?|T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))|(?:RRULE:)?FREQ=(?:SECONDLY|MINUTELY|HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY)(?:;[A-Z]+=[A-Za-z0-9,+-]+)*|[a-z][a-z0-9-]*:[a-z][a-z0-9-]*)$",
+  "description": "How often an evaluation runs: a default name (`daily`, `weekly`, `monthly`,\n`quarterly`, `yearly`), an ISO 8601 duration (`PT3H`), an RFC 5545\nrecurrence rule (`FREQ=MONTHLY;BYMONTHDAY=1`), or a value an org or an\nintegration adds as `<namespace>:<value>`."
 }

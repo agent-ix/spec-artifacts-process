@@ -3,7 +3,7 @@ id: RV-001
 title: "Review of the artifact import path"
 type: Review
 relationships:
-  - target: "ix://agent-ix/example/FR-001"
+  - target: "ix://example-org/example-kb/FR-001"
     type: "reviews"
 ---
 <!-- Review authoring skeleton (spec-artifacts-process). Fill every section

@@ -6,12 +6,12 @@
   },
   "id": "ADR-001",
   "provenance": {
-    "digest": "sha256:fddd8f7fe5afa80cbe5602ecd70a7a106da327272d2f3eb9fa168b4c1bf1885a",
+    "digest": "sha256:395549488d1de55e5f25be7bf5a8e890d9326d3ff487b34b754e0ae482d43525",
     "path": "skeletons/ADR.md"
   },
   "relationships": [
     {
-      "target": "ix://agent-ix/example/ADR-000",
+      "target": "ix://example-org/example-kb/ADR-000",
       "type": "relates_to"
     }
   ],

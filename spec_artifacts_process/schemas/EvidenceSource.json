@@ -2,14 +2,6 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/EvidenceSource.json",
   "type": "string",
-  "enum": [
-    "ledger",
-    "relay-receipts",
-    "hook-events",
-    "linear",
-    "github",
-    "transcript",
-    "ix-board-metric"
-  ],
-  "description": "The sources an evaluator reads evidence from. The vocabulary of the `Evidence source` columns."
+  "pattern": "^(?:document|meeting|system-record|metric|survey|feedback|observation|self-assessment|[a-z][a-z0-9-]*:[a-z][a-z0-9-]*)$",
+  "description": "Where a metric or an evaluation reads its evidence. The defaults suit any\nbusiness: `document`, `meeting`, `system-record`, `metric`, `survey`,\n`feedback`, `observation` and `self-assessment`. An org or an integration\nadds its own as `<namespace>:<value>`."
 }

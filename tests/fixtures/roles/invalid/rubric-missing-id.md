@@ -2,10 +2,10 @@
 version: 1
 type: Rubric
 ---
-# Rubric: minder
+# Rubric: support quality
 
 ## Checks
 
 | ID | Check | Scale |
-|----|-------|-------|
-| rubric-minder@1#failed-probe | A failed or timed-out probe was recorded as a defect in the tick and routed to an owner, rather than read as healthy. | 0 not recorded, 1 recorded not routed, 2 recorded and routed |
+|---|---|---|
+| support-quality@1#escalation-handled | An escalated issue was handed to the owning team and the customer was told who now owns it. | 0 not handed over, 1 handed over without telling the customer, 2 handed over and the customer told |

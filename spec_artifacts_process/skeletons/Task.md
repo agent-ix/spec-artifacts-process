@@ -6,9 +6,9 @@ status: todo
 track: A
 priority: P0
 relationships:
-  - target: "ix://agent-ix/example/FR-001"
+  - target: "ix://example-org/example-kb/FR-001"
     type: "references"
-  - target: "ix://agent-ix/example/TC-001"
+  - target: "ix://example-org/example-kb/TC-001"
     type: "verifies"
 ---
 <!-- Task authoring skeleton (spec-artifacts-process). Fill every section with
