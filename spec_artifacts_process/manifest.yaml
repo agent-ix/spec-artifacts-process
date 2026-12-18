@@ -778,7 +778,7 @@ artifact_types:
             id_column: ID
             id_pattern: '^{id}-M\d{2}$'
             column_choices:
-              Evidence source: &evidence_sources [ledger, relay-receipts, hook-events, linear, github, transcript, ix-board-metric]
+              Evidence source: &evidence_sources [ledger, relay-receipts, hook-events, linear, github, transcript, ix-board-metric, review]
               Direction: [higher, lower]
             column_patterns:
               Name: '\S'
@@ -827,7 +827,7 @@ artifact_types:
               Evidence source: *evidence_sources
               Method: [deterministic, judgement]
               Comparator: ['<', '<=', '=', '>=', '>']
-              Cadence: [tick, session-end, 3h, daily, weekly]
+              Cadence: [tick, session-end, 3h, daily, weekly, monthly, quarterly]
             column_patterns:
               Rule: '\S'
               Trigger: *query_ref

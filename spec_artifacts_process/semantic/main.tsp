@@ -681,6 +681,8 @@ enum EvidenceSource {
   github,
   transcript,
   ixBoardMetric: "ix-board-metric",
+  /** A recorded review by a person, such as a quarterly performance review. */
+  review,
 }
 
 /** Which way a metric improves. */
@@ -702,6 +704,8 @@ enum EvaluationCadence {
   threeHours: "3h",
   daily,
   weekly,
+  monthly,
+  quarterly,
 }
 
 /** A threshold comparator. */
@@ -713,11 +717,12 @@ enum Comparator {
   gt: ">",
 }
 
-/** Who decides an evaluation: the evaluator for a deterministic row, the director or team-retro for a judgement row. */
+/** Who decides an evaluation: the evaluator for a deterministic row, the director, team-retro or a reviewer for a judgement row. A reviewer is the person who reviews the role holder, such as their manager. */
 enum EvaluatorKind {
   evaluator,
   director,
   `team-retro`,
+  reviewer,
 }
 
 /** One `## Metrics` row: a measured quantity and where its evidence comes from. */
@@ -729,7 +734,7 @@ model MetricRow {
   query: QueryRef;
   /** free text: the unit of the measure. */
   unit: NonEmptyText;
-  /** free text: the target as authored. */
+  /** free text: the target as authored, or `not set` while no target is decided. */
   target: NonEmptyText;
   direction: MetricDirection;
   line: LineNumber;
@@ -762,14 +767,14 @@ model RuleRow {
 /**
  * One `## Evaluations` row: how a rule is checked. A `deterministic` row names a
  * query reference and is decided by the `evaluator`; a `judgement` row names a
- * versioned rubric check, is decided by the `director` or `team-retro`, and never
- * runs at cadence `tick`.
+ * versioned rubric check, is decided by the `director`, `team-retro` or a
+ * `reviewer`, and never runs at cadence `tick`.
  */
 @extension("allOf", #[
   #{ `if`: #{ `properties`: #{ `method`: #{ `const`: "deterministic" } }, `required`: #["method"] },
      `then`: #{ `properties`: #{ `evaluator`: #{ `const`: "evaluator" }, `queryOrRubric`: #{ `$ref`: "QueryRef.json" } } } },
   #{ `if`: #{ `properties`: #{ `method`: #{ `const`: "judgement" } }, `required`: #["method"] },
-     `then`: #{ `properties`: #{ `evaluator`: #{ `enum`: #["director", "team-retro"] }, `queryOrRubric`: #{ `$ref`: "RubricCheckRef.json" }, `cadence`: #{ `not`: #{ `const`: "tick" } } } } }
+     `then`: #{ `properties`: #{ `evaluator`: #{ `enum`: #["director", "team-retro", "reviewer"] }, `queryOrRubric`: #{ `$ref`: "RubricCheckRef.json" }, `cadence`: #{ `not`: #{ `const`: "tick" } } } } }
 ])
 model EvaluationRow {
   id: EvaluationId;

@@ -60,7 +60,7 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "One `## Evaluations` row: how a rule is checked. A `deterministic` row names a\nquery reference and is decided by the `evaluator`; a `judgement` row names a\nversioned rubric check, is decided by the `director` or `team-retro`, and never\nruns at cadence `tick`.",
+  "description": "One `## Evaluations` row: how a rule is checked. A `deterministic` row names a\nquery reference and is decided by the `evaluator`; a `judgement` row names a\nversioned rubric check, is decided by the `director`, `team-retro` or a\n`reviewer`, and never runs at cadence `tick`.",
   "allOf": [
     {
       "if": {
@@ -100,7 +100,8 @@
           "evaluator": {
             "enum": [
               "director",
-              "team-retro"
+              "team-retro",
+              "reviewer"
             ]
           },
           "queryOrRubric": {

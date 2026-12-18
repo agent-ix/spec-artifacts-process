@@ -5,7 +5,8 @@
   "enum": [
     "evaluator",
     "director",
-    "team-retro"
+    "team-retro",
+    "reviewer"
   ],
-  "description": "Who decides an evaluation: the evaluator for a deterministic row, the director or team-retro for a judgement row."
+  "description": "Who decides an evaluation: the evaluator for a deterministic row, the director, team-retro or a reviewer for a judgement row. A reviewer is the person who reviews the role holder, such as their manager."
 }

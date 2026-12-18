@@ -24,13 +24,18 @@ relationships:
        Evaluations: ID | Rule | Evidence source | Trigger | Method | Query or rubric | Evaluator | Comparator | Value | Unit | Cadence
      - Other sections (such as Purpose) are allowed and asserted by nothing.
      - Ids: <id>-M01, <id>-O01, <id>-R01, <id>-R01-E1.
-     - Evidence source: ledger | relay-receipts | hook-events | linear | github | transcript | ix-board-metric.
+     - Evidence source: ledger | relay-receipts | hook-events | linear | github | transcript | ix-board-metric | review.
      - Direction: higher | lower. Method: deterministic | judgement.
-     - Cadence: tick | session-end | 3h | daily | weekly. Comparator: < | <= | = | >= | >.
+     - Cadence: tick | session-end | 3h | daily | weekly | monthly | quarterly.
+       Comparator: < | <= | = | >= | >.
      - Query and Trigger are query references `<source>.<name>`.
      - deterministic: Evaluator `evaluator`, Query or rubric a query reference.
-     - judgement: Evaluator `director` or `team-retro`, Query or rubric
-       `<rubric>@<version>#<check-slug>`, cadence not `tick`.
+     - judgement: Evaluator `director`, `team-retro` or `reviewer`, Query or
+       rubric `<rubric>@<version>#<check-slug>`, cadence not `tick`.
+     - Human roles: judge them with `judgement` rows decided by a `reviewer`
+       (the person who reviews the role holder, such as their manager) against a
+       rubric, with evidence source `review` and a cadence such as `quarterly`.
+     - Target: write `not set` while no target is decided, rather than a guess.
      - Every objective names a metric, every rule an objective, every evaluation
        a rule; an undefined id is a `dangling-trace-reference`. -->
 

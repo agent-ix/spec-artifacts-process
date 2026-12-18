@@ -7,7 +7,9 @@
     "session-end",
     "3h",
     "daily",
-    "weekly"
+    "weekly",
+    "monthly",
+    "quarterly"
   ],
   "description": "How often an evaluation runs."
 }
