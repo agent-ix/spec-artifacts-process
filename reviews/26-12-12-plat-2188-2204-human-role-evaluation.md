@@ -75,11 +75,11 @@ The rest is sound:
 
 | ID | Disposition | Change |
 |----|-------------|--------|
-| FND-001 | open: owner decision | The second and third homes for each vocabulary are the existing SR-913 FND-003 duplication, deferred to SWM-248. This change follows the existing pattern rather than fixing it here |
-| FND-002 | open: owner step | `make schemas-check` needs `npm ci` in `semantic/`, which needs the owner's approval. The hand edits were checked by reading against the TypeSpec and the emitted files |
+| FND-001 | accepted, no change | The owner approved the SR-913 FND-003 deferral as an exception on 2026-12-18. It expires when SWM-248 ships schema `$ref` support, and the vocabulary then moves to one home |
+| FND-002 | fixed | On the owner's approval, `npm ci` ran in `semantic/` and `make schemas-check` reported the projection up to date (112 files), so the hand edits match the emitter |
 | FND-003 | fixed | The AC-13 test also runs the `--okf` bundle over the human fixture and asserts exit 0 and no `dangling-trace-reference`. With the rubric file removed, the test fails |
-| FND-004 | open: owner decision | `not set` stays a documented convention. Constraining `Target` would refuse targets existing role specs already use |
-| FND-005 | open: owner decision | `reviewer` names the kind of evaluator. Who holds it is a Governance fact (the accountable role and its assignment), so the RoleSpec does not name a person |
+| FND-004 | accepted, no change | The owner chose to keep `not set` as a documented convention (2026-12-18). Constraining `Target` would refuse targets existing role specs already use |
+| FND-005 | accepted, no change | The owner chose the evaluator kind only (2026-12-18). Who holds `reviewer` is a Governance fact (the accountable role and its assignment), so the RoleSpec does not name a person |
 | FND-006 | accepted, no change | One file per negative case is the repo's own rule |
 | FND-007 | accepted, no change | The test matches the rest of the file, which uses functions only |
 
@@ -88,3 +88,9 @@ built from main (engine v0.67.0).
 
 Fix-round verdict: **CONDITIONAL** until the owner answers FND-001, FND-004 and
 FND-005 and the schemas check runs.
+
+Owner answers (2026-12-18): FND-001, FND-004 and FND-005 accepted as recommended.
+After rebasing on main: `make schemas-check` up to date (112 files) and
+`tests/test_role_spec.py` 100 passed with quire-cli 0.55.0 (engine 0.66.1).
+
+Final verdict: **PASS**.
