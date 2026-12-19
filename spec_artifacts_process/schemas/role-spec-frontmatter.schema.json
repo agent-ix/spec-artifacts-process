@@ -17,6 +17,10 @@
       "type": "string",
       "minLength": 1
     },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
     "version": {
       "type": "integer",
       "minimum": 1

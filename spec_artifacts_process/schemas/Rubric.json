@@ -41,5 +41,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "Rubric (archetype `Rubric`). A **definition**: the versioned checks that\njudgement evaluations in a role spec cite. It records no score (FR-013)."
+  "description": "Rubric (archetype `Rubric`). A **definition**: the versioned criteria and\nscoring levels that judgement evaluations in a role spec cite. It records no score (FR-013)."
 }

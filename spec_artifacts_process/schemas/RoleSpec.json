@@ -10,6 +10,10 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json",
       "description": "free text: the role name."
     },
+    "unit": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json",
+      "description": "free text or an `ix://` reference: the unit the role sits in. Absent when not stated."
+    },
     "type": {
       "type": "string",
       "const": "RoleSpec"
@@ -70,5 +74,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "Role spec (archetype `RoleSpec`). A **definition**: what a role is for, which\nbehavior it requires or forbids, and how each statement is checked. It records\nno evaluation result (FR-013)."
+  "description": "Role spec (archetype `RoleSpec`). A **definition**: what a role is for, which\nbehavior it requires or forbids, and how each statement is checked. It says\nnothing about whether a person or an agent fills the role, and records no\nevaluation result (FR-013)."
 }

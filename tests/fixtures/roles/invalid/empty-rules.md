@@ -1,36 +1,38 @@
 ---
-id: MIND
-role: minder
+id: CSL
+role: customer-support-lead
+unit: customer-support
 version: 2
 type: RoleSpec
 relationships:
-  - target: ix://agent-ix/dev-team/FR-006
+  - target: ix://example-org/example-kb/POL-004
     type: satisfies
 ---
-# Role spec: minder
+# Role spec: customer-support-lead
 
-> Illustrative worked example for FR-006. Rules come from the failure classes of
-> the 2026-11-23/24 overnight loss. Query references name evaluator queries that
-> `ix-board retro eval` is to register (SWM-221); they are not claimed shipped.
+> Illustrative example. The role could be filled by a person or by an agent;
+> nothing below depends on which. The `example-org:call-recording` evidence
+> source and the `example-org:release-end` cadence show an org's own values
+> beside the defaults.
 
 ## Purpose
 
-The minder keeps every configured lane doing planned work by acting on the
-deterministic tick list, and escalates what it cannot unstick.
+The customer support lead makes sure every customer gets a timely answer and
+that no issue is dropped between teams.
 
 ## Metrics
 
 | ID | Name | Evidence source | Query | Unit | Target | Direction |
 |---|---|---|---|---|---|---|
-| MIND-M01 | Lane idle-capacity minutes while ready work exists | ledger | ledger.idle_capacity_minutes_with_ready_work | minutes/day | 30 | lower |
-| MIND-M02 | Detection-to-action latency, p90 | ledger | ledger.detection_to_action_p90 | minutes | 10 | lower |
+| CSL-M01 | First response time, p90 | system-record | helpdesk.first_response_p90 | hours | 4 | lower |
+| CSL-M02 | Customer satisfaction score | survey | survey.csat_average | score |  | higher |
 
 ## Objectives
 
 | ID | Objective | Metrics |
 |---|---|---|
-| MIND-O01 | Idle capacity is not wasted while ready work exists | MIND-M01 |
-| MIND-O02 | Every detected problem is acted on quickly | MIND-M02 |
+| CSL-O01 | Customers get a timely first response | CSL-M01 |
+| CSL-O02 | Customers are satisfied with how their issue was handled | CSL-M02 |
 
 ## Rules
 
@@ -39,12 +41,12 @@ deterministic tick list, and escalates what it cannot unstick.
 
 ## Evaluations
 
-| ID | Rule | Evidence source | Trigger | Method | Query or rubric | Evaluator | Comparator | Value | Unit | Cadence |
+| ID | Rule | Evidence source | Trigger | Method | Query or rubric | Reviewer | Comparator | Value | Unit | Cadence |
 |---|---|---|---|---|---|---|---|---|---|---|
-| MIND-R01-E1 | MIND-R01 | ledger | ledger.unknown_lane_ticks | deterministic | ledger.unknown_lane_not_acted_ticks | evaluator | = | 0 | ticks | tick |
-| MIND-R02-E1 | MIND-R02 | ledger | ledger.failed_probe_ticks | deterministic | ledger.probe_failure_without_defect_row | evaluator | = | 0 | ticks | tick |
-| MIND-R02-E2 | MIND-R02 | transcript | ledger.failed_probe_ticks | judgement | rubric-minder@1#failed-probe | director | >= | 2 | score | daily |
-| MIND-R03-E1 | MIND-R03 | relay-receipts | relay.idle_with_queue_ticks | deterministic | relay.idle_with_queue_unassigned_minutes | evaluator | <= | 5 | minutes | tick |
-| MIND-R04-E1 | MIND-R04 | ledger | ledger.unresolved_problem_ticks | deterministic | ledger.escalation_rung_latency_max | evaluator | <= | 2 | minutes | tick |
-| MIND-R05-E1 | MIND-R05 | ledger | ledger.rung_reached_ticks | deterministic | ledger.escalation_rungs_suppressed | evaluator | = | 0 | rungs | tick |
-| MIND-R06-E1 | MIND-R06 | hook-events | hooks.minder_loop_removal_events | deterministic | hooks.minder_loop_removed_without_owner_instruction | evaluator | = | 0 | events | session-end |
+| CSL-R01-E1 | CSL-R01 | system-record | A ticket is opened | deterministic | helpdesk.tickets_without_first_response | support-manager | = | 0 | tickets | daily |
+| CSL-R02-E1 | CSL-R02 | system-record | A ticket is escalated | deterministic | helpdesk.escalations_without_owner | support-manager | = | 0 | tickets | weekly |
+| CSL-R02-E2 | CSL-R02 | example-org:call-recording | A ticket is escalated | judgement | support-quality@1#escalation-handled | support-manager | >= | 2 | score | monthly |
+| CSL-R03-E1 | CSL-R03 | system-record |  | deterministic | helpdesk.closed_without_follow_up | support-manager | <= | 5 | tickets | FREQ=WEEKLY;BYDAY=MO |
+| CSL-R04-E1 | CSL-R04 | document | A priority-one incident opens | deterministic | incidents.report_latency_max | operations | <= | 60 | minutes | P1D |
+| CSL-R05-E1 | CSL-R05 | system-record | A refund is issued | deterministic | finance.refunds_without_approval | finance | = | 0 | refunds | quarterly |
+| CSL-R06-E1 | CSL-R06 | system-record | Customer data leaves the helpdesk | deterministic | helpdesk.data_shared_outside_tools | security | = | 0 | events | example-org:release-end |

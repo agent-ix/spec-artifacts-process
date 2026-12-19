@@ -6,9 +6,8 @@ for a bare nonzero exit. The corpus fixtures under `tests/fixtures/roles/corpus/
 are whole repositories, because reference resolution and minting read a corpus.
 
 The tests below exercise the public Quire commands for FR-021's parented
-criteria, unused-metric and all-judgement warnings, and cross-table/id
-uniqueness assertions. The module declares the data model; Quire implements the
-checks.
+criteria, the unused-metric warning and id uniqueness. The module declares
+the data model; Quire implements the checks.
 """
 
 from __future__ import annotations
@@ -27,20 +26,20 @@ VALID = FIXTURES / "valid"
 INVALID = FIXTURES / "invalid"
 CORPUS = FIXTURES / "corpus"
 
-MINDER = VALID / "spec" / "roles" / "minder.md"
-RUBRIC = VALID / "spec" / "rubrics" / "rubric-minder.md"
+ROLE = VALID / "spec" / "roles" / "customer-support-lead.md"
+RUBRIC = VALID / "spec" / "rubrics" / "support-quality.md"
 
 EVALUATIONS = [
-    "MIND-R01-E1",
-    "MIND-R02-E1",
-    "MIND-R02-E2",
-    "MIND-R03-E1",
-    "MIND-R04-E1",
-    "MIND-R05-E1",
-    "MIND-R06-E1",
+    "CSL-R01-E1",
+    "CSL-R02-E1",
+    "CSL-R02-E2",
+    "CSL-R03-E1",
+    "CSL-R04-E1",
+    "CSL-R05-E1",
+    "CSL-R06-E1",
 ]
-RULES = [f"MIND-R0{n}" for n in range(1, 7)]
-METRICS = ["MIND-M01", "MIND-M02"]
+RULES = [f"CSL-R0{n}" for n in range(1, 7)]
+METRICS = ["CSL-M01", "CSL-M02"]
 
 
 def validate(path: Path, scope: Path = INVALID) -> subprocess.CompletedProcess:
@@ -196,15 +195,14 @@ ROLE_SPEC_CASES: dict[str, list[tuple[str, str | tuple[str, ...]]]] = {
         ("empty-metrics", "at least 1"),
         ("empty-rules", "at least 1"),
         ("empty-evaluations", "at least 1"),
-        ("metric-empty-name", ("MIND-M01", "'Name'")),
-        ("metric-empty-unit", ("MIND-M01", "'Unit'")),
-        ("metric-empty-target", ("MIND-M01", "'Target'")),
-        ("objective-empty-objective", ("MIND-O01", "'Objective'")),
-        ("rule-empty-rule", ("MIND-R01", "'Rule'")),
-        ("rule-empty-objective", ("MIND-R01", "'Objective'")),
-        ("rule-empty-class", ("MIND-R01", "'Class'")),
-        ("rule-empty-source", ("MIND-R01", "'Source'")),
-        ("evaluation-empty-rule", ("MIND-R06-E1", "'Rule'")),
+        ("metric-empty-name", ("CSL-M01", "'Name'")),
+        ("metric-empty-unit", ("CSL-M01", "'Unit'")),
+        ("objective-empty-objective", ("CSL-O01", "'Objective'")),
+        ("rule-empty-rule", ("CSL-R01", "'Rule'")),
+        ("rule-empty-objective", ("CSL-R01", "'Objective'")),
+        ("rule-empty-class", ("CSL-R01", "'Class'")),
+        ("rule-empty-source", ("CSL-R01", "'Source'")),
+        ("evaluation-empty-rule", ("CSL-R06-E1", "'Rule'")),
     ],
     "FR-020-AC-2": [
         ("bad-eval-evidence-source", "telepathy"),
@@ -213,38 +211,33 @@ ROLE_SPEC_CASES: dict[str, list[tuple[str, str | tuple[str, ...]]]] = {
         ("bad-cadence", "hourly"),
         ("bad-method", "heuristic"),
     ],
+    "FR-020-AC-4": [("bad-namespace", "Example-Org:Calls")],
     "FR-020-AC-3": [
-        ("deterministic-empty-query", ("MIND-R06-E1", "allOf/0/then")),
-        ("deterministic-rubric-ref", ("MIND-R06-E1", "allOf/0/then")),
-        ("deterministic-free-text", ("MIND-R06-E1", "allOf/0/then")),
-        ("judgement-not-rubric-ref", ("MIND-R02-E2", "allOf/1/then/pattern")),
-        ("empty-trigger", "'Trigger'"),
-        ("free-text-trigger", "when the loop is removed"),
+        ("deterministic-empty-query", ("CSL-R06-E1", "allOf/0/then")),
+        ("deterministic-rubric-ref", ("CSL-R06-E1", "allOf/0/then")),
+        ("deterministic-free-text", ("CSL-R06-E1", "allOf/0/then")),
+        ("judgement-not-rubric-ref", ("CSL-R02-E2", "allOf/1/then/pattern")),
         ("free-text-metric-query", "p90 of latency"),
     ],
-    "FR-020-AC-4": [("judgement-tick", ("MIND-R02-E2", "allOf/1/then/not"))],
     "FR-020-AC-5": [
         ("metric-id-wrong-prefix", "OTHR-M02"),
-        ("rule-id-bad-shape", "MIND-R6"),
-        ("evaluation-id-bad-shape", "MIND-R06-X1"),
-        ("objective-id-bad-shape", "MIND-M02"),
+        ("rule-id-bad-shape", "CSL-R6"),
+        ("evaluation-id-bad-shape", "CSL-R06-X1"),
+        ("objective-id-bad-shape", "CSL-M02"),
     ],
     "FR-020-AC-6": [
         ("bad-comparator", "'=='"),
         ("non-numeric-value", "'none'"),
         ("empty-unit", "'Unit'"),
     ],
-    "FR-020-AC-7": [
-        ("judgement-wrong-evaluator", ("MIND-R02-E2", "allOf/1/then/pattern")),
-        ("deterministic-wrong-evaluator", ("MIND-R01-E1", "allOf/0/then")),
-    ],
+    "FR-020-AC-7": [("bad-reviewer", "Support Manager")],
     "FR-020-AC-8": [
         ("version-zero", "version"),
         ("version-not-integer", "version"),
         ("id-lower-case", "at id"),
         ("id-too-long", "at id"),
     ],
-    "FR-021-AC-4": [("objective-empty-metrics", "MIND-O02")],
+    "FR-021-AC-4": [("objective-empty-metrics", "CSL-O02")],
 }
 
 RUBRIC_CASES: dict[str, list[tuple[str, str | tuple[str, ...]]]] = {
@@ -254,15 +247,15 @@ RUBRIC_CASES: dict[str, list[tuple[str, str | tuple[str, ...]]]] = {
         ("rubric-missing-checks", "checks"),
         ("rubric-missing-column", "Scale"),
         ("rubric-empty-table", "at least 1"),
-        ("rubric-empty-check", ("rubric-minder@1#failed-probe", "'Check'")),
-        ("rubric-empty-scale", ("rubric-minder@1#failed-probe", "'Scale'")),
+        ("rubric-empty-check", ("support-quality@1#escalation-handled", "'Check'")),
+        ("rubric-empty-scale", ("support-quality@1#escalation-handled", "'Scale'")),
         ("rubric-bad-id", "at id"),
         ("rubric-version-zero", "version"),
     ],
     "FR-023-AC-2": [
-        ("rubric-check-wrong-name", "rubric-other@1#failed-probe"),
-        ("rubric-check-wrong-version", "rubric-minder@1#failed-probe"),
-        ("rubric-check-bad-slug", "rubric-minder@1#Failed_Probe"),
+        ("rubric-check-wrong-name", "other-quality@1#escalation-handled"),
+        ("rubric-check-wrong-version", "support-quality@1#escalation-handled"),
+        ("rubric-check-bad-slug", "support-quality@1#Escalation_Handled"),
     ],
 }
 
@@ -278,8 +271,19 @@ def test_missing_table_column_or_member_fails_naming_it(name: str, needle):
 
 
 @pytest.mark.trace("FR-020-AC-1", "FR-022-AC-4")
-def test_the_worked_minder_spec_validates():
-    validates(MINDER, VALID)
+def test_the_example_role_spec_validates():
+    validates(ROLE, VALID)
+
+
+@pytest.mark.trace("FR-020-AC-13")
+def test_a_metric_target_a_metric_query_and_a_trigger_may_be_left_empty():
+    text = ROLE.read_text()
+    assert (
+        "| CSL-M02 | Customer satisfaction score | survey | survey.csat_average "
+        "| score |  | higher |" in text
+    )
+    assert "| CSL-R03-E1 | CSL-R03 | system-record |  | deterministic |" in text
+    validates(ROLE, VALID)
 
 
 @pytest.mark.trace("FR-020-AC-2")
@@ -297,16 +301,25 @@ def test_query_references_and_rubric_references_are_checked_by_method(
 
 
 @pytest.mark.trace("FR-020-AC-4")
+def test_an_org_extends_the_defaults_with_namespaced_values():
+    text = ROLE.read_text()
+    assert "| example-org:call-recording |" in text
+    assert "| example-org:release-end |" in text
+    assert "| FREQ=WEEKLY;BYDAY=MO |" in text and "| P1D |" in text
+    validates(ROLE, VALID)
+
+
+@pytest.mark.trace("FR-020-AC-4")
 @pytest.mark.parametrize("name,needle", _params(ROLE_SPEC_CASES, "FR-020-AC-4"))
-def test_a_judgement_evaluation_never_runs_every_tick(name: str, needle):
+def test_a_malformed_namespaced_value_fails_naming_the_cell(name: str, needle):
     fails_naming(name, needle)
 
 
 @pytest.mark.trace("FR-020-AC-11")
 def test_a_role_spec_may_carry_a_purpose_section():
-    text = MINDER.read_text()
+    text = ROLE.read_text()
     assert "\n## Purpose\n" in text
-    validates(MINDER, VALID)
+    validates(ROLE, VALID)
 
 
 @pytest.mark.trace("FR-020-AC-12")
@@ -332,7 +345,7 @@ def test_another_relationship_verb_fails_under_strict_and_valid_specs_pass():
         and "'supersedes'" in line
         for line in result.stderr.splitlines()
     ), result.stderr
-    ok = strict(MINDER, VALID)
+    ok = strict(ROLE, VALID)
     assert ok.returncode == 0, ok.stderr
 
 
@@ -350,7 +363,7 @@ def test_a_threshold_is_a_known_comparator_a_number_and_a_unit(name: str, needle
 
 @pytest.mark.trace("FR-020-AC-7")
 @pytest.mark.parametrize("name,needle", _params(ROLE_SPEC_CASES, "FR-020-AC-7"))
-def test_the_evaluator_follows_the_method(name: str, needle):
+def test_the_reviewer_is_a_role_or_unit_reference(name: str, needle):
     fails_naming(name, needle)
 
 
@@ -387,20 +400,20 @@ def test_matrix_json_reports_a_rule_without_any_evaluation(tmp_path: Path):
     """Show an evaluation-free rule as a parent with no criterion.
 
     Assumptions:
-        The consumer fixture is valid except that MIND-R06 has no evaluation.
+        The consumer fixture is valid except that CSL-R06 has no evaluation.
     Criteria:
-        Quire matrix JSON reports MIND-R06 with an empty criterion list.
+        Quire matrix JSON reports CSL-R06 with an empty criterion list.
 
     Trace: FR-021-AC-2
     """
     consumer = valid_consumer(tmp_path)
-    role_spec = consumer / "spec" / "roles" / "minder.md"
+    role_spec = consumer / "spec" / "roles" / "customer-support-lead.md"
     source = role_spec.read_text()
     evaluation = (
-        "| MIND-R06-E1 | MIND-R06 | hook-events | "
-        "hooks.minder_loop_removal_events | deterministic | "
-        "hooks.minder_loop_removed_without_owner_instruction | evaluator | = | "
-        "0 | events | session-end |"
+        "| CSL-R06-E1 | CSL-R06 | system-record | "
+        "Customer data leaves the helpdesk | deterministic | "
+        "helpdesk.data_shared_outside_tools | security | = | 0 | events | "
+        "example-org:release-end |"
     )
     assert source.count(evaluation) == 1
     role_spec.write_text(source.replace(evaluation + "\n", ""))
@@ -416,7 +429,7 @@ def test_matrix_json_reports_a_rule_without_any_evaluation(tmp_path: Path):
             item
             for item in groups
             if item.get("parent_target") == "role-rule"
-            and item.get("parent_id") == "MIND-R06"
+            and item.get("parent_id") == "CSL-R06"
         ),
         None,
     )
@@ -432,19 +445,22 @@ def test_unreferenced_metric_warns_without_changing_validation_status(
     """Warn about a metric that no objective names without failing validation.
 
     Assumptions:
-        MIND-M02 remains a declared metric but both objectives name MIND-M01.
+        CSL-M02 remains a declared metric but both objectives name CSL-M01.
     Criteria:
-        Quire emits the unused-target warning naming MIND-M02 and exits zero.
+        Quire emits the unused-target warning naming CSL-M02 and exits zero.
 
     Trace: FR-021-AC-5
     """
     consumer = valid_consumer(tmp_path)
-    role_spec = consumer / "spec" / "roles" / "minder.md"
+    role_spec = consumer / "spec" / "roles" / "customer-support-lead.md"
     source = role_spec.read_text()
-    reference = "| MIND-O02 | Every detected problem is acted on quickly | MIND-M02 |"
+    reference = (
+        "| CSL-O02 | Customers are satisfied with how their issue was handled "
+        "| CSL-M02 |"
+    )
     assert source.count(reference) == 1
     role_spec.write_text(
-        source.replace(reference, reference.replace("MIND-M02", "MIND-M01"))
+        source.replace(reference, reference.replace("CSL-M02", "CSL-M01"))
     )
 
     result = matrix(consumer)
@@ -455,58 +471,11 @@ def test_unreferenced_metric_warns_without_changing_validation_status(
         (
             line
             for line in result.stderr.splitlines()
-            if "target-id-unreferenced" in line and "MIND-M02" in line
+            if "target-id-unreferenced" in line and "CSL-M02" in line
         ),
         None,
     )
     assert warning is not None, result.stderr
-
-
-@pytest.mark.trace("FR-021-AC-6")
-def test_metric_query_must_differ_from_evaluation_query_but_may_match_trigger(
-    tmp_path: Path,
-):
-    """Reject query equality while allowing equality with an evaluation trigger.
-
-    Assumptions:
-        Both variants retain the valid RoleSpec and rubric reference structure.
-    Criteria:
-        Query equality fails naming MIND-M01 and MIND-R01-E1; Trigger-only
-        equality validates successfully.
-
-    Trace: FR-021-AC-6
-    """
-    query_consumer = valid_consumer(tmp_path / "query")
-    query_spec = query_consumer / "spec" / "roles" / "minder.md"
-    query_source = query_spec.read_text()
-    metric_query = "ledger.idle_capacity_minutes_with_ready_work"
-    evaluation_query = "ledger.unknown_lane_not_acted_ticks"
-    assert query_source.count(metric_query) == 1
-    query_spec.write_text(query_source.replace(metric_query, evaluation_query))
-
-    query_result = bundle(query_consumer, strict=True)
-
-    assert query_result.returncode != 0, query_result.stderr
-    mismatch = next(
-        (
-            line
-            for line in query_result.stderr.splitlines()
-            if "MIND-M01" in line and "MIND-R01-E1" in line
-        ),
-        None,
-    )
-    assert mismatch is not None, query_result.stderr
-
-    trigger_consumer = valid_consumer(tmp_path / "trigger")
-    trigger_spec = trigger_consumer / "spec" / "roles" / "minder.md"
-    trigger_source = trigger_spec.read_text()
-    trigger_query = "ledger.unknown_lane_ticks"
-    assert trigger_source.count(metric_query) == 1
-    trigger_spec.write_text(trigger_source.replace(metric_query, trigger_query))
-
-    trigger_result = bundle(trigger_consumer)
-
-    assert trigger_result.returncode == 0, trigger_result.stderr
 
 
 @pytest.mark.trace("FR-021-AC-7")
@@ -516,19 +485,19 @@ def test_duplicate_id_in_one_role_spec_table_fails_naming_the_id(
     """Reject duplicate metric ids within the same RoleSpec table.
 
     Assumptions:
-        MIND-M01 and MIND-M02 are valid ids before the second id is changed.
+        CSL-M01 and CSL-M02 are valid ids before the second id is changed.
     Criteria:
-        Quire validation fails with a duplicate-id diagnostic naming MIND-M01.
+        Quire validation fails with a duplicate-id diagnostic naming CSL-M01.
 
     Trace: FR-021-AC-7
     """
     consumer = valid_consumer(tmp_path)
-    role_spec = consumer / "spec" / "roles" / "minder.md"
+    role_spec = consumer / "spec" / "roles" / "customer-support-lead.md"
     source = role_spec.read_text()
-    duplicate_row = "| MIND-M02 | Detection-to-action latency, p90 |"
+    duplicate_row = "| CSL-M02 | Customer satisfaction score |"
     assert source.count(duplicate_row) == 1
     role_spec.write_text(
-        source.replace(duplicate_row, duplicate_row.replace("MIND-M02", "MIND-M01"))
+        source.replace(duplicate_row, duplicate_row.replace("CSL-M02", "CSL-M01"))
     )
 
     result = bundle(consumer)
@@ -538,55 +507,11 @@ def test_duplicate_id_in_one_role_spec_table_fails_naming_the_id(
         (
             line
             for line in result.stderr.splitlines()
-            if "MIND-M01" in line and "duplicate" in line.lower()
+            if "CSL-M01" in line and "duplicate" in line.lower()
         ),
         None,
     )
     assert duplicate is not None, result.stderr
-
-
-@pytest.mark.trace("FR-021-AC-11")
-def test_all_judgement_evaluations_warn_without_changing_validation_status(
-    tmp_path: Path,
-):
-    """Warn when every evaluation under a rule uses judgement.
-
-    Assumptions:
-        MIND-R02's deterministic evaluation becomes judgement with a valid
-        rubric reference, leaving its existing judgement evaluation unchanged.
-    Criteria:
-        Quire emits the all-judgement warning naming MIND-R02 and exits zero.
-
-    Trace: FR-021-AC-11
-    """
-    consumer = valid_consumer(tmp_path)
-    role_spec = consumer / "spec" / "roles" / "minder.md"
-    source = role_spec.read_text()
-    deterministic = (
-        "| MIND-R02-E1 | MIND-R02 | ledger | ledger.failed_probe_ticks | "
-        "deterministic | ledger.probe_failure_without_defect_row | evaluator | "
-        "= | 0 | ticks | tick |"
-    )
-    judgement = (
-        "| MIND-R02-E1 | MIND-R02 | ledger | ledger.failed_probe_ticks | "
-        "judgement | rubric-minder@1#failed-probe | director | >= | 2 | score | "
-        "daily |"
-    )
-    assert source.count(deterministic) == 1
-    role_spec.write_text(source.replace(deterministic, judgement))
-
-    result = matrix(consumer)
-
-    assert result.returncode == 0, result.stderr
-    warning = next(
-        (
-            line
-            for line in result.stderr.splitlines()
-            if "parent-children-all-match" in line and "MIND-R02" in line
-        ),
-        None,
-    )
-    assert warning is not None, result.stderr
 
 
 @pytest.mark.trace("FR-021-AC-1")
@@ -611,7 +536,7 @@ def test_the_trace_targets_are_declared_over_the_role_spec(manifest):
 
 
 @pytest.mark.trace("FR-021-AC-1")
-def test_the_minder_spec_mints_every_evaluation_and_references_every_rule():
+def test_the_example_spec_mints_every_evaluation_and_references_every_rule():
     report = coverage(VALID)
     assert [m["id"] for m in report["minted_targets"]] == EVALUATIONS
     referenced = {t for row in report["unbacked_rows"] for t in row["target_ids"]}
@@ -630,9 +555,9 @@ def test_a_metric_is_never_a_criterion():
 @pytest.mark.parametrize(
     "case,referencing,missing",
     [
-        ("dangling-rule", "MIND-R03-E1", "MIND-R09"),
-        ("dangling-objective", "MIND-R02", "MIND-O09"),
-        ("dangling-metric", "MIND-O02", "MIND-M07"),
+        ("dangling-rule", "CSL-R03-E1", "CSL-R09"),
+        ("dangling-objective", "CSL-R02", "CSL-O09"),
+        ("dangling-metric", "CSL-O02", "CSL-M07"),
     ],
 )
 def test_a_reference_to_an_undefined_row_dangles(
@@ -650,7 +575,7 @@ def test_a_role_spec_outside_spec_mints_nothing_and_still_validates_its_shape():
     report = coverage(corpus)
     assert not report.get("minted_targets")
     assert report["totals"]["total"] == 0
-    path = corpus / "roles" / "minder.md"
+    path = corpus / "roles" / "customer-support-lead.md"
     validates(path, corpus)
 
 
@@ -661,28 +586,52 @@ def test_a_role_spec_outside_spec_mints_nothing_and_still_validates_its_shape():
 def test_a_rubric_reference_that_resolves_to_no_check_dangles(case: str):
     found = dangling(CORPUS / case)
     assert len(found) == 1, found
-    assert "'rubric-minder@1#failed-probe'" in found[0]
-    assert "row 'MIND-R02-E2'" in found[0]
+    assert "'support-quality@1#escalation-handled'" in found[0]
+    assert "row 'CSL-R02-E2'" in found[0]
     assert bundle(CORPUS / case).returncode == 3
 
 
 @pytest.mark.trace("FR-021-AC-10", "FR-023-AC-3")
-def test_the_rubric_reference_in_the_minder_spec_resolves():
+def test_the_rubric_reference_in_the_example_spec_resolves():
     assert dangling(VALID) == []
     assert bundle(VALID).returncode == 0
     resolved = [
         row
         for row in coverage(VALID)["unbacked_rows"]
         if row["reference"] == "role-evaluation-rubric"
-        and row["row_id"] == "MIND-R02-E2"
+        and row["row_id"] == "CSL-R02-E2"
     ]
-    assert resolved and "rubric-minder@1#failed-probe" in resolved[0]["target_ids"]
+    assert (
+        resolved and "support-quality@1#escalation-handled" in resolved[0]["target_ids"]
+    )
 
 
 @pytest.mark.trace("FR-022-AC-3")
-def test_the_role_spec_documentation_names_the_lint_owner_and_the_version_field():
+def test_the_role_spec_documentation_names_the_version_field_for_consumers():
     text = (SKELETONS_DIR / "RoleSpec.md").read_text()
-    assert "Quoin" in text and "`version`" in text
+    assert "`version`" in text and "consumer" in text
+
+
+@pytest.mark.trace("FR-022-AC-5")
+def test_the_module_names_no_company_team_or_tool_in_its_role_types():
+    """The role and rubric types carry no single business's vocabulary."""
+    banned = ("dev-team", "ix-board", "minder", "team-retro", "relay-receipts")
+    paths = [
+        PACKAGE_ROOT / "manifest.yaml",
+        PACKAGE_ROOT / "mappings.yaml",
+        PACKAGE_ROOT / "semantic" / "main.tsp",
+        SKELETONS_DIR / "RoleSpec.md",
+        SKELETONS_DIR / "Rubric.md",
+        *(PACKAGE_ROOT / "schemas").glob("*.json"),
+        *FIXTURES.rglob("*.md"),
+    ]
+    found = [
+        (path.name, word)
+        for path in paths
+        for word in banned
+        if word in path.read_text()
+    ]
+    assert found == []
 
 
 @pytest.mark.trace("FR-023-AC-1")
@@ -707,8 +656,8 @@ def test_a_rubric_version_bump_without_renumbering_its_checks_fails():
     # `rubric-check-wrong-version` is the fixture rubric at `version: 2` with its
     # check ids untouched.
     text = (INVALID / "rubric-check-wrong-version.md").read_text()
-    assert "version: 2" in text and "rubric-minder@1#" in text
-    fails_naming("rubric-check-wrong-version", "rubric-minder@1#failed-probe")
+    assert "version: 2" in text and "support-quality@1#" in text
+    fails_naming("rubric-check-wrong-version", "support-quality@1#escalation-handled")
 
 
 @pytest.mark.trace("FR-023-AC-5")
@@ -752,8 +701,9 @@ def test_a_dangling_reference_is_an_error_by_module_declaration(manifest):
 
 def test_shape_and_record_defects_are_reported_in_two_passes():
     """The engine runs `record_validation` only after every `assert` passes, so a
-    fixture with a bad cadence (assert) and a wrong evaluator (record) reports
-    only the cadence until it is fixed. FR-020 asks for one run; that is a
+    fixture with a bad cadence (assert) and a judgement row naming a query
+    instead of a rubric check (record) reports only the cadence until it is
+    fixed. FR-020 asks for one run; that is a
     quire-rs gap (SWM-248), pinned here so a change in the engine is noticed."""
     path = INVALID / "shape-and-record-defect.md"
     found = messages(validate(path), path)
@@ -763,6 +713,6 @@ def test_shape_and_record_defects_are_reported_in_two_passes():
 
 def test_each_vocabulary_and_query_pattern_is_written_once_in_the_manifest():
     text = (PACKAGE_ROOT / "manifest.yaml").read_text()
-    assert text.count("relay-receipts") == 1
-    assert text.count("session-end") == 1
-    assert text.count("^[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*$") == 1
+    assert text.count("self-assessment") == 1
+    assert text.count("quarterly|yearly") == 1
+    assert text.count("[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*") == 1

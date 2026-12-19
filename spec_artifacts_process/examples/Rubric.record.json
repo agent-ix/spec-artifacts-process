@@ -1,15 +1,15 @@
 {
   "checks": [
     {
-      "check": "Whether the behavior under judgement occurred.",
-      "id": "rubric-example@1#example-check",
+      "check": "Whether the behavior under review occurred.",
+      "id": "example-rubric@1#example-check",
       "line": 27,
       "scale": "0 absent, 1 partial, 2 present"
     }
   ],
-  "id": "rubric-example",
+  "id": "example-rubric",
   "provenance": {
-    "digest": "sha256:43f1c2ca3ee900836d49c9948ce30ba1150a6e0a0ef2da86b331bca504af0266",
+    "digest": "sha256:0c50c1e0645b7e176a7819a4fa0886a9abb3e625322ff13b817eb52c022b1e82",
     "path": "skeletons/Rubric.md"
   },
   "type": "Rubric",

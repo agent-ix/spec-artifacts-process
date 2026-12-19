@@ -14,7 +14,7 @@
               "pattern": "^(?:[^\\t]*\\t){4}deterministic\\t"
             },
             "then": {
-              "pattern": "^(?:[^\\t]*\\t){4}deterministic\\t[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*\\tevaluator\\t"
+              "pattern": "^(?:[^\\t]*\\t){4}deterministic\\t[a-z][a-z0-9-]*\\.[a-z][a-z0-9_]*\\t"
             }
           },
           {
@@ -22,15 +22,12 @@
               "pattern": "^(?:[^\\t]*\\t){4}judgement\\t"
             },
             "then": {
-              "pattern": "^(?:[^\\t]*\\t){4}judgement\\t[a-z][a-z0-9-]*@[0-9]+#[a-z][a-z0-9-]*\\t(?:director|team-retro)\\t",
-              "not": {
-                "pattern": "^(?:[^\\t]*\\t){10}tick$"
-              }
+              "pattern": "^(?:[^\\t]*\\t){4}judgement\\t[a-z][a-z0-9-]*@[0-9]+#[a-z][a-z0-9-]*\\t"
             }
           }
         ]
       }
     }
   },
-  "description": "The RoleSpec archetype's YAML-extracted yield record (record_validation, FR-020): the values of `yield_pattern.match`, keyed by the match key names verbatim. An evaluation row is one tab-joined string `ID<TAB>Rule<TAB>Evidence source<TAB>Trigger<TAB>Method<TAB>Query or rubric<TAB>Evaluator<TAB>Comparator<TAB>Value<TAB>Unit<TAB>Cadence`. It holds the method-conditional rules the `assert` facet cannot express: a `deterministic` row is checked by the `evaluator` over a query reference, a `judgement` row is judged by the `director` or `team-retro` over a versioned rubric reference and never at cadence `tick`. The vocabularies themselves (method, cadence, evidence source) are the `assert` facet's. It is the module's own schema for the extracted record and is not the emitted record schema: `RoleSpec.json` (camelCase keys, the mapped record) is projected from TypeSpec."
+  "description": "The RoleSpec archetype's YAML-extracted yield record (record_validation, FR-020): the values of `yield_pattern.match`, keyed by the match key names verbatim. An evaluation row is one tab-joined string `ID<TAB>Rule<TAB>Evidence source<TAB>Trigger<TAB>Method<TAB>Query or rubric<TAB>Reviewer<TAB>Comparator<TAB>Value<TAB>Unit<TAB>Cadence`. It holds the method-conditional rule the `assert` facet cannot express: a `deterministic` row names a query reference and a `judgement` row names a versioned rubric reference. The vocabularies themselves (method, cadence, evidence source, reviewer) are the `assert` facet's. It is the module's own schema for the extracted record and is not the emitted record schema: `RoleSpec.json` (camelCase keys, the mapped record) is projected from TypeSpec."
 }

@@ -751,11 +751,13 @@ artifact_types:
   data_schema:
     schema: schemas/RoleSpec.json
   # FR-020. The shape and per-cell vocabularies are the `assert` facets below;
-  # the conditional rules of an evaluation row (a deterministic row's evaluator
-  # and query, a judgement row's evaluator, rubric reference and cadence) are
-  # `record_validation`'s, because `column_patterns` reads one cell in
-  # isolation. The `version` field is what Quoin's version-bump and
-  # skill-citation checks read (FR-022); this module implements neither.
+  # the method-conditional rule of an evaluation row (a deterministic row names
+  # a query, a judgement row a rubric check) is `record_validation`'s, because
+  # `column_patterns` reads one cell in isolation. Evidence source and cadence
+  # accept the defaults or an org's own `<namespace>:<value>`, and a reviewer
+  # is any role or unit slug; an org or an integration that wants a closed
+  # list adds that check in its own repository (FR-022). The `version` field
+  # is what a consumer's history checks read; this module implements none.
   record_validation:
     schema: schemas/RoleSpecFields.json
     locate_absence_at: evaluations
@@ -778,13 +780,12 @@ artifact_types:
             id_column: ID
             id_pattern: '^{id}-M\d{2}$'
             column_choices:
-              Evidence source: &evidence_sources [ledger, relay-receipts, hook-events, linear, github, transcript, ix-board-metric]
               Direction: [higher, lower]
             column_patterns:
               Name: '\S'
-              Query: &query_ref '^[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*$'
+              Evidence source: &evidence_source '^(?:document|meeting|system-record|metric|survey|feedback|observation|self-assessment|[a-z][a-z0-9-]*:[a-z][a-z0-9-]*)$'
+              Query: '^(?:[a-z][a-z0-9-]*\.[a-z][a-z0-9_]*)?$'
               Unit: '\S'
-              Target: '\S'
         objectives:
           from: table_row
           under_section: Objectives
@@ -819,20 +820,20 @@ artifact_types:
           required: true
           multiple: true
           assert:
-            columns: [ID, Rule, Evidence source, Trigger, Method, Query or rubric, Evaluator, Comparator, Value, Unit, Cadence]
+            columns: [ID, Rule, Evidence source, Trigger, Method, Query or rubric, Reviewer, Comparator, Value, Unit, Cadence]
             min_rows: 1
             id_column: ID
             id_pattern: '^{id}-R\d{2}-E\d+$'
             column_choices:
-              Evidence source: *evidence_sources
               Method: [deterministic, judgement]
               Comparator: ['<', '<=', '=', '>=', '>']
-              Cadence: [tick, session-end, 3h, daily, weekly]
             column_patterns:
               Rule: '\S'
-              Trigger: *query_ref
+              Evidence source: *evidence_source
+              Reviewer: '^(?:[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?|ix://[^\s|]+)$'
               Value: '^-?[0-9]+(\.[0-9]+)?$'
               Unit: '\S'
+              Cadence: '^(?:daily|weekly|monthly|quarterly|yearly|P(?:(?:[0-9]+Y(?:[0-9]+M)?(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+M(?:[0-9]+W)?(?:[0-9]+D)?|[0-9]+W(?:[0-9]+D)?|[0-9]+D)(?:T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))?|T(?:[0-9]+H(?:[0-9]+M)?(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+M(?:[0-9]+(?:[.,][0-9]+)?S)?|[0-9]+(?:[.,][0-9]+)?S))|(?:RRULE:)?FREQ=(?:SECONDLY|MINUTELY|HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY)(?:;[A-Z]+=[A-Za-z0-9,+-]+)*|[a-z][a-z0-9-]*:[a-z][a-z0-9-]*)$'
 - name: Rubric
   grammar_ref: process-artifacts
   frontmatter_schema_ref: schemas/rubric-frontmatter.schema.json
@@ -1282,9 +1283,6 @@ traceability:
     required: false
     parent_target: role-rule
     parent_id_column: Rule
-    all_children_value_warning:
-      column: Method
-      value: judgement
   - name: rubric-check
     archetype: Rubric
     exclude: ['tests/**', 'tests_integration/**', 'fixtures/**']
@@ -1296,12 +1294,6 @@ traceability:
   - kind: unique_ids
     name: unique-role-metric-ids
     target: role-metric
-  - kind: all_pairs_unequal
-    name: metric-query-differs-from-evaluation-query
-    left_target: role-metric
-    left_column: Query
-    right_target: role-evaluation
-    right_column: Query or rubric
   # Requirement documents stay archetype-bound — but archetype binding requires
   # scope exclusion, because fixtures are legitimately typed. A test fixture
   # that exercises the `FR` contract *is* `type: FR`; that is what makes it a

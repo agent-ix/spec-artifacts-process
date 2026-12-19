@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/Reviewer.json",
+  "type": "string",
+  "pattern": "^(?:[a-z][a-z0-9-]*(?::[a-z][a-z0-9-]*)?|ix://[^\\s|]+)$",
+  "description": "Who reviews an evaluation: a role or a unit, written as a lower-case slug\n(`support-manager`), a namespaced slug, or an `ix://` reference. Never a\nnamed tool; which reviewers an org allows is that org's or its integration's\ncheck."
+}

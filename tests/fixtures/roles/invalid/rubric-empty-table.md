@@ -1,11 +1,11 @@
 ---
-id: rubric-minder
+id: support-quality
 version: 1
 type: Rubric
 ---
-# Rubric: minder
+# Rubric: support quality
 
 ## Checks
 
 | ID | Check | Scale |
-|----|-------|-------|
+|---|---|---|
