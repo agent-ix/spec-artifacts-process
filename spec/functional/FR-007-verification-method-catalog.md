@@ -26,20 +26,18 @@ skill assigned a method per requirement from a **skill-local prose table that no
 manifest declared and no code read**. Nothing could advise a method, and nothing
 could check that a chosen one was honoured.
 
-### The seed set is the full sweep
+### Verification methods
 
-31 methods, covering every technique the ADR-0011 survey dispositioned as a
-catalog entry — not a starter subset. A catalog that ships half the techniques
-teaches the advisor that the other half do not exist, which is worse than
-shipping none: an absent entry reads as "not applicable" rather than as "not
-yet written".
+The catalog contains 35 methods. It includes every technique the ADR-0011
+survey dispositioned as a catalog entry and the techniques added through
+subsequent corpus reviews.
 
 | Class | Methods |
 |---|---|
-| **Test** (21) | unit, integration, e2e, property-based, metamorphic, model-based generation, combinatorial t-way, mutation, fuzzing, grammar-based fuzzing, BDD/spec-by-example, contract testing, design-by-contract, runtime monitoring, deterministic simulation, fault injection, performance benchmarking, golden/approval, negative/abuse, DAST, IAST |
-| **Analysis** (7) | concolic/symbolic, SAST, SCA/SBOM, architecture conformance, static quality (5055), formal analysis (SMT), temporal model checking |
+| **Test** (22) | unit, integration, e2e, property-based, metamorphic, differential, model-based generation, combinatorial t-way, mutation, fuzzing, grammar-based fuzzing, BDD/spec-by-example, contract testing, design-by-contract, runtime monitoring, deterministic simulation, fault injection, performance benchmarking, golden/approval, negative/abuse, DAST, IAST |
+| **Analysis** (9) | concolic/symbolic, SAST, SCA/SBOM, architecture conformance, compile-time check, dynamic analysis (sanitizers), static quality (5055), formal analysis (SMT), temporal model checking |
 | **Inspection** (1) | inspection |
-| **Demonstration** (2) | demonstration, agent-behaviour evaluation |
+| **Demonstration** (3) | demonstration, agent-behaviour evaluation, downstream consumer revalidation |
 
 ### Evidence kind is method-class-shaped, never per-tool
 
@@ -119,6 +117,27 @@ from `Verification: Test` defaulted by habit.
 - The catalog **SHALL NOT** carry a **cadence** as a method. *When* a check runs
   — on every push, nightly, at release — is the suite registry's schedule, and a
   `CI Gate` entry would let one axis stand in for the other.
+
+### Paired verification
+
+Differential testing executes the same input projection against identified
+implementations or executable oracles and compares structured observations
+under a declared relation. A retained input corpus can supply the projection.
+Agreement applies to the observed cases and relation. An independent oracle
+claim requires independent evidence about the oracle. Property testing asserts
+an invariant over inputs, metamorphic testing compares transformed executions,
+and integration testing exercises actual component boundaries. A run can
+perform more than one technique when it meets each technique's conditions.
+
+Downstream consumer revalidation compares validation findings for the same
+nonempty document population at a recorded external consumer revision under
+baseline and candidate module versions. The validator and other inputs are
+held fixed. Findings shared by both runs belong to the baseline context.
+Missing or changed measured populations prevent a compatibility conclusion.
+
+Quoin FR-031 owns the advisor facts that select these methods. Execution,
+comparison relations, oracle independence and evidence sufficiency belong to
+the consumers performing verification.
 
 ### What a `Method` cell should say (CR-005)
 
@@ -202,6 +221,9 @@ the third instance of the engine-before-module ordering gap in that program.
 | FR-007-AC-11 | The presence of a declared object type is an applicability signal: `attack_surface`/`threat` advise the security methods and `hazard`/`failure_mode` advise `fault-injection`. Every object type any entry advises on is one a `spec-objects-*` module actually declares — a typo is a rule that silently never fires. | Test |
 | FR-007-AC-15 | A `constraint` obligation source is declared: `target: constraint` (the [FR-004](./FR-004-traceability-declaration.md) AC-20 trace target), `statement_column: Constraint`, `method_column: Validation` — the exact `ID \| Constraint \| Type \| Validation` shape this repository's own `## Constraints` tables already carry. `quoin evidence record` (or `quire coverage --json`'s obligation listing) over this repository lists `FR-NNN-CON-N` obligations where none existed before. | Test |
 | FR-007-AC-17 | The `acceptance-criterion` and `nfr-acceptance-criterion` obligation sources declare `criticality_field: criticality`, so, of the sources derived from a requirement, only those two carry the rating (the `constraint`, `nfr-metric` and `configuration-matrix` sources declare no `criticality_field`, and rate nothing), and `quire coverage --json` carries a requirement's `criticality` frontmatter value on each of its criterion obligations (quire-rs [FR-053](ix://agent-ix/quire-rs/FR-053)); a requirement stating none yields obligations with no `criticality`, never a default. | Test |
+| FR-007-AC-18 | The catalog exports `differential-testing` as `Test` with `Property` evidence, `cross-implementation-comparison` applicability and tooling `[proptest, cargo test]`. In advice, a paired cross-implementation observation comparison selects it with its catalog metadata and matched reason. Property-only, metamorphic-only, integration-only, golden-output and self-comparison obligations omit it. | Test |
+| FR-007-AC-19 | The catalog exports `downstream-consumer-revalidation` as `Demonstration` with `Demonstration` evidence, `downstream-consumer-comparison` applicability and tooling `[quire validate]`. Advice on a named external consumer population and paired module-version finding comparison selects it with its catalog metadata and matched reason, agrees with the authored `Demonstration`, and remains conclusive. Count-only, named-dependency and same-repository controls omit it. | Test |
+| FR-007-AC-20 | The published module manifest exports both method entries exactly as the source declares them and retains the existing method declarations. Quire coverage recognizes both precise method IDs on authored obligations. | Test |
 
 > **CR-035 note (2026-09-27, SR-019 FND-001):** AC-9, AC-10, AC-11 and the new
 > AC-15 are moved into this table. They previously sat in a second, headerless

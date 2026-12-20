@@ -18,6 +18,7 @@ help:
 	@echo "make schemas-check  - fail when the committed schemas differ from the source"
 	@echo "make modules        - install the pinned Quire CLI and upstream modules into tools/"
 	@echo "make test           - cargo test: strict Quire validation of the fixture corpus"
+	@echo "make test-catalog-advice - exercise the opt-in Quoin catalog contract (see README)"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make format         - cargo fmt"
 	@echo "make ci             - everything CI runs"
@@ -43,6 +44,10 @@ modules:
 .PHONY: test
 test:
 	$(CARGO) test --locked
+
+.PHONY: test-catalog-advice
+test-catalog-advice:
+	$(CARGO) test --locked -j 4 --test catalog_advice -- --ignored --test-threads=4
 
 .PHONY: lint
 lint: schemas-check

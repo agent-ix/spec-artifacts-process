@@ -116,7 +116,7 @@ make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
 ```
 
-`cargo test` runs four suites over `tests/fixtures/`. `corpus` validates the
+`cargo test` runs the suites over `tests/fixtures/`. `corpus` validates the
 multi-repository corpus in `valid/` (its members are named in
 `tests/fixtures/repos.txt`, so `ix://` links resolve between them) with
 `quire validate --okf --strict` and expects no findings; each case in
@@ -128,11 +128,35 @@ document meets on its own: `documents/valid/` must pass and each
 the corpus holds every shipped skeleton unchanged and that
 `Standard.sysml.md` validates in place of its table form. `records` checks
 what `quire extract --semantic`, `quire coverage`, `quire matrix` and
-`quire relations` read. The published modules the corpus loads beside this one
+`quire relations` read. `catalog_advice` checks which verification method IDs
+Quire recognizes. The published modules the corpus loads beside this one
 (`spec-artifacts-iso`, `spec-objects-architecture`, `spec-objects-safety`,
 `spec-objects-security`) and the Quire CLI are pinned in `tools/package.json`.
 The Cargo package is test-only: it is never published and is not in the npm
 package.
+
+### Opt-in Quoin catalog checks
+
+Run from the Process checkout after `make modules`. Set `QUOIN_REPO` to the
+Quoin checkout used to build the compatible native binary at `QUOIN`, and set
+`BASELINE_REV` to the Process revision before the catalog additions. The tests
+copy the retained Quoin catalog fixture into private homes and compare the
+source and packed module. Keep `QUIRE` unset to use the pinned CLI.
+
+```bash
+scratch=$(mktemp -d)
+mkdir -p "$scratch/baseline" "$scratch/pack" "$scratch/packaged" "$scratch/quoin"
+git archive "$BASELINE_REV" spec_artifacts_process | tar -x -C "$scratch/baseline"
+git -C "$QUOIN_REPO" archive HEAD rust/crates/quoin-cli/tests/fixtures/retained-catalog/ix-home | tar -x -C "$scratch/quoin"
+npm pack --pack-destination "$scratch/pack"
+tar -xzf "$scratch"/pack/*.tgz -C "$scratch/packaged"
+
+QUOIN="$QUOIN" \
+QUOIN_CATALOG_HOME="$scratch/quoin/rust/crates/quoin-cli/tests/fixtures/retained-catalog/ix-home" \
+PROCESS_BASELINE_MODULE="$scratch/baseline/spec_artifacts_process" \
+PROCESS_PACKAGED_MODULE="$scratch/packaged/package" \
+make test-catalog-advice CARGO='ix-build run --class block -- cargo'
+```
 
 To add a rule, add the document to `valid/` if it needs one, then one
 `invalid/<case>/` holding only the changed file and the diagnostic it must

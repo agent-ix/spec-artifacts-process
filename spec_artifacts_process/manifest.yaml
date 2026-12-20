@@ -981,6 +981,7 @@ lint_rules:
     - e2e-testing
     - property-based-testing
     - metamorphic-testing
+    - differential-testing
     - model-based-test-generation
     - combinatorial-tway
     - mutation-testing
@@ -1009,6 +1010,7 @@ lint_rules:
     - inspection
     - demonstration
     - agent-behaviour-eval
+    - downstream-consumer-revalidation
   severity: warning
 
 # ── Traceability model (quire-rs FR-050) ──────────────────────────────────
@@ -1834,6 +1836,20 @@ verification_catalog:
       property_shapes: [round-trip, idempotence, ordering]
       characteristics: [no-independent-oracle]
     tooling: [proptest, hypothesis]
+  differential-testing:
+    name: Differential testing
+    class: Test
+    definition: >-
+      Execute the same exact input projection against two or more identified
+      implementations or executable oracles and compare their structured
+      observations under a declared relation. Record the participants and any
+      oracle classification. Agreement is limited to that projection and
+      relation. Self-comparison and dependent oracles can establish consistency.
+      Independent oracle evidence requires an independent participant.
+    evidence_kind: Property
+    applicability:
+      characteristics: [cross-implementation-comparison]
+    tooling: [proptest, cargo test]
   model-based-test-generation:
     name: Model-based test generation
     class: Test
@@ -2228,6 +2244,20 @@ verification_catalog:
     applicability:
       characteristics: [agent-behaviour, non-deterministic-subject]
     tooling: [eval harness]
+  downstream-consumer-revalidation:
+    name: Downstream consumer revalidation
+    class: Demonstration
+    definition: >-
+      Validate the same nonempty document population of a named downstream
+      repository at a recorded revision against baseline and candidate module
+      versions, holding the validator and other inputs fixed. Compare the
+      structured finding sets per consumer under a declared rule. Findings
+      common to both runs belong to the baseline context. Missing or changed
+      populations prevent a compatibility conclusion.
+    evidence_kind: Demonstration
+    applicability:
+      characteristics: [downstream-consumer-comparison]
+    tooling: [quire validate]
 
 # ── Edge-type registry (quire-rs FR-040) ─────────────────────────────────
 # Process-specific relationship verbs are registered here. `covers` is owned
