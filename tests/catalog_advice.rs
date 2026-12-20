@@ -1,9 +1,6 @@
 //! Process catalog, coverage and advice contract through the shipped commands.
 //!
-//! The Quoin tests use a native candidate `QUOIN`, an isolated default catalog
-//! fixture `QUOIN_CATALOG_HOME`, the ISO archetypes `PROCESS_ISO_MODULE`, a
-//! pre-change `PROCESS_BASELINE_MODULE`, and an unpacked
-//! `PROCESS_PACKAGED_MODULE` produced by the npm prepack workflow.
+//! The README documents the isolated inputs for `make test-catalog-advice`.
 
 mod support;
 
@@ -15,7 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use support::{copy_tree, fixtures, quire, root, scratch};
+use support::{copy_tree, fixtures, module_args, quire, root, scratch};
 
 const DIFFERENTIAL: &str = "differential-testing";
 const DOWNSTREAM: &str = "downstream-consumer-revalidation";
@@ -91,7 +88,10 @@ impl QuoinFixture {
         // Coverage and property classification share these exact inputs.
         // The catalog reads the selected Process module directly.
         copy_tree(module, &roots.join("process"));
-        copy_tree(&required_path("PROCESS_ISO_MODULE"), &roots.join("iso"));
+        copy_tree(
+            &root().join("tools/node_modules/@agent-ix/spec-artifacts-iso"),
+            &roots.join("iso"),
+        );
         let result = run_json(
             self.command()
                 .args(["advise", "--repo"])
@@ -176,7 +176,7 @@ fn advice_selects_both_methods_and_preserves_the_existing_recommendations() {
         baseline.keys().collect::<Vec<_>>(),
         candidate.keys().collect::<Vec<_>>()
     );
-    assert_eq!(candidate.len(), 12);
+    assert_eq!(candidate.len(), 15);
     for (id, row) in &candidate {
         let before = &baseline[id];
         let Some(method) = selected.get(id.as_str()) else {
@@ -240,18 +240,19 @@ fn quire_coverage_recognizes_both_precise_method_ids() {
         Command::new(quire())
             .args(["coverage", "--scope"])
             .arg(fixtures().join("catalog_advice"))
-            .arg("--module")
-            .arg(module())
+            .args(module_args())
             .arg("--json"),
     );
     let obligations = by_key(&result, "obligations", "id");
     assert_eq!(obligations["FR-001-AC-1"]["method"], DIFFERENTIAL);
     assert_eq!(obligations["FR-001-AC-11"]["method"], DOWNSTREAM);
-    assert!(
-        result["diagnostics"]
-            .as_array()
-            .expect("coverage diagnostics")
-            .iter()
-            .all(|finding| finding["code"] != "uncatalogued-verification-method")
-    );
+    assert_eq!(obligations["FR-001-AC-12"]["method"], "differential-testng");
+    let uncatalogued = result["diagnostics"]
+        .as_array()
+        .expect("coverage diagnostics")
+        .iter()
+        .filter(|finding| finding["reason"] == "uncatalogued-verification-method")
+        .map(|finding| finding["value"].as_str().expect("authored method spelling"))
+        .collect::<Vec<_>>();
+    assert_eq!(uncatalogued, ["differential-testng"]);
 }

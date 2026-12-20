@@ -12,7 +12,12 @@ autoexamples = false
 autobenches = false
 
 [dev-dependencies]
+ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", tag = "v0.1.3" }
 serde_json = "1"
+
+[[test]]
+name = "catalog_advice"
+path = "tests/catalog_advice.rs"
 
 [[test]]
 name = "corpus"
