@@ -104,7 +104,9 @@ manifest exported by Lean.
 ## Development
 
 The tooling is the official TypeSpec compiler for the models and Rust for the
-tests. There is no Python.
+tests. Run `make modules` for the pinned Quire CLI and upstream modules, and
+`make install` for schema generation and the semantic-core schemas used by the
+TestMatrix record test. There is no Python.
 
 ```bash
 make install        # npm ci in spec_artifacts_process/semantic: TypeSpec compiler, emitter, semantic-core

@@ -508,7 +508,7 @@ artifact_types:
           required: true
           multiple: true
           assert:
-            columns: [Test ID, Title, Type, Priority, Traces To, Status]
+            columns: [Test ID, Title, Type, Priority, Traces To, Status, Concern]
             # CR-018: `Priority` is the one asserted column much of the corpus
             # never authored — many ecosystem matrices carry real test-case
             # rows with no priority anywhere. Requiring it would either fail all
@@ -517,7 +517,7 @@ artifact_types:
             # only its presence is optional (quire-rs FR-033-AC-14/15).
             # Status is an optional authored tracking annotation (PLAT-1155),
             # not an input to criterion coverage computed from test tags.
-            optional_columns: [Priority, Status]
+            optional_columns: [Priority, Status, Concern]
             min_rows: 1
             id_column: Test ID
             # CR-016: segmented ids the ecosystem authors (TC-060-01,
@@ -544,6 +544,10 @@ artifact_types:
               Type: [Unit, Integration, E2E, Property, Fuzz, Benchmark, Static, Compile, Snapshot, Manual, Eval,
                      Inspection, Analysis, Demonstration]
               Priority: [P0, P1, P2, P3, P4]
+              # The ISO NFR quality_attribute vocabulary. Blank means no concern.
+              Concern: ['', functional_suitability, performance_efficiency, compatibility, usability,
+                        reliability, availability, security, maintainability, portability,
+                        scalability, compliance, safety]
             column_patterns:
               # A leading status marker, optionally followed by the note
               # that says why (`🚧 scale evidence deferred`). Classes live in

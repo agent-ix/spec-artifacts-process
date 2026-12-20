@@ -36,9 +36,9 @@ validation engine's cross-reference job and is out of scope here.
 - `body_extraction` **SHALL NOT** declare a `Functional Requirement Coverage`
   extraction, required or optional (PLAT-1499).
 - `body_extraction` **SHALL** require a `Test Case Summary` `table_row`
-  extraction with columns `Test ID | Title | Type | Priority | Traces To | Status`
-  and at least one row. `Priority` and `Status` are optional columns; all other
-  listed columns are required. The matrix MAY omit `Status` entirely.
+  extraction with columns `Test ID | Title | Type | Priority | Traces To | Status | Concern`
+  and at least one row. `Priority`, `Status` and `Concern` are optional columns.
+  All other listed columns are required.
 - The `Test ID` column **SHALL** be the id column and match
   `^(TC|IT)(-[A-Za-z0-9]+)+$` with at least one numeric segment. This admits the
   plain `TC-NNN` form, the template's `TC-INT-NNN`/lettered variants, and the
@@ -77,6 +77,16 @@ validation engine's cross-reference job and is out of scope here.
 - `Status` is an optional authored tracking annotation. Criterion coverage is
   computed by `quire matrix` from requirements and test tags; a hand-authored
   `Status` value is not required to establish that coverage.
+- `Concern` is an optional authored quality attribute. When the column is
+  present, the `column_choices` assert **SHALL** accept a blank cell or exactly
+  one case-sensitive token from the `spec-artifacts-iso` NFR frontmatter
+  schema's `quality_attribute` vocabulary after cell trimming. An omitted
+  column and a blank cell both mean the row has no authored concern. Lists,
+  aliases and placeholder dashes are invalid. The `TestCaseRow` record **SHALL**
+  represent an authored value as the optional `concern` property and omit that
+  property for an unauthored concern. The row's `Type` still names the evidence
+  mechanism. `Concern` supplies no criterion, trace edge, coverage status or
+  exemption from source-symbol rules.
 - Each `Traces To` cell **SHALL** be constrained via the Quire
   `column_patterns` assert to one or more comma-separated trace tokens, each
   matching a `<KIND>-<N>` id with an optional `-<SUBKIND>-<M>` sub-id, where
@@ -189,6 +199,9 @@ validation engine's cross-reference job and is out of scope here.
 | FR-003-AC-15 | The `TestMatrix` manifest entry declares extractions for the `Test Case Summary` only; it declares none for the functional, stakeholder, user-story or non-functional coverage tables | Inspection |
 | FR-003-AC-16 | A `Test Case Summary` with no `Status` column validates; when the column is present, each value still passes the declared marker pattern and an unrecognized value fails | Test |
 | FR-003-AC-17 | Criterion coverage remains computable from requirements and test tags when the authored `Status` column is absent; `Status` is not required as a hand-authored coverage value | Test |
+| FR-003-AC-18 | A Test Case Summary without `Concern` validates. An optional trailing `Concern` column accepts exactly the ISO NFR `quality_attribute` tokens and a blank cell. An unknown value, case alias, list, placeholder dash, or UI surface fails with a `Concern` assertion. A valid concern does not make a concern-as-`Type` value legal. | Test |
+| FR-003-AC-19 | Extraction retains each authored concern on its row and preserves the other cells. Binding the same tagged test before and after adding a valid concern yields the same criterion and bound test. | Test |
+| FR-003-AC-20 | The emitted TestMatrix record schema accepts rows with no `concern` and rows with a single exact ISO token. It refuses empty strings, unknown tokens and non-string values as `concern`. The skeleton documents the optional column and demonstrates populated and blank cells. | Test |
 
 > **PLAT-1499 note (2026-11-12):** the computed matrix is the single source of
 > functional coverage.
