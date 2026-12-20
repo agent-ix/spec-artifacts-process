@@ -1,0 +1,3 @@
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at <root>
+{"required":["resolution"]} is not allowed for {"assessment":["Requirement\tFR-001\tAffects\tThe anomaly shows FR-001 is not enforced.","Requirement\tFR-001-AC-1\tAffects\tThe criterion is not met.","Hazard\tHAZ-001\tInt
+[semantic]

@@ -1,0 +1,4 @@
+[RoleSpec] required 'metrics' (table_row(under Metrics)) is missing [missing]
+line 27: trace reference 'CSL-M01' (row 'CSL-O01') declared by 'role-objective-metrics' resolves to no
+[dangling-trace-reference]
+line 28: trace reference 'CSL-M02' (row 'CSL-O02') declared by 'role-objective-metrics' resolves to no

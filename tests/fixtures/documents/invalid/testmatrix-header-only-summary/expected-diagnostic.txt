@@ -1,0 +1,2 @@
+line 8: [TestMatrix] required 'test_cases' (table_row(under Test Case Summary)) is empty [empty]
+line 8: [TestMatrix] 'test_cases': table has 0 data row(s) but assert requires at least 1 [assert]

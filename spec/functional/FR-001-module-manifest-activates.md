@@ -39,8 +39,8 @@ The manifest **SHALL** conform to the FR-035 module-manifest schema
 this requirement claims no otherwise. It is verified where the schema is applied,
 by the service at `POST /api/v1/modules/activate`. FR-001-AC-2 runs IT-001
 against a mock of that endpoint, which applies no schema. What
-*is* executed here for the schema is narrower and is not a substitute: `quire.Registry.load_from`
-over this module loads every declared archetype
+*is* executed here for the schema is narrower and is not a substitute: the Quire CLI
+loads this module with every declared archetype
 (FR-010-AC-5, TC-093), and a `semantic` block gaining an unknown key is refused
 at load (FR-010-AC-6, TC-094 — whose "names the offender" half is a strict expected
 failure). A manifest edit that breaks FR-035 conformance without

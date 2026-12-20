@@ -1,0 +1,4 @@
+line 19: semantic.record-invalid: [Anomaly] yield record fails the record schema at assessment[0]
+{"pattern":"^(Requirement|Hazard)\\t[^\\t]*\\tNone\\t"} is not allowed for "Requirement\tFR-001\tNone\tWrong." [semantic]
+line 19: semantic.record-invalid: [Anomaly] yield record fails the record schema at assessment
+None of ["Requirement\tFR-001\tNone\tWrong."] are valid under the given schema [semantic]

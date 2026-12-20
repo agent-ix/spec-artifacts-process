@@ -1,0 +1,2 @@
+authored edge 'realizes_requirement' from 'ADR-004'
+whose target type 'part', object 'part' does not satisfy the forward target list ["FR", "NFR"] [disallowed-edge-target]

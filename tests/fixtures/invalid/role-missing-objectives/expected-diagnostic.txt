@@ -1,0 +1,4 @@
+[RoleSpec] required 'objectives' (table_row(under Objectives)) is missing [missing]
+line 34: trace reference 'CSL-O01' (row 'CSL-R01') declared by 'role-rule-objective' resolves to no
+[dangling-trace-reference]
+line 36: trace reference 'CSL-O01' (row 'CSL-R03') declared by 'role-rule-objective' resolves to no

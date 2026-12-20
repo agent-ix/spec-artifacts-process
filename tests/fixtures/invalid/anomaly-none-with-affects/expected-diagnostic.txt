@@ -1,0 +1,3 @@
+line 19: semantic.record-invalid: [Anomaly] yield record fails the record schema at assessment[0]
+"None\t-\tAffects\tWrong." does not match
+[semantic]

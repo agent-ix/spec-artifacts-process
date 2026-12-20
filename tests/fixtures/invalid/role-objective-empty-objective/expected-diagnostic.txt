@@ -1,0 +1,2 @@
+line 34: [RoleSpec] 'objectives': CSL-O01: column 'Objective' cell '' does not match pattern
+[assert]

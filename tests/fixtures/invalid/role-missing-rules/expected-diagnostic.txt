@@ -1,0 +1,4 @@
+[RoleSpec] required 'rules' (table_row(under Rules)) is missing [missing]
+line 41: trace reference 'CSL-R01' (row 'CSL-R01-E1') declared by 'role-evaluation-rule' resolves to no
+[dangling-trace-reference]
+line 42: trace reference 'CSL-R02' (row 'CSL-R02-E1') declared by 'role-evaluation-rule' resolves to no

@@ -1,0 +1,2 @@
+line 12: [TestMatrix] 'test_cases': id cell 'TC-020 SPIRE' does not match pattern
+[assert]

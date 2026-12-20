@@ -1,0 +1,2 @@
+line 48: [RoleSpec] 'evaluations': table columns ["ID", "Rule", "Evidence source", "Method", "Trigger", "Query or rubric", "Reviewer", "Comparator", "Value", "Unit", "Cadence"] do not match asserted columns ["ID", "Rule"
+[assert]

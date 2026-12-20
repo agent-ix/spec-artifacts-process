@@ -1,0 +1,2 @@
+line 42: trace reference 'CSL-O09' (row 'CSL-R02') declared by 'role-rule-objective' resolves to no
+[dangling-trace-reference]

@@ -1,0 +1,2 @@
+[FeatureRiskRating] frontmatter: "status" is a required property (at <frontmatter>) [frontmatter]
+[FeatureRiskRating] frontmatter: "rated_by" is a required property (at <frontmatter>) [frontmatter]

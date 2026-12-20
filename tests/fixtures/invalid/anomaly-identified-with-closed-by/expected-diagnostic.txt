@@ -1,0 +1,2 @@
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at <root>
+{"required":["closed_by"]} is not allowed for {"closed_by":"Dana Lee","description":"The importer accepted a file whose checksum did not match.","safety_impact":"unassessed","status":"identified"} [semantic]

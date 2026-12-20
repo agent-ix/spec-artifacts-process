@@ -1,0 +1,4 @@
+line 46: [RoleSpec] 'rules': id cell 'CSL-R6' does not match pattern
+[assert]
+line 58: trace reference 'CSL-R06' (row 'CSL-R06-E1') declared by 'role-evaluation-rule' resolves to no
+[dangling-trace-reference]

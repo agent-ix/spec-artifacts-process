@@ -1,0 +1,4 @@
+line 37: [RoleSpec] required 'rules' (table_row(under Rules)) is empty [empty]
+line 37: [RoleSpec] 'rules': table has 0 data row(s) but assert requires at least 1 [assert]
+line 46: trace reference 'CSL-R01' (row 'CSL-R01-E1') declared by 'role-evaluation-rule' resolves to no
+[dangling-trace-reference]

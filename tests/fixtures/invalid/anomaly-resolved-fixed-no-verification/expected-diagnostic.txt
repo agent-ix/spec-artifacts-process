@@ -1,0 +1,2 @@
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at fix_verification
+"fix_verification" is a required property [semantic]

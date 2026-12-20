@@ -1,0 +1,2 @@
+line 12: [Rubric] 'checks': support-quality@1#escalation-handled: column 'Check' cell '' does not match pattern
+[assert]

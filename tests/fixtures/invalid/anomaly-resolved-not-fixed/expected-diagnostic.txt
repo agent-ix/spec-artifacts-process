@@ -1,0 +1,2 @@
+line 6: semantic.record-invalid: [Anomaly] yield record fails the record schema at resolution
+"fixed" was expected [semantic]

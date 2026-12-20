@@ -1,0 +1,114 @@
+//! Validate single documents with Quire under `--strict`, outside any bundle.
+//!
+//! These are the archetype contracts a document meets on its own: table
+//! columns, cell vocabularies and patterns, row ids and frontmatter fields.
+//! Bundle rules (trace references, relations) are the corpus suite's.
+//!
+//! - Each `tests/fixtures/documents/valid/<name>.md` must pass with no finding.
+//! - Each example document under `spec_artifacts_process/examples/` passes too.
+//! - Each `tests/fixtures/documents/invalid/<case>/` holds one document that
+//!   must fail with every diagnostic named in `expected-diagnostic.txt` (one
+//!   per line) reported against it.
+
+mod support;
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use support::{fixtures, module_args, quire, root};
+
+fn documents(kind: &str) -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = fs::read_dir(fixtures().join("documents").join(kind))
+        .unwrap_or_else(|e| panic!("documents/{kind}: {e}"))
+        .map(|entry| entry.expect("entry").path())
+        .collect();
+    paths.sort();
+    paths
+}
+
+/// `(success, findings naming the document)` of a strict single-document run.
+fn validate(document: &Path) -> (bool, Vec<String>) {
+    let output = Command::new(quire())
+        .args(["validate", "--strict"])
+        .args(module_args())
+        .arg(document)
+        .output()
+        .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
+    let text = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let name = document.display().to_string();
+    let findings = text
+        .lines()
+        .filter(|line| line.contains(&name))
+        .map(str::to_string)
+        .collect();
+    (output.status.success(), findings)
+}
+
+#[test]
+fn each_valid_document_passes_strict_validation() {
+    let mut failures = Vec::new();
+    for path in documents("valid") {
+        let (success, findings) = validate(&path);
+        if !success || !findings.is_empty() {
+            failures.push(format!("{}:\n  {}", path.display(), findings.join("\n  ")));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn each_example_document_passes_strict_validation() {
+    let mut examples: Vec<PathBuf> = fs::read_dir(root().join("spec_artifacts_process/examples"))
+        .expect("examples/")
+        .map(|entry| entry.expect("entry").path())
+        .filter(|path| path.extension().is_some_and(|e| e == "md"))
+        .collect();
+    examples.sort();
+    assert!(!examples.is_empty());
+    for path in examples {
+        let (success, findings) = validate(&path);
+        assert!(
+            success && findings.is_empty(),
+            "{}:\n  {}",
+            path.display(),
+            findings.join("\n  ")
+        );
+    }
+}
+
+#[test]
+fn each_invalid_document_raises_its_diagnostic() {
+    let mut failures = Vec::new();
+    for case in documents("invalid") {
+        let name = case
+            .file_name()
+            .expect("case name")
+            .to_string_lossy()
+            .into_owned();
+        let expected: Vec<String> = fs::read_to_string(case.join("expected-diagnostic.txt"))
+            .unwrap_or_else(|e| panic!("documents/invalid/{name}/expected-diagnostic.txt: {e}"))
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(str::to_string)
+            .collect();
+        let document = case.join(format!("{name}.md"));
+        let (success, findings) = validate(&document);
+        let missing: Vec<&String> = expected
+            .iter()
+            .filter(|want| !findings.iter().any(|line| line.contains(want.as_str())))
+            .collect();
+        if success || !missing.is_empty() {
+            failures.push(format!(
+                "documents/invalid/{name}: expected {missing:?} (exit ok: {success})\n  {}",
+                findings.join("\n  ")
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

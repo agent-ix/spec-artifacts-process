@@ -1,0 +1,2 @@
+line 23: [RoleSpec] 'metrics': table columns ["ID", "Name", "Evidence source", "Query", "Unit", "Target"] do not match asserted columns ["ID", "Name", "Evidence source", "Query", "Unit", "Target", "Direction"] [assert]
+line 23: [RoleSpec] 'metrics': column 'Direction' not found in table headers ["ID", "Name", "Evidence source", "Query", "Unit", "Target"] [assert]

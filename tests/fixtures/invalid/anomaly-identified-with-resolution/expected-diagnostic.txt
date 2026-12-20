@@ -1,0 +1,3 @@
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at <root>
+{"required":["resolution"]} is not allowed for {"description":"The importer accepted a file whose checksum did not match.","fix_verification":["Criterion\tFR-001-AC-1\tThe criterion now rejects a mismatching checksum.","
+[semantic]

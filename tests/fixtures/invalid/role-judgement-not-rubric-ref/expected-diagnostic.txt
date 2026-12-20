@@ -1,0 +1,3 @@
+line 54: semantic.record-invalid: [RoleSpec] yield record fails the record schema at evaluations[2]
+"CSL-R02-E2\tCSL-R02\texample-org:call-recording\tA ticket is escalated\tjudgement\thelpdesk.escalated_tickets\tsupport-manager\t>=\t2\tscore\tmonthly" does not match
+[semantic]

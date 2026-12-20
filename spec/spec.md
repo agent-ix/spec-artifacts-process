@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-artifacts-process
 org: agent-ix
 component_type: filament-module
-implementation_language: python
+implementation_language: typespec
 tags:
   - spec-artifacts
   - process
@@ -72,9 +72,13 @@ contains, consumed by engines rather than by generators. Two named artifacts car
 are components of this system for allocation purposes: the **schema generator**
 (`spec_artifacts_process/semantic/scripts/generate.mjs`), which projects the TypeSpec source into
 the shipped JSON Schemas, and the **record mapping** (`spec_artifacts_process/mappings.yaml`),
-which states how an authored document becomes a record. The mapping is data; the reference
-implementation that reads it lives in this module's test support and is a test oracle, never
-module code.
+which states how an authored document becomes a record. The mapping is data. The Python
+reference implementation that read it in the test support was removed with the module's Python
+tooling on 2026-12-20, so nothing in this repository builds a record.
+
+The module ships no code. Its tests are Rust (`cargo test`, a test-only Cargo package that is
+never published) and run the Quire CLI pinned in `tools/package.json`, beside the published
+modules the fixtures load, over the fixture corpus and single documents under `tests/fixtures/`.
 
 ### Intended Users
 

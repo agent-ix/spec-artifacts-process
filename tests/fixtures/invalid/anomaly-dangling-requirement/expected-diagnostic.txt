@@ -1,0 +1,2 @@
+line 19: trace reference 'FR-999' (row 'Requirement') declared by 'anomaly-assessment' resolves to no
+[dangling-trace-reference]

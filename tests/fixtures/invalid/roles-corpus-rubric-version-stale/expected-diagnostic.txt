@@ -1,0 +1,2 @@
+line 54: trace reference 'support-quality@1#escalation-handled' (row 'CSL-R02-E2') declared by 'role-evaluation-rubric' resolves to no
+[dangling-trace-reference]

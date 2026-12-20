@@ -1,0 +1,1 @@
+[RoleSpec] frontmatter: "version" is a required property (at <frontmatter>) [frontmatter]

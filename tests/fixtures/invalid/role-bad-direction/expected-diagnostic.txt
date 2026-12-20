@@ -1,0 +1,2 @@
+line 28: [RoleSpec] 'metrics': CSL-M02: column 'Direction' cell 'sideways' is not one of
+[assert]

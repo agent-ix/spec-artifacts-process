@@ -1,0 +1,2 @@
+line 35: trace reference 'CSL-M07' (row 'CSL-O02') declared by 'role-objective-metrics' resolves to no
+[dangling-trace-reference]

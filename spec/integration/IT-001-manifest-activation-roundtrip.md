@@ -14,7 +14,7 @@ Verify the integration boundary between this Module's manifest and the activatio
 
 ## Target Integration
 
-The system under test is this Module's manifest. The activation service is a mock of filament-core-service `POST /api/v1/modules/activate`, served over local HTTP by `tests/test_activation.py`. The mock keeps activated modules in memory. It does not apply the service's manifest schema.
+The system under test is this Module's manifest. The activation service is a mock of filament-core-service `POST /api/v1/modules/activate`, served over local HTTP by `tests/test_activation.py` until 2026-12-20, when that Python test was removed with the module's Python tooling; this test is pending until a mock activation test exists outside Python. The mock keeps activated modules in memory. It does not apply the service's manifest schema.
 
 ## Preconditions
 

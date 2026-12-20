@@ -1,0 +1,2 @@
+line 10: [Inspections] 'inspections': INSP-001: column 'Verdict' cell 'Probably' is not one of
+[assert]

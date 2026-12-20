@@ -1,0 +1,1 @@
+edge type 'supersedes' on 'CSL' (target 'ix://example-org/example-kb/POL-004') is not in the resolved allowed_links vocabulary [disallowed-edge-type]

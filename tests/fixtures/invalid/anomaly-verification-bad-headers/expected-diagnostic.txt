@@ -1,0 +1,2 @@
+line 24: [Anomaly] 'fix_verification': table columns ["Kind", "Target", "Verdict"] do not match asserted columns ["Kind", "Target", "Rationale"] [assert]
+line 24: [Anomaly] 'fix_verification': column 'Rationale' not found in table headers ["Kind", "Target", "Verdict"] [assert]

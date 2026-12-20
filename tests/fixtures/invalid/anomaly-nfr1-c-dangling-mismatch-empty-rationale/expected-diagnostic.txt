@@ -1,0 +1,4 @@
+line 21: [Anomaly] 'assessment': column 'Rationale' cell '' does not match pattern
+[assert]
+line 20: trace reference 'FR-001' (row 'Hazard') declared by 'anomaly-assessment' is on a row of kind 'Hazard' which may reference only hazard-document targets [reference-kind-mismatch]
+line 19: trace reference 'FR-999' (row 'Requirement') declared by 'anomaly-assessment' resolves to no

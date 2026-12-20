@@ -1,0 +1,2 @@
+line 23: [RoleSpec] 'metrics': table columns ["ID", "Name", "Evidence source", "Unit", "Query", "Target", "Direction"] do not match asserted columns ["ID", "Name", "Evidence source", "Query", "Unit", "Target", "Direction
+[assert]

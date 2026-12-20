@@ -1,0 +1,2 @@
+line 28: trace reference 'FR-001-AC-99' (row 'Criterion') declared by 'anomaly-fix-verification' resolves to no
+[dangling-trace-reference]

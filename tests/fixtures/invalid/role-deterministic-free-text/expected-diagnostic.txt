@@ -1,0 +1,3 @@
+line 58: semantic.record-invalid: [RoleSpec] yield record fails the record schema at evaluations[6]
+"CSL-R06-E1\tCSL-R06\tsystem-record\tCustomer data leaves the helpdesk\tdeterministic\tcount the removals\tsecurity\t=\t0\tevents\texample-org:release-end" does not match
+[semantic]

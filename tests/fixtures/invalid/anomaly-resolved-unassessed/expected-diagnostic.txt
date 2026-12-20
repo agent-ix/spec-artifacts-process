@@ -1,0 +1,2 @@
+line 7: semantic.record-invalid: [Anomaly] yield record fails the record schema at safety_impact
+{"const":"unassessed"} is not allowed for "unassessed" [semantic]

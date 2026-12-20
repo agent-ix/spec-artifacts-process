@@ -1,0 +1,2 @@
+line 28: trace reference 'TC-001' (row 'Criterion') declared by 'anomaly-fix-verification' is on a row of kind 'Criterion' which may reference only acceptance-criterion/nfr-acceptance-criterion targets [reference-kind-mi
+[reference-kind-mismatch]

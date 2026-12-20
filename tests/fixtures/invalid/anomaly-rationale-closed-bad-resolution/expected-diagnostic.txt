@@ -1,0 +1,3 @@
+[Anomaly] frontmatter: "shipped" is not one of "fixed", "not-a-defect" or 2 other candidates (at resolution) [frontmatter]
+line 6: [Anomaly] 'resolution': value 'shipped' is not one of
+[assert]

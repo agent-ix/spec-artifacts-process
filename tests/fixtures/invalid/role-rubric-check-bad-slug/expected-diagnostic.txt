@@ -1,0 +1,2 @@
+line 12: [Rubric] 'checks': id cell 'support-quality@1#Escalation_Handled' does not match pattern
+[assert]

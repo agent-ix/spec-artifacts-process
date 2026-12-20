@@ -41,13 +41,14 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 
 ## Outputs
 
-- `spec_artifacts_process/mappings.yaml` and `spec_artifacts_process/mappings.schema.json`,
-  shipped in the sdist, the wheel and the npm payload.
-- One golden record per skeleton at `spec_artifacts_process/examples/<Type>.record.json`, built by
-  the reference mapping and validated against that type's emitted schema, shipped in all three
-  payloads.
-- A reference mapping implementation in the module's test support (Python). It is a test oracle,
-  not module code; the module ships data only.
+- `spec_artifacts_process/mappings.yaml` and `spec_artifacts_process/mappings.schema.json`, kept
+  in the repository (amended 2026-12-20: they shipped only in the Python sdist and wheel, which
+  were retired; the npm package never carried them).
+- One golden record per skeleton at `spec_artifacts_process/examples/<Type>.record.json`, kept in
+  the repository beside the mapping.
+- Retired (2026-12-20): the reference mapping implementation in the module's test support
+  (Python), the test oracle that built records from Markdown. Nothing in this repository builds a
+  record now; the module ships data only.
 
 ## Behavior
 
@@ -143,21 +144,21 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 |----|------------|------|------------|
 | FR-011-CON-1 | `mappings.yaml` SHALL name only sections and columns the manifest's `body_extraction` already declares. | Consistency | Test |
 | FR-011-CON-2 | The mapping SHALL be total in both directions: no unmapped model property and no mapping entry naming an undeclared property. | Completeness | Test |
-| FR-011-CON-3 | Nothing in production builds a process record from Markdown today; the reference mapping is a test oracle and the module ships data only. | Architecture | Inspection |
+| FR-011-CON-3 | Nothing in production builds a process record from Markdown today, and since 2026-12-20 no test oracle does either; the module ships data only. | Architecture | Inspection |
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-011-AC-1 | `mappings.yaml` validates against `mappings.schema.json`, and every model FR-009 emits has an entry declaring the authority and the round-trip policy. | Test |
-| FR-011-AC-2 | Every property of every emitted model is named by exactly one mapping entry, and every mapping entry names a property its model declares. | Test |
-| FR-011-AC-3 | Every section and column `mappings.yaml` names is declared by the manifest's `body_extraction` for that type. | Test |
-| FR-011-AC-4 | For each shipped skeleton, the reference mapping builds a record that validates against that type's emitted schema, and the record equals the shipped `examples/<Type>.record.json` byte for byte. | Test |
-| FR-011-AC-5 | A `Status` cell carrying a marker and a note splits into `marker` and `note`; a bare marker yields no `note`. | Test |
-| FR-011-AC-6 | The `Traces To` parse expands the elided-parent and slash shorthands into the tokens they abbreviate, carries a parenthesised remainder as `note`, and maps a lone `-` to an empty list with `noTrace: true`. | Test |
-| FR-011-AC-7 | A table omitting a declared optional column yields rows without that key rather than rows with a synthesised value. | Test |
-| FR-011-AC-8 | Prose under the clause section yields an empty clause list; an orphan fence, a second fence in one subsection, an unterminated fence and a duplicate `clauseId` each report their named error and build no record. | Test |
-| FR-011-AC-9 | A document carrying both the typed table and the `sysml` fence under one section reports `both-forms` and builds no record. | Test |
+| FR-011-AC-1 | Not exercised since 2026-12-20 (the Python check was removed; no Quire command reads `mappings.yaml`): `mappings.yaml` validates against `mappings.schema.json`, and every model FR-009 emits has an entry declaring the authority and the round-trip policy. | Test |
+| FR-011-AC-2 | Not exercised since 2026-12-20 (see AC-1): every property of every emitted model is named by exactly one mapping entry, and every mapping entry names a property its model declares. | Test |
+| FR-011-AC-3 | Not exercised since 2026-12-20 (see AC-1): every section and column `mappings.yaml` names is declared by the manifest's `body_extraction` for that type. | Test |
+| FR-011-AC-4 | Retired (2026-12-20): the reference mapping was removed with the module's Python tooling. The criterion was: for each shipped skeleton, the reference mapping builds a record that validates against that type's emitted schema, and the record equals `examples/<Type>.record.json` byte for byte. | Inspection |
+| FR-011-AC-5 | Not exercised since 2026-12-20 (the reference mapping was removed): a `Status` cell carrying a marker and a note splits into `marker` and `note`; a bare marker yields no `note`. | Test |
+| FR-011-AC-6 | Not exercised since 2026-12-20 (the reference mapping was removed): the `Traces To` parse expands the elided-parent and slash shorthands into the tokens they abbreviate, carries a parenthesised remainder as `note`, and maps a lone `-` to an empty list with `noTrace: true`. | Test |
+| FR-011-AC-7 | Not exercised since 2026-12-20 (the reference mapping was removed): a table omitting a declared optional column yields rows without that key rather than rows with a synthesised value. | Test |
+| FR-011-AC-8 | Prose under the clause section yields an empty clause list; an orphan fence and a clause heading that is not an Identifier each refuse `quire extract --semantic` with their `semantic.clause-*` code (amended 2026-12-20: was the Python reference mapping; the second-fence, unterminated-fence and duplicate-`clauseId` Standard cases are no longer exercised). | Test |
+| FR-011-AC-9 | A document carrying both the typed table and the `sysml` fence under one section refuses `quire extract --semantic` with `semantic.properties-both-forms` (amended 2026-12-20: was the Python reference mapping). | Test |
 | FR-011-AC-10 | A document with three independent defects reports three errors in one pass, each naming the model, the property and the line. | Test |
 | FR-011-AC-11 | Two rows sharing an id report `duplicate-row-id` naming both lines. | Test |
 | FR-011-AC-12 | An escaped pipe inside a cell is carried as a literal pipe and does not split the row. | Test |

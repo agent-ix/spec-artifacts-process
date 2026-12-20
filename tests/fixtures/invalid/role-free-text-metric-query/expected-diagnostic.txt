@@ -1,0 +1,2 @@
+line 28: [RoleSpec] 'metrics': CSL-M02: column 'Query' cell 'p90 of latency' does not match pattern
+[assert]

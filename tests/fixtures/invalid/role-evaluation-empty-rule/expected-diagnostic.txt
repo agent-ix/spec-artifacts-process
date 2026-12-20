@@ -1,0 +1,2 @@
+line 58: [RoleSpec] 'evaluations': CSL-R06-E1: column 'Rule' cell '' does not match pattern
+[assert]

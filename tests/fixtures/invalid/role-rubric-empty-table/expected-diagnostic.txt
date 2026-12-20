@@ -1,0 +1,2 @@
+line 8: [Rubric] required 'checks' (table_row(under Checks)) is empty [empty]
+line 8: [Rubric] 'checks': table has 0 data row(s) but assert requires at least 1 [assert]

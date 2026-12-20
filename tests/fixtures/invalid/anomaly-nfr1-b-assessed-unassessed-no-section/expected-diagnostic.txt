@@ -1,0 +1,4 @@
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at assessment
+"assessment" is a required property [semantic]
+line 6: semantic.record-invalid: [Anomaly] yield record fails the record schema at safety_impact
+{"const":"unassessed"} is not allowed for "unassessed" [semantic]

@@ -82,21 +82,64 @@ Use `// formalizes: FR-001-AC-1` above the corresponding QSL declaration.
 For a Lean theorem, use the `ix-trace-lean` attribute and give Quire the binding
 manifest exported by Lean.
 
+## Contract assets
+
+- `spec_artifacts_process/semantic/main.tsp` is the only definition of the
+  semantic data models. It builds on `@agent-ix/semantic-core` and is its own
+  npm project (`package.json`, committed `package-lock.json`,
+  `tspconfig.yaml`, `scripts/`).
+- `spec_artifacts_process/schemas/<Model>.json` are the JSON Schemas the
+  official `@typespec/json-schema` emitter writes from it (`make schemas`).
+  Never edit them by hand; `make schemas-check` fails when they drift. The
+  `*-frontmatter.schema.json` files beside them are written by hand.
+- `spec_artifacts_process/manifest.yaml` is written by hand: the archetypes and
+  their extraction locators, the traceability declaration, the verification
+  catalog and the `semantic` block.
+- `spec_artifacts_process/skeletons/` holds one authoring skeleton per
+  archetype, plus `Standard.sysml.md`.
+- `spec_artifacts_process/mappings.yaml` (with `mappings.schema.json`) and
+  `examples/` are repository data: they are not in the npm package, and
+  nothing in this repository builds a record from Markdown.
+
 ## Development
 
-- **Library:** `spec_artifacts_process` (flat layout, Python 3.13+, [Poetry](https://python-poetry.org/))
-- **Build & CI:** GitHub Actions; dynamic Git-tag-based versioning; published to Google Artifact Registry via `twine upload -r internal-pypi`.
+The tooling is the official TypeSpec compiler for the models and Rust for the
+tests. There is no Python.
 
 ```bash
-make install          # install dependencies in Poetry venv
-make test             # run pytest
-make lint             # ruff + black check
-make format           # ruff + black format
-make build            # build wheel and sdist under dist/
-make update-lock      # update poetry.lock
-make use-local p=<name>     # switch dep to local pypi.ix
-make use-upstream p=<name>  # switch dep back to upstream
-make local-publish    # build and publish to local pypi.ix
+make install        # npm ci in spec_artifacts_process/semantic: TypeSpec compiler, emitter, semantic-core
+make schemas        # emit spec_artifacts_process/schemas/ from semantic/main.tsp
+make schemas-check  # fail when the committed schemas differ from the source
+make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make test           # cargo test: strict Quire validation of tests/fixtures
+make lint           # schemas-check, cargo fmt --check, clippy
+make pack           # npm pack --dry-run
 ```
 
-Required CI secrets/variables: `GCP_PYPI_KEY`, `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
+`cargo test` runs four suites over `tests/fixtures/`. `corpus` validates the
+multi-repository corpus in `valid/` (its members are named in
+`tests/fixtures/repos.txt`, so `ix://` links resolve between them) with
+`quire validate --okf --strict` and expects no findings; each case in
+`invalid/<case>/` replaces or adds a few of those files and must raise every
+diagnostic its `expected-diagnostic.txt` names. `documents` validates single
+documents with `quire validate --strict`, for the archetype contracts a
+document meets on its own: `documents/valid/` must pass and each
+`documents/invalid/<case>/` must raise its diagnostics. `skeletons` checks that
+the corpus holds every shipped skeleton unchanged and that
+`Standard.sysml.md` validates in place of its table form. `records` checks
+what `quire extract --semantic`, `quire coverage`, `quire matrix` and
+`quire relations` read. The published modules the corpus loads beside this one
+(`spec-artifacts-iso`, `spec-objects-architecture`, `spec-objects-safety`,
+`spec-objects-security`) and the Quire CLI are pinned in `tools/package.json`.
+The Cargo package is test-only: it is never published and is not in the npm
+package.
+
+To add a rule, add the document to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed file and the diagnostic it must
+raise; a rule about one document alone goes under `documents/`. CI
+(`.github/workflows/ci.yml`) runs the same targets and is dispatched manually.
+
+To sweep every `spec/tests.md` of a corpus against the TestMatrix contract,
+run `quire validate --strict --summary --module spec_artifacts_process --scope
+<root> '*/spec/tests.md'` (it replaces the removed `scripts/testmatrix_sweep.py`; the
+per-column value histogram that script printed has no Quire equivalent).
