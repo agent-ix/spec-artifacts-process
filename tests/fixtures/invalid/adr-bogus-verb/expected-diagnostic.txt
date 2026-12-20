@@ -1,0 +1,1 @@
+edge type 'bogus_verb' on 'ADR-006' (target 'ix://agent-ix/design-fixture/FR-001') is not in the resolved allowed_links vocabulary [disallowed-edge-type]

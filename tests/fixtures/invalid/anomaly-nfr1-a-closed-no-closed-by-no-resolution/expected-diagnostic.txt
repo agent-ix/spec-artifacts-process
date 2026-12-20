@@ -1,0 +1,4 @@
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at resolution
+"resolution" is a required property [semantic]
+line 5: semantic.record-invalid: [Anomaly] yield record fails the record schema at closed_by
+"closed_by" is a required property [semantic]

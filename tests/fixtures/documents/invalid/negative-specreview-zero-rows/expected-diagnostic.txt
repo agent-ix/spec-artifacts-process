@@ -1,0 +1,2 @@
+line 16: [SpecReview] required 'findings' (table_row(under Findings)) is empty [empty]
+line 16: [SpecReview] 'findings': table has 0 data row(s) but assert requires at least 1 [assert]

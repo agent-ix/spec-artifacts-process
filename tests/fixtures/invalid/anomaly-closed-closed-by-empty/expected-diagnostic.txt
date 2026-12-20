@@ -1,0 +1,3 @@
+line 7: semantic.record-invalid: [Anomaly] yield record fails the record schema at closed_by
+"" does not match
+[semantic]

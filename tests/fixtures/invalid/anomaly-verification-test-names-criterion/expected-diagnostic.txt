@@ -1,0 +1,2 @@
+line 28: trace reference 'FR-001-AC-1' (row 'Test') declared by 'anomaly-fix-verification' is on a row of kind 'Test' which may reference only test-case/typed-test-case/evaluation-scenario targets [reference-kind-mismatc
+[reference-kind-mismatch]

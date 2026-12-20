@@ -1,0 +1,2 @@
+line 27: semantic.record-invalid: [Anomaly] yield record fails the record schema at release_rationale[0]
+{"pattern":"^[ \\t]*(?:[nN]/[aA]|[nN][oO][nN][eE]|[uU][nN][kK][nN][oO][wW][nN]|[tT][bB][dD]|-)?[ \\t]*\\t"} is not allowed for "TBD\tA written reason." [semantic]

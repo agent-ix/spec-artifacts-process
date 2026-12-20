@@ -1,0 +1,1 @@
+line 19: trace reference 'FR-001' (row 'Hazard') declared by 'anomaly-assessment' is on a row of kind 'Hazard' which may reference only hazard-document targets [reference-kind-mismatch]

@@ -56,7 +56,7 @@ bodies across the ecosystem and is left unconstrained.
 | FR-002-AC-1 | A `SpecReview` doc with a well-formed Findings table validates; one missing the `## Findings` table fails with reason `missing` | Test |
 | FR-002-AC-2 | A `Severity` cell outside `low\|medium\|high` fails validation via `column_choices` (reason `assert`) | Test |
 | FR-002-AC-3 | An `ID` cell not matching `^FND-\d+$` fails validation | Test |
-| FR-002-AC-4 | The bundled `skeletons/SpecReview.md` is itself a valid `SpecReview` and ships in the wheel | Test |
+| FR-002-AC-4 | The bundled `skeletons/SpecReview.md` is itself a valid `SpecReview` and ships in the npm package (amended 2026-12-20: was the wheel, retired with the PyPI package) | Test |
 | FR-002-AC-5 | The `SpecReview` archetype is registered without altering the freeform `Review` archetype | Inspection |
 | FR-002-AC-6 | `analysis: code-review` and `analysis: spec-correctness` validate; a value outside the declared enum fails | Test |
 

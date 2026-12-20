@@ -1,0 +1,2 @@
+line 10: [SuiteRegistry] 'suites': id cell 'rust-unit' does not match pattern
+[assert]

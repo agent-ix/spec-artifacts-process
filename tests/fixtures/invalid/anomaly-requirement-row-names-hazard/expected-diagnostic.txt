@@ -1,0 +1,2 @@
+line 19: trace reference 'HAZ-001' (row 'Requirement') declared by 'anomaly-assessment' is on a row of kind 'Requirement' which may reference only requirement-document/nfr-document/acceptance-criterion/nfr-acceptance-cri
+[reference-kind-mismatch]

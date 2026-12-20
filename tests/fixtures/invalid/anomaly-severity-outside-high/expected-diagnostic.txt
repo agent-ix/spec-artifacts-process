@@ -1,0 +1,3 @@
+[Anomaly] frontmatter: "high" is not one of "minor", "major" or "critical" (at severity) [frontmatter]
+line 7: [Anomaly] 'severity': value 'high' is not one of
+[assert]

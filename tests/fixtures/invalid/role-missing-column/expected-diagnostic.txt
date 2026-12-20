@@ -1,0 +1,2 @@
+line 30: [RoleSpec] 'objectives': table columns ["ID", "Objective"] do not match asserted columns ["ID", "Objective", "Metrics"] [assert]
+line 30: [RoleSpec] 'objectives': column 'Metrics' not found in table headers ["ID", "Objective"] [assert]

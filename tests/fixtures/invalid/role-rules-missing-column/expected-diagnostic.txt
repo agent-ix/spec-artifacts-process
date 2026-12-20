@@ -1,0 +1,2 @@
+line 37: [RoleSpec] 'rules': table columns ["ID", "Rule", "Objective", "Class"] do not match asserted columns ["ID", "Rule", "Objective", "Class", "Source"] [assert]
+line 37: [RoleSpec] 'rules': column 'Source' not found in table headers ["ID", "Rule", "Objective", "Class"] [assert]

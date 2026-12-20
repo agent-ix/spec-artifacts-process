@@ -1,0 +1,4 @@
+line 35: [RoleSpec] 'objectives': id cell 'CSL-M02' does not match pattern
+[assert]
+line 42: trace reference 'CSL-O02' (row 'CSL-R02') declared by 'role-rule-objective' resolves to no
+[dangling-trace-reference]

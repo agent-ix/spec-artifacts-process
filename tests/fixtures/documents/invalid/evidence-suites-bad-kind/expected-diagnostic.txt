@@ -1,0 +1,1 @@
+line 10: [SuiteRegistry] 'suites': SUITE-001: column 'Evidence Kind' cell 'SAST' is not one of

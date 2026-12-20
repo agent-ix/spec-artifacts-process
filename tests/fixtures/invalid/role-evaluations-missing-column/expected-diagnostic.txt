@@ -1,0 +1,3 @@
+line 48: [RoleSpec] 'evaluations': table columns ["ID", "Rule", "Evidence source", "Trigger", "Method", "Query or rubric", "Reviewer", "Comparator", "Value", "Unit"] do not match asserted columns ["ID", "Rule", "Evidence
+[assert]
+line 48: [RoleSpec] 'evaluations': column 'Cadence' not found in table headers ["ID", "Rule", "Evidence source", "Trigger", "Method", "Query or rubric", "Reviewer", "Comparator", "Value", "Unit"] [assert]

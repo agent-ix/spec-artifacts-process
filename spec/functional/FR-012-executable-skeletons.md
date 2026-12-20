@@ -33,8 +33,11 @@ states, so that a skeleton is an executable fixture rather than an example nothi
 - `spec_artifacts_process/skeletons/<Type>.md` for all twelve declared artifact types.
 - `spec_artifacts_process/skeletons/Standard.sysml.md`, the alternate `sysml` form of the same
   declarations the `Standard.md` typed `## Properties` table carries.
-- `tests/fixtures/negative/<case>.md`, one per stated rejection, each carrying `expect:` and
-  `because:` frontmatter naming the rule it violates.
+- One invalid fixture per stated rejection (amended 2026-12-20): a single document under
+  `tests/fixtures/documents/invalid/<case>/` with an `expected-diagnostic.txt` naming the
+  diagnostics it must raise, or, for the three `Standard` cases Quire refuses at semantic
+  extraction, a document under `tests/fixtures/standard/`. The fixtures keep their `expect:` and
+  `because:` frontmatter.
 - The manifest's `Standard` archetype extended with two `required: false` locators — `properties`
   (the typed declaration section) and `invariants` (its `ocl` clauses).
 
@@ -58,7 +61,8 @@ states, so that a skeleton is an executable fixture rather than an example nothi
   Those structures describe the Standard itself; making them required on another archetype would
   impose a new document form on its consuming repositories.
 - The module SHALL author each golden record from its skeleton and validate it against its emitted
-  schema, never producing it by recording whatever the reference mapping happened to output. A
+  schema, never producing it by recording whatever a mapping happened to output (since 2026-12-20
+  no mapping in this repository reproduces it; see FR-011). A
   blessed output is a snapshot of the mapping's bugs, and the golden record exists precisely to
   catch those; the record is authored, the mapping must reproduce it, and a disagreement is a
   failure rather than a regeneration.
@@ -73,7 +77,8 @@ states, so that a skeleton is an executable fixture rather than an example nothi
 - The `properties` and `invariants` locators added to the `Standard` archetype SHALL be
   `required: false`, so every Standard document that validates today keeps validating.
 - Every negative fixture SHALL carry frontmatter `expect:` naming the rejection class and
-  `because:` naming the rule, and SHALL fail exactly the check its `expect:` names.
+  `because:` naming the rule, and SHALL fail with the diagnostics its `expected-diagnostic.txt`
+  names (amended 2026-12-20: the Python suite read `expect:`; the Rust suite reads the file).
 - The `expect:` and `because:` keys survive only because every frontmatter schema in this module
   sets `additionalProperties: true`; a later tightening of any of those schemas invalidates the
   whole negative corpus at once, and the module SHALL record that coupling in `mappings.yaml`
@@ -81,7 +86,8 @@ states, so that a skeleton is an executable fixture rather than an example nothi
 - The negative set SHALL cover, at minimum: a missing required section; a required table with zero
   data rows; a row id outside the declared `id_pattern`; a cell outside a declared
   `column_choices`; a `Status` cell outside the four-marker pattern; a `Traces To` cell the pattern
-  rejects; a dropped required column; a duplicate row id; a `Standard` carrying both the typed
+  rejects; a dropped required column; a duplicate row id (not exercised since 2026-12-20: the pinned Quire
+  reports no duplicate `Test ID` within one matrix); a `Standard` carrying both the typed
   table and the `sysml` fence; a `Standard` clause subsection with no fence; and a `Standard`
   clause id that is not an `Identifier`.
 - No negative fixture SHALL live under `spec/`.
@@ -97,23 +103,23 @@ states, so that a skeleton is an executable fixture rather than an example nothi
 |----|------------|------|------------|
 | FR-012-CON-1 | A skeleton SHALL contain no placeholder that its own archetype rejects; the shipped bytes are the fixture. | Integrity | Test |
 | FR-012-CON-2 | Adding a skeleton SHALL NOT add a required section, a required column, or a vocabulary member to any archetype. | Compatibility | Test |
-| FR-012-CON-3 | Each canonical negative fixture for an FR-012 rejection case SHALL reside under `tests/fixtures/negative/` and outside shipped package contents. | Packaging | Test |
+| FR-012-CON-3 | Each canonical negative fixture for an FR-012 rejection case SHALL reside under `tests/fixtures/` and outside shipped package contents (amended 2026-12-20: was `tests/fixtures/negative/`). | Packaging | Test |
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-012-AC-1 | A `<Type>.md` skeleton exists at the canonical path for each of the twelve declared artifact types, and `Standard.sysml.md` exists as the alternate Standard form. | Test |
-| FR-012-AC-2 | Every canonical skeleton path named by FR-012-AC-1 validates against its own archetype through Quire with zero error findings. | Test |
-| FR-012-AC-3 | For every skeleton, the FR-011 reference mapping builds a record that validates against that type's emitted schema. | Test |
+| FR-012-AC-2 | Every canonical skeleton, held byte for byte in the valid fixture corpus, validates through `quire validate --okf --strict` with no finding, and `Standard.sysml.md` validates in place of `Standard.md` (amended 2026-12-20). | Test |
+| FR-012-AC-3 | Retired (2026-12-20): the FR-011 reference mapping was removed with the module's Python tooling. | Inspection |
 | FR-012-AC-4 | Every section each type's `body_extraction` marks required is present in that type's skeleton, and every asserted table in a skeleton satisfies its locator's asserts. | Test |
 | FR-012-AC-5 | `Standard.md` carries the typed `## Properties` table and at least one `ocl` clause; `Standard.sysml.md` declares the same fields in one `sysml` fence, and the two map to records that differ in no property. | Test |
 | FR-012-AC-6 | The `Standard` archetype's added `properties` and `invariants` locators are both `required: false`, and a Standard document carrying neither section still validates. | Test |
-| FR-012-AC-7 | Every negative fixture fails exactly the check its `expect:` frontmatter names, and no negative fixture passes. | Test |
-| FR-012-AC-8 | Each of the eleven stated rejection cases has its named negative fixture, which declares and produces that case's rejection reason. | Test |
-| FR-012-AC-9 | No file under `tests/fixtures/` is in the wheel, the sdist, or the staged npm tree, and `quire coverage` over this repository mints no id from it. | Integration |
+| FR-012-AC-7 | Every invalid fixture fails with every diagnostic its `expected-diagnostic.txt` names, and no invalid fixture passes (amended 2026-12-20: was each fixture's `expect:` frontmatter). | Test |
+| FR-012-AC-8 | Each of the eleven stated rejection cases has its named negative fixture, which declares and produces that case's rejection reason; the duplicate-row-id case is not exercised since 2026-12-20 (see Behavior). | Test |
+| FR-012-AC-9 | No file under `tests/fixtures/` is in the npm tarball (`make pack` lists exactly the manifest, schemas, skeletons, README and LICENSE), and `quire coverage` over this repository mints no id from it (amended 2026-12-20: the wheel and sdist were retired). | Integration |
 | FR-012-AC-10 | `Standard.md` carries the typed table under `## Properties`, and `Standard.sysml.md` carries the alternate declaration as a `sysml` fence; other archetypes do not require `Properties` or `Invariants` locators. | Test |
-| FR-012-AC-11 | Each golden record is authored beside its skeleton and the reference mapping reproduces it; a mapping change that alters a record fails rather than rewriting it. | Test |
+| FR-012-AC-11 | Retired (2026-12-20): the reference mapping that reproduced the golden records was removed; the records are kept as authored. | Inspection |
 
 ## Dependencies
 

@@ -1,0 +1,2 @@
+line 19: trace reference 'NFR-002' (row 'Hazard') declared by 'anomaly-assessment' is on a row of kind 'Hazard' which may reference only hazard-document targets [reference-kind-mismatch]
+line 20: trace reference 'NFR-002-AC-1' (row 'Hazard') declared by 'anomaly-assessment' is on a row of kind 'Hazard' which may reference only hazard-document targets [reference-kind-mismatch]

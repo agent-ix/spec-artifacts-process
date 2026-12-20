@@ -86,7 +86,8 @@ between the source and the shipped bytes fails the build.
   registry the workflow does not reach (`agent-ix/filament-core-data#11`). A CI job asserting it
   would fail for a reason that is not a defect in this module, and the pre-push `make lint` is
   where it holds.
-- The Python package SHALL include `spec_artifacts_process/schemas/*.json` in the wheel and sdist.
+- Retired (2026-12-20): the Python package that carried `spec_artifacts_process/schemas/*.json`
+  in a wheel and sdist was removed; the npm tarball is the only distribution.
 - The repository SHALL mark every file `eol=lf` in `.gitattributes`.
 - `scripts/stage-npm.mjs` SHALL stage `schemas/` beside `manifest.yaml` at pack time, so a
   manifest-relative `schema:` path resolves inside the npm tarball.
@@ -108,7 +109,7 @@ between the source and the shipped bytes fails the build.
 | FR-009-AC-3 | Every `$ref` across the shipped projections resolves to a shipped sibling or to a semantic-core model; a `$ref` to any other host is absent. | Test |
 | FR-009-AC-4 | `make schemas-check` on the committed tree exits zero; after one byte of any shipped projection is changed it exits non-zero naming that file and writes nothing. | Test |
 | FR-009-AC-6 | `make schemas-check` on a tree carrying an extra `spec_artifacts_process/schemas/Stale.json` exits non-zero naming that file, while the hand-authored `*-frontmatter.schema.json` files are neither reported nor removed. | Test |
-| FR-009-AC-7 | The wheel built by `make build` contains `spec_artifacts_process/schemas/<Model>.json` for every exported model, and the tree `scripts/stage-npm.mjs` stages carries `manifest.yaml` with a sibling `schemas/` holding the same set. | Test |
+| FR-009-AC-7 | The tree `scripts/stage-npm.mjs` stages carries `manifest.yaml` with a sibling `schemas/` holding `<Model>.json` for every exported model (amended 2026-12-20: the wheel half was retired with the PyPI package). | Inspection |
 | FR-009-AC-8 | Running the generator twice over one tree produces byte-identical files. | Test |
 | FR-009-AC-10 | With the toolchain uninstalled, the generator exits non-zero naming the missing component and `make semantic-install`, and does not fail inside the compiler. | Test |
 | FR-009-AC-13 | Every test in the suite that asserts a property of all declared types derives the type list from `manifest.yaml` or from the emitted bundle; none carries a hard-coded list. | Inspection |

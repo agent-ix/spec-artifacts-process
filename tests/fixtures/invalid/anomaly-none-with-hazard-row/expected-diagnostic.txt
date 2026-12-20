@@ -1,0 +1,4 @@
+line 19: semantic.record-invalid: [Anomaly] yield record fails the record schema at assessment
+["None\t-\tNone\tCosmetic message only; no safety function involved.","Hazard\tHAZ-001\tIntroduces\tA corrupt artifact is accepted."] has more than 1 item [semantic]
+line 20: semantic.record-invalid: [Anomaly] yield record fails the record schema at assessment[1]
+"Hazard\tHAZ-001\tIntroduces\tA corrupt artifact is accepted." does not match

@@ -1,0 +1,2 @@
+line 14: [TestMatrix] 'test_cases': TC-003: column 'Status' cell '⚠️ scale evidence deferred' does not match pattern
+[assert]

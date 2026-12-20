@@ -1,0 +1,2 @@
+line 8: [Rubric] 'checks': table columns ["ID", "Check"] do not match asserted columns ["ID", "Check", "Scale"] [assert]
+line 8: [Rubric] 'checks': column 'Scale' not found in table headers ["ID", "Check"] [assert]

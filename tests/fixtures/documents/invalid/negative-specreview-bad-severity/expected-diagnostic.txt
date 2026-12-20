@@ -1,0 +1,2 @@
+line 20: [SpecReview] 'findings': FND-001: column 'Severity' cell 'critical' is not one of
+[assert]

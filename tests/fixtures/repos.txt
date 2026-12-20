@@ -1,0 +1,5 @@
+agent-ix/example=example
+agent-ix/anomaly=anomaly
+agent-ix/design-fixture=design-fixture
+agent-ix/roles=roles
+agent-ix/criticality=criticality

@@ -1,0 +1,4 @@
+[RoleSpec] frontmatter: "id" is a required property (at <frontmatter>) [frontmatter]
+line 22: [RoleSpec] 'metrics': assert pattern references absent frontmatter field 'id' [unresolved-field]
+line 29: [RoleSpec] 'objectives': assert pattern references absent frontmatter field 'id' [unresolved-field]
+line 36: [RoleSpec] 'rules': assert pattern references absent frontmatter field 'id' [unresolved-field]

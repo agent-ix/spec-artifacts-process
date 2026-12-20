@@ -1,0 +1,1 @@
+line 23: [Anomaly] 'release_rationale': table columns ["Name", "Reason"] do not match asserted columns ["Author", "Rationale"] [assert]

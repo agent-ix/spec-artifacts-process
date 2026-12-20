@@ -1,0 +1,2 @@
+line 28: [Anomaly] 'fix_verification': column 'Rationale' cell '' does not match pattern
+[assert]

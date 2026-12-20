@@ -1,0 +1,1 @@
+line 24: [Anomaly] 'fix_verification': table has 0 data row(s) but assert requires at least 1 [assert]

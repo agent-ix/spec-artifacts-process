@@ -1,0 +1,3 @@
+line 23: semantic.record-invalid: [Anomaly] yield record fails the record schema at release_rationale_section
+"" does not match
+[semantic]

@@ -1,0 +1,2 @@
+line 20: trace reference 'HAZ-999' (row 'Hazard') declared by 'anomaly-assessment' resolves to no
+[dangling-trace-reference]

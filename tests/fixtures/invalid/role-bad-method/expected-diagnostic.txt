@@ -1,0 +1,2 @@
+line 58: [RoleSpec] 'evaluations': CSL-R06-E1: column 'Method' cell 'heuristic' is not one of
+[assert]

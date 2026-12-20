@@ -1,0 +1,2 @@
+line 28: trace reference 'HAZ-001' (row 'Criterion') declared by 'anomaly-fix-verification' is on a row of kind 'Criterion' which may reference only acceptance-criterion/nfr-acceptance-criterion targets [reference-kind-m
+[reference-kind-mismatch]

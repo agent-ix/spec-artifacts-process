@@ -1,0 +1,3 @@
+line 32: semantic.record-invalid: [Anomaly] yield record fails the record schema at release_rationale_section
+False schema does not allow "| Author | Rationale |\n|--------|-----------|\n| Morgan Reyes | The checksum path is not on a safety function and the operator procedure catches the case until the next release. |" [semantic
+[semantic]

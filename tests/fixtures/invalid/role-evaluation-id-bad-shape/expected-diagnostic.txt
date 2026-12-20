@@ -1,0 +1,2 @@
+line 58: [RoleSpec] 'evaluations': id cell 'CSL-R06-X1' does not match pattern
+[assert]

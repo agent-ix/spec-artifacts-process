@@ -1,0 +1,2 @@
+line 48: [RoleSpec] required 'evaluations' (table_row(under Evaluations)) is empty [empty]
+line 48: [RoleSpec] 'evaluations': table has 0 data row(s) but assert requires at least 1 [assert]

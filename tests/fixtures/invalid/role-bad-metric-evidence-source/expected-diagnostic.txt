@@ -1,0 +1,2 @@
+line 28: [RoleSpec] 'metrics': CSL-M02: column 'Evidence source' cell 'telepathy' does not match pattern
+[assert]

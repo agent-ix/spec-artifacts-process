@@ -1,0 +1,2 @@
+line 28: trace reference 'TC-999' (row 'Test') declared by 'anomaly-fix-verification' resolves to no
+[dangling-trace-reference]
