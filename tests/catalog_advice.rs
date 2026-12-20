@@ -170,13 +170,16 @@ fn advice_selects_both_methods_and_preserves_the_existing_recommendations() {
         ("FR-001-AC-1", DIFFERENTIAL),
         ("FR-001-AC-7", DOWNSTREAM),
         ("FR-001-AC-11", DOWNSTREAM),
+        ("FR-001-AC-15", DIFFERENTIAL),
+        ("FR-001-AC-16", DOWNSTREAM),
+        ("FR-001-AC-17", DOWNSTREAM),
         ("NFR-001-AC-5", DOWNSTREAM),
     ]);
     assert_eq!(
         baseline.keys().collect::<Vec<_>>(),
         candidate.keys().collect::<Vec<_>>()
     );
-    assert_eq!(candidate.len(), 15);
+    assert_eq!(candidate.len(), 19);
     for (id, row) in &candidate {
         let before = &baseline[id];
         let Some(method) = selected.get(id.as_str()) else {
