@@ -9,9 +9,8 @@ type: TestMatrix
      see that skeleton.
 
      Contract (manifest body_extraction asserts, validated by `quire validate`):
-     - REQUIRED: `Test Case Summary` with Test ID, Title, Type, Priority,
-       Traces To and at least one data row. `Priority` and `Status` are optional
-       columns; an authored Status remains vocabulary-validated.
+     - REQUIRED: `Test Case Summary` with Test ID, Title, Type, Traces To and
+       at least one data row. `Priority`, `Status` and `Concern` are optional.
      - Requirement-to-criterion-to-test coverage is NOT authored here. Read it
        from `quire matrix`, which computes it from the criteria and the tests'
        trace tags; a hand-kept coverage table can only drift from it.
@@ -25,6 +24,11 @@ type: TestMatrix
      - `Type` is one of Unit | Integration | E2E | Property | Fuzz | Benchmark |
        Static | Compile | Snapshot | Manual | Eval | Inspection | Analysis |
        Demonstration. What kind of testing a row records is this column's job.
+     - `Concern` is one ISO NFR quality_attribute value. Omit the column when
+       no rows have an authored concern. Leave other rows blank in mixed tables.
+       Values: functional_suitability, performance_efficiency, compatibility,
+       usability, reliability, availability, security, maintainability,
+       portability, scalability, compliance, safety.
      - An optional `Status` column is a tracking annotation, not evidence used
        by `quire matrix` to compute criterion coverage. If present, each value
        is a marker FIRST, optionally followed by the note that says why:
@@ -43,9 +47,9 @@ type: TestMatrix
 
 ## Test Case Summary
 
-| Test ID | Title | Type | Priority | Traces To |
-|---------|-------|------|----------|-----------|
-| TC-001 | A matching digest persists the artifact | Unit | P0 | FR-001-AC-1 |
-| TC-002 | A mismatched digest rejects the import and names both digests | Unit | P0 | FR-001-AC-2 |
-| TC-003 | Import throughput holds at the declared threshold | Benchmark | P2 | FR-003-AC-1 |
-| TC-004 | Digest computed before any transform | Unit | P1 | - |
+| Test ID | Title | Type | Priority | Traces To | Concern |
+|---------|-------|------|----------|-----------|---------|
+| TC-001 | A matching digest persists the artifact | Unit | P0 | FR-001-AC-1 | |
+| TC-002 | A mismatched digest rejects the import and names both digests | Unit | P0 | FR-001-AC-2 | |
+| TC-003 | Import throughput holds at the declared threshold | Benchmark | P2 | FR-003-AC-1 | performance_efficiency |
+| TC-004 | Digest computed before any transform | Unit | P1 | - | |

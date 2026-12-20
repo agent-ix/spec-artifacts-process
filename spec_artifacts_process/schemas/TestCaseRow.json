@@ -24,6 +24,10 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/CoverageStatus.json",
       "description": "Optional authored tracking annotation; criterion coverage is computed from requirements and test tags."
     },
+    "concern": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/TestConcern.json",
+      "description": "Authored quality attribute. An omitted column or blank cell leaves this property absent."
+    },
     "line": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/LineNumber.json"
     }
@@ -38,5 +42,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "One `## Test Case Summary` row (`Test ID | Title | Type | Priority | Traces To | Status`)."
+  "description": "One `## Test Case Summary` row (`Test ID | Title | Type | Priority | Traces To | Status | Concern`)."
 }

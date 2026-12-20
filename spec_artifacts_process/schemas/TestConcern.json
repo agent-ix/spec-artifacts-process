@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/TestConcern.json",
+  "type": "string",
+  "enum": [
+    "functional_suitability",
+    "performance_efficiency",
+    "compatibility",
+    "usability",
+    "reliability",
+    "availability",
+    "security",
+    "maintainability",
+    "portability",
+    "scalability",
+    "compliance",
+    "safety"
+  ],
+  "description": "Matches the ISO NFR frontmatter `quality_attribute` vocabulary."
+}

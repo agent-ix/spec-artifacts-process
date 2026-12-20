@@ -4,11 +4,11 @@
   "type": "TestMatrix",
   "provenance": {
     "path": "skeletons/TestMatrix.md",
-    "digest": "sha256:703f6017b8281ca8edb866f5339122764d70d1fdc55d585e06837034b4d07256"
+    "digest": "sha256:7d8fc1acb6ce0b42a085091f3e3915bb075cb738ff393b5337b4c2d18049b4db"
   },
   "testCases": [
     {
-      "line": 48,
+      "line": 52,
       "id": "TC-001",
       "title": "A matching digest persists the artifact",
       "type": "Unit",
@@ -21,7 +21,7 @@
       }
     },
     {
-      "line": 49,
+      "line": 53,
       "id": "TC-002",
       "title": "A mismatched digest rejects the import and names both digests",
       "type": "Unit",
@@ -34,7 +34,7 @@
       }
     },
     {
-      "line": 50,
+      "line": 54,
       "id": "TC-003",
       "title": "Import throughput holds at the declared threshold",
       "type": "Benchmark",
@@ -44,10 +44,11 @@
           "FR-003-AC-1"
         ],
         "noTrace": false
-      }
+      },
+      "concern": "performance_efficiency"
     },
     {
-      "line": 51,
+      "line": 55,
       "id": "TC-004",
       "title": "Digest computed before any transform",
       "type": "Unit",

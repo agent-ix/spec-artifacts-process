@@ -515,7 +515,23 @@ model FindingRow {
   line: LineNumber;
 }
 
-/** One `## Test Case Summary` row (`Test ID | Title | Type | Priority | Traces To | Status`). */
+/** Matches the ISO NFR frontmatter `quality_attribute` vocabulary. */
+enum TestConcern {
+  functional_suitability,
+  performance_efficiency,
+  compatibility,
+  usability,
+  reliability,
+  availability,
+  security,
+  maintainability,
+  portability,
+  scalability,
+  compliance,
+  safety,
+}
+
+/** One `## Test Case Summary` row (`Test ID | Title | Type | Priority | Traces To | Status | Concern`). */
 model TestCaseRow {
   id: TestRowId;
   /** free text: the row title. */
@@ -526,6 +542,8 @@ model TestCaseRow {
   tracesTo: TraceCell;
   /** Optional authored tracking annotation; criterion coverage is computed from requirements and test tags. */
   status?: CoverageStatus;
+  /** Authored quality attribute. An omitted column or blank cell leaves this property absent. */
+  concern?: TestConcern;
   line: LineNumber;
 }
 

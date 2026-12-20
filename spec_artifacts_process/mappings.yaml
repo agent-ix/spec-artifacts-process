@@ -357,6 +357,7 @@ models:
     role: definition
     notes:
       - "An optional Status marker is an AUTHORED tracking annotation, never execution evidence or an input to criterion coverage, which `quire matrix` computes from requirements and test tags (FR-013, PLAT-1155)."
+      - "Concern is an optional ISO NFR quality attribute. Omit the record property when the column is absent or its cell is blank. Type continues to describe the evidence mechanism."
       - "The `Traces To` cell is the module's `token` mapping: the two authoring shorthands are expanded into the tokens they abbreviate, a parenthesised remainder is carried as `note`, and a lone `-` becomes an empty list with `noTrace: true`."
     dropped_frontmatter_keys: [okf_version, description]
     properties:
@@ -370,8 +371,8 @@ models:
         kind: typed-table
         heading: Test Case Summary
         required: true
-        columns: [Test ID, Title, Type, Priority, Traces To, Status]
-        optional_columns: [Priority, Status]
+        columns: [Test ID, Title, Type, Priority, Traces To, Status, Concern]
+        optional_columns: [Priority, Status, Concern]
         id_column: Test ID
         fields:
           Test ID: {property: id, parse: id}
@@ -380,6 +381,7 @@ models:
           Priority: {property: priority, parse: enum}
           Traces To: {property: tracesTo, parse: trace-tokens}
           Status: {property: status, parse: status-marker}
+          Concern: {property: concern, parse: enum}
 
   Standard:
     archetype: Standard
