@@ -289,6 +289,7 @@ enum DossierKind {
   `software-design-specification`,
   `device-description`,
   `submission-package`,
+  `security-controls`,
 }
 
 /** What a fix-verification row points at: an acceptance criterion or a test case. */
