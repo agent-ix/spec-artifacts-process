@@ -19,7 +19,8 @@
     "software-description",
     "documentation-level-decision",
     "software-design-specification",
-    "device-description"
+    "device-description",
+    "submission-package"
   ],
   "description": "The document a dossier carries; the record and frontmatter schemas both enumerate it (FR-018)."
 }
