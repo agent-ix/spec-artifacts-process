@@ -16,6 +16,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use ix_trace_rs::trace;
+use jsonschema::Registry;
+use serde_json::{Value, json};
 use support::{fixtures, module_args, quire, root};
 
 fn documents(kind: &str) -> Vec<PathBuf> {
@@ -111,4 +114,49 @@ fn each_invalid_document_raises_its_diagnostic() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[trace("FR-018-AC-25", "FR-018-AC-26", "FR-018-AC-27")]
+#[test]
+fn emitted_record_schema_accepts_each_new_dossier_kind() {
+    let schemas = root().join("spec_artifacts_process/schemas");
+    let model = read_json(&schemas.join("DossierDocument.json"));
+    let registry = Registry::new()
+        .extend(schema_resources(&schemas))
+        .expect("register emitted schemas")
+        .prepare()
+        .expect("prepare emitted schemas");
+    let validator = jsonschema::options()
+        .offline()
+        .with_registry(&registry)
+        .build(&model)
+        .expect("build offline DossierDocument validator");
+    let mut record = read_json(&schemas.join("../examples/DossierDocument.record.json"));
+
+    for kind in ["security-controls", "approval-trail", "incidents"] {
+        record["documentKind"] = json!(kind);
+        validator
+            .validate(&record)
+            .unwrap_or_else(|error| panic!("DossierDocument with {kind}: {error}"));
+    }
+}
+
+fn read_json(path: &Path) -> Value {
+    let bytes = fs::read(path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    serde_json::from_slice(&bytes).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+}
+
+fn schema_resources(directory: &Path) -> impl Iterator<Item = (String, Value)> + '_ {
+    fs::read_dir(directory)
+        .unwrap_or_else(|error| panic!("{}: {error}", directory.display()))
+        .map(|entry| entry.expect("schema entry").path())
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "json")
+        })
+        .filter_map(|path| {
+            let schema = read_json(&path);
+            let id = schema["$id"].as_str()?.to_owned();
+            Some((id, schema))
+        })
 }
