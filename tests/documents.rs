@@ -121,8 +121,11 @@ fn each_invalid_document_raises_its_diagnostic() {
 fn emitted_record_schema_accepts_each_new_dossier_kind() {
     let schemas = root().join("spec_artifacts_process/schemas");
     let model = read_json(&schemas.join("DossierDocument.json"));
+    let core = root().join(
+        "spec_artifacts_process/semantic/node_modules/@agent-ix/semantic-core/generated/json-schema",
+    );
     let registry = Registry::new()
-        .extend(schema_resources(&schemas))
+        .extend(schema_resources(&schemas).chain(schema_resources(&core)))
         .expect("register emitted schemas")
         .prepare()
         .expect("prepare emitted schemas");
