@@ -16,7 +16,8 @@ producer_identity:
        soup|anomalies|risk-management|risk-management-plan|release-record|
        threat-model|records-of-processing|vulnerability-management-plan|
        software-description|documentation-level-decision|
-       software-design-specification|device-description;
+       software-design-specification|device-description|
+       submission-package;
        `generated_by` is
        `quoin dossier`; `producer_identity` is `{name: quoin, version: <non-empty>}`;
        `as_of` is an RFC 3339 instant (for example
