@@ -116,7 +116,7 @@ fn each_invalid_document_raises_its_diagnostic() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-#[trace("FR-018-AC-25", "FR-018-AC-26", "FR-018-AC-27")]
+#[trace("FR-018-AC-24", "FR-018-AC-25", "FR-018-AC-26", "FR-018-AC-27")]
 #[test]
 fn emitted_record_schema_accepts_each_new_dossier_kind() {
     let schemas = root().join("spec_artifacts_process/schemas");
@@ -136,7 +136,12 @@ fn emitted_record_schema_accepts_each_new_dossier_kind() {
         .expect("build offline DossierDocument validator");
     let mut record = read_json(&schemas.join("../examples/DossierDocument.record.json"));
 
-    for kind in ["security-controls", "approval-trail", "incidents"] {
+    for kind in [
+        "submission-package",
+        "security-controls",
+        "approval-trail",
+        "incidents",
+    ] {
         record["documentKind"] = json!(kind);
         validator
             .validate(&record)
