@@ -21,7 +21,8 @@
     "software-design-specification",
     "device-description",
     "submission-package",
-    "security-controls"
+    "security-controls",
+    "approval-trail"
   ],
   "description": "The document a dossier carries; the record and frontmatter schemas both enumerate it (FR-018)."
 }
