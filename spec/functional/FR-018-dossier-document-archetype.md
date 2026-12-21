@@ -70,7 +70,7 @@ the schema rule back.
 - The `DossierDocument` frontmatter schema SHALL require `id`, `title`, `document_kind` and `generated_by`.
 - For every `document_kind` other than `records-of-processing`, the frontmatter schema SHALL require a non-empty `version`. For `records-of-processing`, `version` SHALL be optional and, when present, non-empty.
 - The `DossierDocument` frontmatter schema SHALL accept only non-empty text for `id`, `title` and any present `version`.
-- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description` or `submission-package` for `document_kind`.
+- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description`, `submission-package`, `security-controls`, `approval-trail` or `incidents` for `document_kind`.
 - The `DossierDocument` frontmatter schema SHALL accept only `quoin dossier` for `generated_by`.
 - The `DossierDocument` frontmatter schema SHALL require `producer_identity` as an object.
 - The `producer_identity` object SHALL contain exactly `name` and `version`.
@@ -121,6 +121,9 @@ the schema rule back.
 | FR-018-AC-22 | The projected `DossierDocument` record schema accepts a valid `producerIdentity` object and rejects a missing `producerIdentity`, missing `name`, missing `version`, or an additional member. | Test |
 | FR-018-AC-23 | For each of `software-description`, `documentation-level-decision`, `software-design-specification` and `device-description`, a versioned fixture validates with `quire validate` and the emitted record schema accepts the `documentKind`. | Test |
 | FR-018-AC-24 | A versioned fixture with `document_kind: submission-package` (the package document of quoin FR-245) validates with `quire validate`; the emitted record schema accepts `documentKind: submission-package`. | Test |
+| FR-018-AC-25 | A versioned fixture with `document_kind: security-controls` (the security controls document of quoin FR-249) validates with `quire validate`; the emitted record schema accepts `documentKind: security-controls`. | Test |
+| FR-018-AC-26 | A versioned fixture with `document_kind: approval-trail` (the approval and signature trail document of quoin FR-250) validates with `quire validate`; the emitted record schema accepts `documentKind: approval-trail`. | Test |
+| FR-018-AC-27 | A versioned fixture with `document_kind: incidents` (the incidents document of quoin FR-251) validates with `quire validate`; the emitted record schema accepts `documentKind: incidents`. | Test |
 
 ## Dependencies
 

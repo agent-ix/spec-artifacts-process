@@ -20,7 +20,10 @@
     "documentation-level-decision",
     "software-design-specification",
     "device-description",
-    "submission-package"
+    "submission-package",
+    "security-controls",
+    "approval-trail",
+    "incidents"
   ],
   "description": "The document a dossier carries; the record and frontmatter schemas both enumerate it (FR-018)."
 }
