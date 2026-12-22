@@ -135,6 +135,7 @@ Quire counts a tag only on a test it recognizes:
 - GoogleTest (C++): the file includes `gtest/gtest.h` itself. An include through
   another header, such as `gmock/gmock.h`, does not count.
 - CppUTest (C++): the file includes `CppUTest/TestHarness.h` itself.
+- A C++ test inside an `#if` or `#ifdef` does not count.
 - A `.h` file is read as C.
 
 ## Contract assets
@@ -167,7 +168,7 @@ TestMatrix record test. There is no Python.
 make install        # npm ci in spec_artifacts_process/semantic: TypeSpec compiler, emitter, semantic-core
 make schemas        # emit spec_artifacts_process/schemas/ from semantic/main.tsp
 make schemas-check  # fail when the committed schemas differ from the source
-make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make modules        # upstream modules into tools/; cargo builds the pinned Quire CLI there
 make test           # cargo test: strict Quire validation of tests/fixtures
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
@@ -188,7 +189,9 @@ what `quire extract --semantic`, `quire coverage`, `quire matrix` and
 `quire relations` read. `catalog_advice` checks which verification method IDs
 Quire recognizes. The published modules the corpus loads beside this one
 (`spec-artifacts-iso`, `spec-objects-architecture`, `spec-objects-safety`,
-`spec-objects-security`) and the Quire CLI are pinned in `tools/package.json`.
+`spec-objects-security`) are pinned in `tools/package.json`. The Quire CLI is
+pinned in the `Makefile` as a quire-cli commit, and `make modules` builds it
+with Cargo into `tools/quire-cli/`.
 The Cargo package is test-only: it is never published and is not in the npm
 package.
 

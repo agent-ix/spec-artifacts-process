@@ -2,7 +2,7 @@
 //!
 //! `QUIRE` names the Quire CLI and `MODULES_DIR` the installed upstream
 //! modules (one directory per module); both default to what `make modules`
-//! installs under `tools/`. This module loads from its own package directory.
+//! puts under `tools/`. This module loads from its own package directory.
 //!
 //! The corpus is one repository, `example-org/example-kb`, unless
 //! `tests/fixtures/repos.txt` names its members, one `<org>/<repo>=<subdir>`
@@ -38,7 +38,7 @@ pub fn own_name() -> String {
 
 pub fn quire() -> PathBuf {
     env::var_os("QUIRE").map_or_else(
-        || root().join("tools/node_modules/.bin/quire"),
+        || root().join("tools/quire-cli/bin/quire"),
         PathBuf::from,
     )
 }
