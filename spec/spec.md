@@ -78,8 +78,8 @@ reference implementation that read it in the test support was removed with the m
 tooling on 2026-12-20, so nothing in this repository builds a record.
 
 The module ships no code. Its tests are Rust (`cargo test`, a test-only Cargo package that is
-never published) and run the Quire CLI pinned in `tools/package.json`, beside the published
-modules the fixtures load, over the fixture corpus and single documents under `tests/fixtures/`.
+never published) and run the Quire CLI that `make modules` builds from the quire-cli commit the
+`Makefile` pins, beside the published modules `tools/package.json` pins, over the fixture corpus and single documents under `tests/fixtures/`.
 
 ### Intended Users
 

@@ -82,6 +82,62 @@ Use `// formalizes: FR-001-AC-1` above the corresponding QSL declaration.
 For a Lean theorem, use the `ix-trace-lean` attribute and give Quire the binding
 manifest exported by Lean.
 
+## Trace tags in tests
+
+A trace tag names the criteria a test verifies. Quire reads these forms under
+this module:
+
+| Language | Tag above or on the test |
+|---|---|
+| Rust | `#[trace("FR-007-AC-1")]` |
+| Python | `@pytest.mark.trace("FR-007-AC-1")` |
+| TypeScript | `trace("FR-007-AC-1")` |
+| Shell | `# trace: FR-007-AC-1` |
+| C and C++ | `// trace: FR-007-AC-1` |
+
+In C and C++, put the tag in its own comment directly above the test. `//` and
+`/* */` both work, and one tag can list several ids:
+
+```c
+#include "unity.h"
+
+// trace: FR-007-AC-1, FR-007-AC-2
+void test_lamp_lights(void) { TEST_ASSERT_TRUE(lamp_lit()); }
+
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_lamp_lights);
+    return UNITY_END();
+}
+```
+
+```cpp
+#include <gtest/gtest.h>
+
+/* trace: FR-007-AC-3 */
+TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
+```
+
+The comment holds the tag and nothing else. A tag line inside a comment that
+holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
+about it. A Doxygen block and the tag can sit next to each other as two
+comments. The ids of one tag are all bare or all quoted.
+
+C and C++ tags need quire-cli 0.59.0 or later, or a Quoin release whose notes say
+that it reads C and C++. Under this module an older version stops
+`quire coverage`, `quire matrix`, `quire trace` and `quoin matrix` with an error,
+also in a project without C or C++ files.
+
+Quire counts a tag only on a test it recognizes:
+
+- Unity (C): `main` in the same file calls `RUN_TEST(name)` directly, between
+  `UNITY_BEGIN()` and `UNITY_END()`. The file includes `unity.h` itself.
+- GoogleTest (C++): the file includes `gtest/gtest.h` itself. An include through
+  another header, such as `gmock/gmock.h`, does not count.
+- CppUTest (C++): the file includes `CppUTest/TestHarness.h` itself.
+- A C++ test inside an `#if` or `#ifdef` does not count.
+- A `.h` file is read as C.
+
 ## Contract assets
 
 - `spec_artifacts_process/semantic/main.tsp` is the only definition of the
@@ -112,7 +168,7 @@ TestMatrix record test. There is no Python.
 make install        # npm ci in spec_artifacts_process/semantic: TypeSpec compiler, emitter, semantic-core
 make schemas        # emit spec_artifacts_process/schemas/ from semantic/main.tsp
 make schemas-check  # fail when the committed schemas differ from the source
-make modules        # npm ci in tools/: the pinned Quire CLI and upstream modules
+make modules        # upstream modules into tools/; cargo builds the pinned Quire CLI there
 make test           # cargo test: strict Quire validation of tests/fixtures
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
@@ -133,7 +189,9 @@ what `quire extract --semantic`, `quire coverage`, `quire matrix` and
 `quire relations` read. `catalog_advice` checks which verification method IDs
 Quire recognizes. The published modules the corpus loads beside this one
 (`spec-artifacts-iso`, `spec-objects-architecture`, `spec-objects-safety`,
-`spec-objects-security`) and the Quire CLI are pinned in `tools/package.json`.
+`spec-objects-security`) are pinned in `tools/package.json`. The Quire CLI is
+pinned in the `Makefile` as a quire-cli commit, and `make modules` builds it
+with Cargo into `tools/quire-cli/`.
 The Cargo package is test-only: it is never published and is not in the npm
 package.
 

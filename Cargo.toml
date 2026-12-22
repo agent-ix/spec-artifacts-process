@@ -35,3 +35,7 @@ path = "tests/records.rs"
 [[test]]
 name = "skeletons"
 path = "tests/skeletons.rs"
+
+[[test]]
+name = "trace_tags"
+path = "tests/trace_tags.rs"

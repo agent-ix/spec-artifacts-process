@@ -1,5 +1,7 @@
 node_modules
 target/
+# the Quire CLI `make modules` builds
+/tools/quire-cli/
 *.log
 *.tgz
 
