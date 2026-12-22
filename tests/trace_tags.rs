@@ -115,7 +115,62 @@ fn unity(tests: &[(&str, &str)]) -> String {
     source
 }
 
-#[trace("FR-004-AC-3", "FR-004-AC-44")]
+/// The key lines of every entry of `trace_tags.markers`.
+fn markers() -> Vec<Vec<String>> {
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    let start = manifest.find("\n    markers:\n").expect("markers");
+    let end = start
+        + manifest[start..]
+            .find("\n    implements:\n")
+            .expect("implements");
+    let mut entries: Vec<Vec<String>> = Vec::new();
+    for line in manifest[start..end].lines().map(str::trim) {
+        if line.starts_with("- name: ") {
+            entries.push(vec![line[2..].to_string()]);
+        } else if let Some(entry) = entries.last_mut() {
+            if !line.is_empty() && !line.starts_with('#') {
+                entry.push(line.to_string());
+            }
+        }
+    }
+    entries
+}
+
+#[trace("FR-004-AC-3")]
+#[test]
+fn each_language_has_exactly_one_templated_marker() {
+    let entries = markers();
+    let mut declared: Vec<(String, String)> = entries
+        .iter()
+        .map(|entry| (value(entry, "language"), value(entry, "template")))
+        .collect();
+    declared.sort();
+    let wanted = [
+        ("c", "// trace: {ids}"),
+        ("cpp", "// trace: {ids}"),
+        ("python", "@pytest.mark.trace({ids})"),
+        ("rust", "#[trace({ids})]"),
+        ("shell", "# trace: {ids}"),
+        ("typescript", "trace({ids})"),
+    ]
+    .map(|(language, template)| (language.to_string(), template.to_string()));
+    assert_eq!(declared, wanted);
+    let shell = form("shell-trace-comment");
+    assert_eq!(value(&shell, "syntax"), "comment");
+    let globs: Vec<&str> = shell
+        .iter()
+        .skip_while(|line| *line != "entry_paths:")
+        .skip(1)
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        globs,
+        ["- 'scripts/audits/**/*.sh'", "- 'selftest/**/run.sh'"]
+    );
+}
+
+#[trace("FR-004-AC-44")]
 #[test]
 fn c_and_cpp_forms_are_declared_as_comment_markers() {
     let c = form("c-trace-comment");
