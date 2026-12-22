@@ -18,7 +18,9 @@ producer_identity:
        software-description|documentation-level-decision|
        software-design-specification|device-description|
        submission-package|security-controls|
-       approval-trail|incidents|change-report;
+       approval-trail|incidents|change-report|lifecycle-practices|
+       development-plan|configuration-management-plan|design-reviews|
+       design-history-file;
        `generated_by` is
        `quoin dossier`; `producer_identity` is `{name: quoin, version: <non-empty>}`;
        `as_of` is an RFC 3339 instant (for example

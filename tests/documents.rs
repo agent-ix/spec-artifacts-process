@@ -52,6 +52,7 @@ fn validate(document: &Path) -> (bool, Vec<String>) {
     (output.status.success(), findings)
 }
 
+#[trace("FR-018-AC-29")]
 #[test]
 fn each_valid_document_passes_strict_validation() {
     let mut failures = Vec::new();
@@ -121,7 +122,8 @@ fn each_invalid_document_raises_its_diagnostic() {
     "FR-018-AC-25",
     "FR-018-AC-26",
     "FR-018-AC-27",
-    "FR-018-AC-28"
+    "FR-018-AC-28",
+    "FR-018-AC-29"
 )]
 #[test]
 fn emitted_record_schema_accepts_each_new_dossier_kind() {
@@ -148,11 +150,60 @@ fn emitted_record_schema_accepts_each_new_dossier_kind() {
         "approval-trail",
         "incidents",
         "change-report",
+        "lifecycle-practices",
+        "development-plan",
+        "configuration-management-plan",
+        "design-reviews",
+        "design-history-file",
     ] {
         record["documentKind"] = json!(kind);
         validator
             .validate(&record)
             .unwrap_or_else(|error| panic!("DossierDocument with {kind}: {error}"));
+    }
+
+    let expected_suffix = [
+        "change-report",
+        "lifecycle-practices",
+        "development-plan",
+        "configuration-management-plan",
+        "design-reviews",
+        "design-history-file",
+    ];
+    let record_kinds = read_json(&schemas.join("DossierKind.json"));
+    let record_enum = record_kinds["enum"].as_array().expect("DossierKind enum");
+    let frontmatter = read_json(&schemas.join("dossier-document-frontmatter.schema.json"));
+    let frontmatter_enum = frontmatter["properties"]["document_kind"]["enum"]
+        .as_array()
+        .expect("frontmatter document_kind enum");
+    for kinds in [record_enum, frontmatter_enum] {
+        let suffix: Vec<&str> = kinds[kinds.len() - expected_suffix.len()..]
+            .iter()
+            .map(|value| value.as_str().expect("kind string"))
+            .collect();
+        assert_eq!(suffix, expected_suffix);
+    }
+
+    for (fixture, kind) in [
+        ("dossier-kind-lifecycle-practices.md", "lifecycle-practices"),
+        ("dossier-kind-development-plan.md", "development-plan"),
+        (
+            "dossier-kind-configuration-management-plan.md",
+            "configuration-management-plan",
+        ),
+        ("dossier-kind-design-reviews.md", "design-reviews"),
+        ("dossier-kind-design-history-file.md", "design-history-file"),
+    ] {
+        let path = fixtures().join("documents/valid").join(fixture);
+        let document =
+            fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        assert!(
+            document
+                .lines()
+                .any(|line| line == format!("document_kind: {kind}")),
+            "fixture {} must declare its exact kind {kind}",
+            path.display()
+        );
     }
 }
 

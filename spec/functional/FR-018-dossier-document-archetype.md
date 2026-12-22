@@ -70,7 +70,8 @@ the schema rule back.
 - The `DossierDocument` frontmatter schema SHALL require `id`, `title`, `document_kind` and `generated_by`.
 - For every `document_kind` other than `records-of-processing`, the frontmatter schema SHALL require a non-empty `version`. For `records-of-processing`, `version` SHALL be optional and, when present, non-empty.
 - The `DossierDocument` frontmatter schema SHALL accept only non-empty text for `id`, `title` and any present `version`.
-- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description`, `submission-package`, `security-controls`, `approval-trail`, `incidents` or `change-report` for `document_kind`.
+- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description`, `submission-package`, `security-controls`, `approval-trail`, `incidents`, `change-report`, `lifecycle-practices`, `development-plan`, `configuration-management-plan`, `design-reviews` or `design-history-file` for `document_kind`.
+- The closed `document_kind` vocabulary SHALL append `lifecycle-practices`, `development-plan`, `configuration-management-plan`, `design-reviews` and `design-history-file` after `change-report` for the PLAT-2374 lifecycle and design-history dossier documents.
 - The `DossierDocument` frontmatter schema SHALL accept only `quoin dossier` for `generated_by`.
 - The `DossierDocument` frontmatter schema SHALL require `producer_identity` as an object.
 - The `producer_identity` object SHALL contain exactly `name` and `version`.
@@ -125,6 +126,7 @@ the schema rule back.
 | FR-018-AC-26 | A versioned fixture with `document_kind: approval-trail` (the approval and signature trail document of quoin FR-250) validates with `quire validate`; the emitted record schema accepts `documentKind: approval-trail`. | Test |
 | FR-018-AC-27 | A versioned fixture with `document_kind: incidents` (the incidents document of quoin FR-251) validates with `quire validate`; the emitted record schema accepts `documentKind: incidents`. | Test |
 | FR-018-AC-28 | A versioned fixture with `document_kind: change-report` and `id: DOS-CHG` validates with `quire validate`. The emitted record schema accepts `documentKind: change-report`. [Quoin change-report proposal](https://github.com/agent-ix/quoin/pull/1311) | Test |
+| FR-018-AC-29 | Versioned fixtures for `lifecycle-practices`, `development-plan`, `configuration-management-plan`, `design-reviews` and `design-history-file` each validate with `quire validate`; both the frontmatter and emitted record schemas accept each value; the five new values follow `change-report` in declaration order. | Test |
 
 ## Dependencies
 
