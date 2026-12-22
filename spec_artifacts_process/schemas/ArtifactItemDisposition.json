@@ -3,8 +3,8 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemDisposition.json",
   "type": "string",
   "enum": [
-    "unconfirmed",
+    "supplied",
     "accepted"
   ],
-  "description": "Whether a profile item was explicitly accepted when the artifact was signed."
+  "description": "Whether a profile item was ordinarily supplied or explicitly accepted."
 }

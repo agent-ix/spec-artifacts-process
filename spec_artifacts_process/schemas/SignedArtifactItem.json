@@ -24,5 +24,43 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "One profile item and its acceptance state in the signed artifact."
+  "description": "One profile item and its disposition in the signed artifact. `accepted`\nitems require their revision-bound confirmation; `supplied` items carry none.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "disposition"
+        ]
+      },
+      "then": {
+        "required": [
+          "confirmation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "supplied"
+          }
+        },
+        "required": [
+          "disposition"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "confirmation"
+          ]
+        }
+      }
+    }
+  ]
 }

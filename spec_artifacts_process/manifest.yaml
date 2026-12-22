@@ -268,6 +268,47 @@ artifact_types:
           from: frontmatter_field
           path: [generated_by]
           required: true
+- name: SignedArtifactManifest
+  grammar_ref: process-artifacts
+  frontmatter_schema_ref: schemas/SignedArtifactManifest.json
+  data_schema:
+    schema: schemas/SignedArtifactManifest.json
+  defaults:
+    id_pattern: SAM-{next:03d}
+  allowed_links: []
+  examples: []
+  lint_rules_ref: []
+  # The contract is carried as the manifest's YAML frontmatter so Quire checks
+  # the same generated schema that an offline JSON consumer applies to the
+  # serialized record. The detached signature covers the exact JSON bytes on
+  # disk, not a reserialized record.
+  body_extraction:
+    yield_pattern:
+      match:
+        schema:
+          from: frontmatter_field
+          path: [schema]
+          required: true
+        content:
+          from: frontmatter_field
+          path: [content]
+          required: true
+        source:
+          from: frontmatter_field
+          path: [source]
+          required: true
+        profile:
+          from: frontmatter_field
+          path: [profile]
+          required: true
+        items:
+          from: frontmatter_field
+          path: [items]
+          required: true
+        signature:
+          from: frontmatter_field
+          path: [signature]
+          required: true
 - name: Plan
   grammar_ref: process-artifacts
   frontmatter_schema_ref: schemas/plan-frontmatter.schema.json

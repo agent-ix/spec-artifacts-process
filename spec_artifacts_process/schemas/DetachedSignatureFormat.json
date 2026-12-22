@@ -3,7 +3,7 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/DetachedSignatureFormat.json",
   "type": "string",
   "enum": [
-    "openssh-detached"
+    "detached-v1"
   ],
-  "description": "The only signature representation currently supported by this contract."
+  "description": "The generic detached-signature representation currently supported by this contract."
 }

@@ -3,11 +3,21 @@
   "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactManifest.json",
   "type": "object",
   "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "SignedArtifactManifest"
+    },
     "schema": {
       "type": "string",
       "const": "signed-artifact-manifest/v1"
     },
-    "artifact": {
+    "content": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactDigest.json"
     },
     "source": {
@@ -27,8 +37,11 @@
     }
   },
   "required": [
+    "id",
+    "title",
+    "type",
     "schema",
-    "artifact",
+    "content",
     "source",
     "profile",
     "items",
@@ -37,5 +50,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "Closed metadata for a signed artifact. The detached signature covers this\ncomplete record and the artifact digest identifies the exact exported bytes.\n`artifact.name` is the output basename, `profile.path` and confirmation\npaths are repository-relative, and `items` contains every client-supplied\nprofile item in profile order. Each section/item pair is unique. Readers\nrequire a confirmation exactly when disposition is `accepted`, require none\nwhen it is `unconfirmed`, and resolve every pair against the recorded\nprofile at the recorded source commit. Readers also verify the artifact\nbyte length and digest, profile blob and digest, and detached signature\nunder the recorded purpose and signer."
+  "description": "Closed metadata for a signed artifact. The detached signature covers this\ncomplete record and the content digest identifies the exact exported bytes.\n`content.name` is the output basename, `profile.path` and confirmation\npaths are repository-relative, and `items` contains every client-supplied\nprofile item in profile order. Each section/item pair is unique. A `supplied`\nitem has no exceptional confirmation; an `accepted` item requires the exact\nconfirmation path and revision. Readers resolve every pair against the\nrecorded profile at the recorded source commit. They verify the artifact\nbyte length and digest, profile blob and digest, and detached signature\nover the exact manifest file bytes using the fixed\n`signed-artifact-manifest` purpose. They must not parse and reserialize the\nmanifest before signature verification."
 }

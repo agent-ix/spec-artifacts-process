@@ -41,6 +41,8 @@ from the schema alone which concept a document owns.
   `TestMatrix` and `Standard` SHALL carry the role `definition`.
 - `SuiteRegistry` and `Inspections` SHALL carry the role `evidence-act`: each records that a human
   or a named command was declared as the source of evidence, not what a particular run produced.
+- `SignedArtifactManifest` SHALL carry the role `evidence-act`: it records a person's signed
+  acceptance of an exported artifact and its source/profile identity, not a verification run.
 - No emitted model SHALL declare a property naming a run identifier, a run timestamp, a duration, a
   pass/fail count, a log location, or an artefact produced by a run.
 - The `spec-artifacts-process` module SHALL treat an authored `TestMatrix` `Status` marker as an
@@ -52,6 +54,11 @@ from the schema alone which concept a document owns.
   machine run.
 - A `SuiteRegistry` row SHALL declare a suite's identity, command, tool and evidence kind.
 - A `SuiteRegistry` row SHALL declare nothing about any particular execution of that suite.
+- A `SignedArtifactManifest` SHALL carry the standard `id`, `title` and `type` identity fields.
+  Its `content` names the exact exported bytes; each profile item is `supplied` or `accepted`, and
+  an accepted item includes its exact confirmation path and full revision. The detached
+  signature SHALL use the fixed `signed-artifact-manifest` purpose and verify over the exact
+  manifest file bytes without reserialization.
 - Where a definition needs to refer to an occurrence, the reference SHALL be a `SemanticId` or an
   authored id token, never an embedded run record.
 - The module SHALL record, in `mappings.yaml`, that run records, binding records, baselines and
@@ -81,7 +88,7 @@ from the schema alone which concept a document owns.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-013-AC-1 | Every exported model carries exactly one role, `definition` or `evidence-act`, and the assignment matches the list above. | Test |
+| FR-013-AC-1 | Every exported model carries exactly one role, `definition` or `evidence-act`, and the assignment matches the list above, including `SignedArtifactManifest` as an `evidence-act`. | Test |
 | FR-013-AC-2 | No emitted model declares a property whose **name** matches the run-record lexicon (`run`, `runId`, `startedAt`, `finishedAt`, `duration`, `passed`, `failed`, `log`, `artifact`) as a whole word. | Test |
 | FR-013-AC-3 | `Plan` and `Task` declare no execution property; a Task record carries its authored `track`, dependencies and verification references only. | Test |
 | FR-013-AC-4 | `SpecReview` findings rows carry `id`, `severity`, `summary`, `refs` and an optional `escapeCause`, and a `Finding` document id matches `FIND-` while a row id matches `FND-`. | Test |
@@ -89,6 +96,7 @@ from the schema alone which concept a document owns.
 | FR-013-AC-6 | `mappings.yaml` records the run-record concepts this module does not model and names their owner. | Test |
 | FR-013-AC-8 | A reviewer has read every emitted model's property documentation and recorded that none *means* a run outcome under a different name. A test can check names; only a reader can check meaning, and presenting that judgement as a test would be the fabrication this module's own escape-cause vocabulary exists to name. | Inspection |
 | FR-013-AC-9 | A TestMatrix row may omit `Status`; when present it is an authored tracking annotation, and criterion coverage is computed from requirements and test tags without requiring that value | Test |
+| FR-013-AC-10 | Quire accepts a `SignedArtifactManifest` with a supplied item and an accepted item carrying its confirmation, and refuses an accepted item without the full confirmation path and revision; its signature purpose is the closed `signed-artifact-manifest` value and its format is the closed `detached-v1` value. A consumer verifies the detached signature over the exact manifest file bytes under that purpose. | Test |
 
 ## Dependencies
 

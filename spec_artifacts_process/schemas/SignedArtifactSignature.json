@@ -7,7 +7,7 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/DetachedSignatureFormat.json"
     },
     "purpose": {
-      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactManifestSignaturePurpose.json"
     },
     "signer": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"

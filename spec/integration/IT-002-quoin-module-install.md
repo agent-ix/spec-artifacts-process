@@ -46,7 +46,7 @@ Each step performs one discrete action and has its own success criterion.
    - IT-002-SC-03: the listing contains `spec-artifacts-process` sourced from the path.
 4. Inspect the installed module root.
    - IT-002-SC-04: the derived package manifest names `agent-ix/spec-artifacts-process` and one
-     export per `semantic.exports` entry — twelve.
+     export per `semantic.exports` entry — nineteen.
 5. Restore the prior state unconditionally, whether or not steps 2-4 passed: re-install the
    recorded source and ref.
    - IT-002-SC-05: `quoin module` equals the recording of step 1.
@@ -55,7 +55,7 @@ Each step performs one discrete action and has its own success criterion.
 ## Expected Results
 
 The install succeeds with exit code 0, the module is listed, the derived package manifest names
-the twelve exports, and the prior module state is restored. The test passes only when every
+the nineteen exports, and the prior module state is restored. The test passes only when every
 per-step success criterion holds. Because this repository's installed module entry is what every
 other repository validates against, step 5 is not cleanup — a failed restore leaves the whole
 development environment validating against an uncommitted branch.

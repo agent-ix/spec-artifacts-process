@@ -65,10 +65,11 @@ between the source and the shipped bytes fails the build.
   matching its file name.
 - Every `$ref` in an emitted schema SHALL name either a sibling schema that ships under
   `spec_artifacts_process/schemas/`, or a `https://schemas.agent-ix.org/semantic-core/` model.
-- The module SHALL emit one exported model for each of the twelve declared artifact types — `ADR`,
-  `Plan`, `Task`, `Review`, `SpecReview`, `Finding`, `Feedback`, `TestMatrixIndex`, `TestMatrix`,
-  `Standard`, `SuiteRegistry`, `Inspections` — and SHALL emit no artifact model for a type the
-  manifest does not declare.
+- The module SHALL emit one exported model for each of the nineteen declared artifact types —
+  `IntendedUse`, `FeatureRiskRating`, `ADR`, `Anomaly`, `DossierDocument`, `Plan`, `Task`, `Review`,
+  `SpecReview`, `Finding`, `Feedback`, `TestMatrixIndex`, `TestMatrix`, `Standard`, `SuiteRegistry`,
+  `Inspections`, `RoleSpec`, `Rubric`, `SignedArtifactManifest` — and SHALL emit no artifact model
+  for a type the manifest does not declare.
 - In `--check` mode the generator SHALL write no file anywhere in the repository.
 - If any emitted file differs from the committed output, a committed projection under
   `spec_artifacts_process/schemas/` has no emitted counterpart in this run, then the check SHALL exit non-zero naming each such file;

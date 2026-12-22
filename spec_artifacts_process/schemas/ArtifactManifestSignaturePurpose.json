@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactManifestSignaturePurpose.json",
+  "type": "string",
+  "enum": [
+    "signed-artifact-manifest"
+  ],
+  "description": "The sole purpose a reader accepts for a signed artifact manifest."
+}

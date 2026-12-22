@@ -30,7 +30,7 @@ states, so that a skeleton is an executable fixture rather than an example nothi
 
 ## Outputs
 
-- `spec_artifacts_process/skeletons/<Type>.md` for all twelve declared artifact types.
+- `spec_artifacts_process/skeletons/<Type>.md` for all nineteen declared artifact types.
 - `spec_artifacts_process/skeletons/Standard.sysml.md`, the alternate `sysml` form of the same
   declarations the `Standard.md` typed `## Properties` table carries.
 - One invalid fixture per stated rejection (amended 2026-12-20): a single document under
@@ -109,7 +109,7 @@ states, so that a skeleton is an executable fixture rather than an example nothi
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-012-AC-1 | A `<Type>.md` skeleton exists at the canonical path for each of the twelve declared artifact types, and `Standard.sysml.md` exists as the alternate Standard form. | Test |
+| FR-012-AC-1 | A `<Type>.md` skeleton exists at the canonical path for each of the nineteen declared artifact types, and `Standard.sysml.md` exists as the alternate Standard form. | Test |
 | FR-012-AC-2 | Every canonical skeleton, held byte for byte in the valid fixture corpus, validates through `quire validate --okf --strict` with no finding, and `Standard.sysml.md` validates in place of `Standard.md` (amended 2026-12-20). | Test |
 | FR-012-AC-3 | Retired (2026-12-20): the FR-011 reference mapping was removed with the module's Python tooling. | Inspection |
 | FR-012-AC-4 | Every section each type's `body_extraction` marks required is present in that type's skeleton, and every asserted table in a skeleton satisfies its locator's asserts. | Test |

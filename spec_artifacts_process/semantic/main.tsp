@@ -400,15 +400,20 @@ scalar ByteLength extends integer;
 @minLength(1)
 scalar ArtifactItemId extends string;
 
-/** The only signature representation currently supported by this contract. */
+/** The generic detached-signature representation currently supported by this contract. */
 enum DetachedSignatureFormat {
-  openssh: "openssh-detached",
+  detachedV1: "detached-v1",
 }
 
-/** Whether a profile item was explicitly accepted when the artifact was signed. */
+/** Whether a profile item was ordinarily supplied or explicitly accepted. */
 enum ArtifactItemDisposition {
-  unconfirmed,
+  supplied,
   accepted,
+}
+
+/** The sole purpose a reader accepts for a signed artifact manifest. */
+enum ArtifactManifestSignaturePurpose {
+  signedArtifactManifest: "signed-artifact-manifest",
 }
 
 /** A 1-based document line number. */
@@ -488,7 +493,16 @@ model ArtifactItemConfirmation {
   revision: FullObjectId;
 }
 
-/** One profile item and its acceptance state in the signed artifact. */
+/**
+ * One profile item and its disposition in the signed artifact. `accepted`
+ * items require their revision-bound confirmation; `supplied` items carry none.
+ */
+@extension("allOf", #[
+  #{ `if`: #{ `properties`: #{ `disposition`: #{ `const`: "accepted" } }, `required`: #["disposition"] },
+     `then`: #{ `required`: #["confirmation"] } },
+  #{ `if`: #{ `properties`: #{ `disposition`: #{ `const`: "supplied" } }, `required`: #["disposition"] },
+     `then`: #{ `not`: #{ `required`: #["confirmation"] } } }
+])
 model SignedArtifactItem {
   sectionId: ArtifactItemId;
   itemId: ArtifactItemId;
@@ -499,25 +513,30 @@ model SignedArtifactItem {
 /** Identity and purpose of the detached signature over the manifest. */
 model SignedArtifactSignature {
   format: DetachedSignatureFormat;
-  purpose: NonEmptyText;
+  purpose: ArtifactManifestSignaturePurpose;
   signer: NonEmptyText;
 }
 
 /**
  * Closed metadata for a signed artifact. The detached signature covers this
- * complete record and the artifact digest identifies the exact exported bytes.
- * `artifact.name` is the output basename, `profile.path` and confirmation
+ * complete record and the content digest identifies the exact exported bytes.
+ * `content.name` is the output basename, `profile.path` and confirmation
  * paths are repository-relative, and `items` contains every client-supplied
- * profile item in profile order. Each section/item pair is unique. Readers
- * require a confirmation exactly when disposition is `accepted`, require none
- * when it is `unconfirmed`, and resolve every pair against the recorded
- * profile at the recorded source commit. Readers also verify the artifact
+ * profile item in profile order. Each section/item pair is unique. A `supplied`
+ * item has no exceptional confirmation; an `accepted` item requires the exact
+ * confirmation path and revision. Readers resolve every pair against the
+ * recorded profile at the recorded source commit. They verify the artifact
  * byte length and digest, profile blob and digest, and detached signature
- * under the recorded purpose and signer.
+ * over the exact manifest file bytes using the fixed
+ * `signed-artifact-manifest` purpose. They must not parse and reserialize the
+ * manifest before signature verification.
  */
 model SignedArtifactManifest {
+  id: NonEmptyText;
+  title: NonEmptyText;
+  type: "SignedArtifactManifest";
   schema: "signed-artifact-manifest/v1";
-  artifact: SignedArtifactDigest;
+  content: SignedArtifactDigest;
   source: SignedArtifactSource;
   profile: SignedArtifactProfile;
   items: SignedArtifactItem[];

@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
 #[test]
+#[trace("FR-010-AC-5", "FR-013-AC-1")]
 fn valid_corpus_passes_strict_validation() {
     let valid = fixtures().join("valid");
     let findings = corpus_findings(&validate(&valid).lines, &valid);
@@ -26,6 +27,7 @@ fn valid_corpus_passes_strict_validation() {
 }
 
 #[test]
+#[trace("FR-013-AC-10")]
 fn each_invalid_case_raises_its_diagnostic() {
     let valid = fixtures().join("valid");
     let Ok(entries) = fs::read_dir(fixtures().join("invalid")) else {
