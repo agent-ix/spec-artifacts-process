@@ -9,10 +9,10 @@ content:
   sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 source:
   repository: ix://example-org/example-repository/spec
-  commit: 1111111111111111111111111111111111111111
+  commit: "1111111111111111111111111111111111111111"
 profile:
   path: submissions/example.yaml
-  blob: 2222222222222222222222222222222222222222
+  blob: "2222222222222222222222222222222222222222"
   sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 items:
   - sectionId: "3"
@@ -23,7 +23,7 @@ items:
     disposition: accepted
     confirmation:
       path: evidence/statement.pdf
-      revision: 3333333333333333333333333333333333333333
+      revision: "3333333333333333333333333333333333333333"
 signature:
   format: detached-v1
   purpose: signed-artifact-manifest
