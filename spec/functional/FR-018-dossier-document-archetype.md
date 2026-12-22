@@ -70,7 +70,7 @@ the schema rule back.
 - The `DossierDocument` frontmatter schema SHALL require `id`, `title`, `document_kind` and `generated_by`.
 - For every `document_kind` other than `records-of-processing`, the frontmatter schema SHALL require a non-empty `version`. For `records-of-processing`, `version` SHALL be optional and, when present, non-empty.
 - The `DossierDocument` frontmatter schema SHALL accept only non-empty text for `id`, `title` and any present `version`.
-- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description`, `submission-package`, `security-controls`, `approval-trail` or `incidents` for `document_kind`.
+- The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description`, `submission-package`, `security-controls`, `approval-trail`, `incidents` or `change-report` for `document_kind`.
 - The `DossierDocument` frontmatter schema SHALL accept only `quoin dossier` for `generated_by`.
 - The `DossierDocument` frontmatter schema SHALL require `producer_identity` as an object.
 - The `producer_identity` object SHALL contain exactly `name` and `version`.
@@ -124,6 +124,7 @@ the schema rule back.
 | FR-018-AC-25 | A versioned fixture with `document_kind: security-controls` (the security controls document of quoin FR-249) validates with `quire validate`; the emitted record schema accepts `documentKind: security-controls`. | Test |
 | FR-018-AC-26 | A versioned fixture with `document_kind: approval-trail` (the approval and signature trail document of quoin FR-250) validates with `quire validate`; the emitted record schema accepts `documentKind: approval-trail`. | Test |
 | FR-018-AC-27 | A versioned fixture with `document_kind: incidents` (the incidents document of quoin FR-251) validates with `quire validate`; the emitted record schema accepts `documentKind: incidents`. | Test |
+| FR-018-AC-28 | A versioned fixture with `document_kind: change-report` and `id: DOS-CHG` (the dossier change report of quoin FR-246) validates with `quire validate`. The emitted record schema accepts `documentKind: change-report`. | Test |
 
 ## Dependencies
 
