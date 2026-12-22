@@ -1,0 +1,314 @@
+//! The C and C++ trace tag forms of this module, read by Quire.
+//!
+//! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1).
+//! `QUIRE` names it; an earlier engine refuses to load the module.
+
+mod support;
+
+use std::fs;
+use std::process::Command;
+
+use ix_trace_rs::trace;
+use serde_json::Value;
+use support::{quire, root, scratch};
+
+/// The `key: value` lines of the trace form `name` in the module manifest.
+fn form(name: &str) -> Vec<String> {
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    manifest
+        .lines()
+        .skip_while(|line| line.trim() != format!("- name: {name}"))
+        .skip(1)
+        .take_while(|line| line.starts_with("      "))
+        .map(|line| line.trim().to_string())
+        .collect()
+}
+
+fn value(lines: &[String], key: &str) -> String {
+    lines
+        .iter()
+        .find_map(|line| line.strip_prefix(&format!("{key}: ")))
+        .unwrap_or_else(|| panic!("no `{key}` in {lines:?}"))
+        .trim_matches('\'')
+        .to_string()
+}
+
+/// Run `quire` with this module over a one-FR tree holding `files`.
+fn run(name: &str, args: &[&str], files: &[(&str, &str)]) -> Value {
+    let dir = scratch(name);
+    fs::create_dir_all(dir.join("spec")).expect("spec dir");
+    let rows: String = (1..=30)
+        .map(|n| format!("| FR-001-AC-{n} | Case {n}. | Test |\n"))
+        .collect();
+    fs::write(
+        dir.join("spec/FR-001.md"),
+        format!(
+            "---\nid: FR-001\ntype: FR\ntitle: Cases\n---\n\n## Acceptance Criteria\n\n\
+             | ID | Criteria | Verification |\n| --- | --- | --- |\n{rows}"
+        ),
+    )
+    .expect("spec");
+    for (path, text) in files {
+        let target = dir.join(path);
+        fs::create_dir_all(target.parent().expect("parent")).expect("dir");
+        fs::write(target, text).expect("write");
+    }
+    let output = Command::new(quire())
+        .args(args)
+        .arg("--module")
+        .arg(root().join("spec_artifacts_process"))
+        .arg("--scope")
+        .arg(&dir)
+        .output()
+        .unwrap_or_else(|e| panic!("{}: {e}", quire().display()));
+    let _ = fs::remove_dir_all(&dir);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).expect("quire prints JSON")
+}
+
+/// `symbol trace-id form` of every test claim on a criterion of FR-001, sorted.
+fn claims(name: &str, files: &[(&str, &str)]) -> Vec<String> {
+    let report = run(
+        name,
+        &["trace", "--id", "FR-001", "--prefix", "--format", "json"],
+        files,
+    );
+    let mut claims: Vec<String> = report["claims"]["verifies"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no verifies in {report}"))
+        .iter()
+        .map(|claim| {
+            let text = |key: &str| claim[key].as_str().unwrap_or_default().to_string();
+            format!("{} {} {}", text("symbol"), text("trace_id"), text("form"))
+        })
+        .collect();
+    claims.sort();
+    claims
+}
+
+fn expected(form: &str, rows: &[(&str, u32)]) -> Vec<String> {
+    let mut claims: Vec<String> = rows
+        .iter()
+        .map(|(symbol, n)| format!("{symbol} FR-001-AC-{n} {form}"))
+        .collect();
+    claims.sort();
+    claims
+}
+
+/// A Unity file registering every function of `tests` in `main`.
+fn unity(tests: &[(&str, &str)]) -> String {
+    let mut source = String::from("#include \"unity.h\"\n\n");
+    for (_, definition) in tests {
+        source.push_str(definition);
+        source.push_str("\n\n");
+    }
+    source.push_str("int main(void) {\n    UNITY_BEGIN();\n");
+    for (name, _) in tests {
+        source.push_str(&format!("    RUN_TEST({name});\n"));
+    }
+    source.push_str("    return UNITY_END();\n}\n");
+    source
+}
+
+#[trace("FR-004-AC-3", "FR-004-AC-44")]
+#[test]
+fn c_and_cpp_forms_are_declared_as_comment_markers() {
+    let c = form("c-trace-comment");
+    let cpp = form("cpp-trace-comment");
+    for (lines, language) in [(&c, "c"), (&cpp, "cpp")] {
+        assert_eq!(value(lines, "language"), language);
+        assert_eq!(value(lines, "syntax"), "comment");
+        assert_eq!(value(lines, "template"), "// trace: {ids}");
+        assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
+    }
+    assert_eq!(value(&c, "pattern"), value(&cpp, "pattern"));
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    let after_markers = &manifest[manifest.find("\n    implements:\n").expect("implements")..];
+    let claims_section = &after_markers[..after_markers.find("\n  status:\n").expect("status")];
+    assert!(!claims_section.contains("language: c\n"));
+    assert!(!claims_section.contains("language: cpp\n"));
+}
+
+#[trace("FR-004-AC-45")]
+#[test]
+fn tagged_c_tests_bind_the_listed_ids() {
+    let template = value(&form("c-trace-comment"), "template");
+    let bare = template.replace("{ids}", "FR-001-AC-1");
+    let quoted = template.replace("{ids}", "\"FR-001-AC-2\", \"FR-001-AC-3\"");
+    let source = unity(&[
+        (
+            "rendered_bare",
+            &format!("{bare}\nvoid rendered_bare(void) {{}}"),
+        ),
+        (
+            "rendered_quoted",
+            &format!("{quoted}\nvoid rendered_quoted(void) {{}}"),
+        ),
+        (
+            "several",
+            "// trace: FR-001-AC-4, FR-001-AC-5,FR-001-AC-6\nvoid several(void) {}",
+        ),
+        ("block", "/* trace: FR-001-AC-7 */\nvoid block(void) {}"),
+        (
+            "tight_block",
+            "/*trace:FR-001-AC-8,FR-001-AC-9*/\nvoid tight_block(void) {}",
+        ),
+        (
+            "lined_block",
+            "/*\n * trace: FR-001-AC-10\n */\nvoid lined_block(void) {}",
+        ),
+        (
+            "doc_line",
+            "/// trace: FR-001-AC-11\nvoid doc_line(void) {}",
+        ),
+        (
+            "doc_block",
+            "/** trace: FR-001-AC-12 */\nvoid doc_block(void) {}",
+        ),
+        (
+            "beside_doc",
+            "/** Lights the lamp. */\n// trace: FR-001-AC-13\nvoid beside_doc(void) {}",
+        ),
+        (
+            "two_tags",
+            "// trace: FR-001-AC-14\n// trace: FR-001-AC-15\nvoid two_tags(void) {}",
+        ),
+    ]);
+    let crlf =
+        unity(&[("crlf", "// trace: FR-001-AC-16\nvoid crlf(void) {}")]).replace('\n', "\r\n");
+    assert_eq!(
+        claims(
+            "c-forms",
+            &[("tests/forms.c", &source), ("tests/crlf.c", &crlf)]
+        ),
+        expected(
+            "c-trace-comment",
+            &[
+                ("rendered_bare", 1),
+                ("rendered_quoted", 2),
+                ("rendered_quoted", 3),
+                ("several", 4),
+                ("several", 5),
+                ("several", 6),
+                ("block", 7),
+                ("tight_block", 8),
+                ("tight_block", 9),
+                ("lined_block", 10),
+                ("doc_line", 11),
+                ("doc_block", 12),
+                ("beside_doc", 13),
+                ("two_tags", 14),
+                ("two_tags", 15),
+                ("crlf", 16),
+            ]
+        )
+    );
+}
+
+#[trace("FR-004-AC-45")]
+#[test]
+fn tagged_cpp_tests_bind_the_listed_ids() {
+    let google = "#include <gtest/gtest.h>\n\n\
+        // trace: FR-001-AC-1\nTEST(Lamp, Lights) {}\n\n\
+        /* trace: FR-001-AC-2, FR-001-AC-3 */\nTEST(Lamp, Dark) {}\n";
+    let cpputest = "#include <CppUTest/TestHarness.h>\n\nTEST_GROUP(Door) {};\n\n\
+        // trace: FR-001-AC-4\nTEST(Door, Opens) {}\n";
+    assert_eq!(
+        claims(
+            "cpp-forms",
+            &[
+                ("tests/google.cpp", google),
+                ("tests/cpputest.cpp", cpputest)
+            ]
+        ),
+        expected(
+            "cpp-trace-comment",
+            &[
+                ("Lamp.Lights", 1),
+                ("Lamp.Dark", 2),
+                ("Lamp.Dark", 3),
+                ("Door.Opens", 4),
+            ]
+        )
+    );
+}
+
+#[trace("FR-004-AC-46")]
+#[test]
+fn near_misses_in_c_comments_bind_nothing() {
+    let near = [
+        "// see trace: FR-001-AC-2",
+        "// trace: FR-001-AC-3 covers the lamp",
+        "// The trace: FR-001-AC-4 tag goes above a test.",
+        "// trace FR-001-AC-5",
+        "// traces: FR-001-AC-6",
+        "// Trace: FR-001-AC-7",
+        "// trace: FR-001-AC-8 FR-001-AC-9",
+        "// trace: FR-001-AC-10,",
+        "// trace: {ids}",
+        "// trace: \"...\"",
+        "// trace: \"FR-001-AC-11",
+        "/* Lights the lamp.\n * trace: FR-001-AC-12\n */",
+        "/* trace: FR-001-AC-13\n * and the door.\n */",
+        "/* trace: FR-001-AC-14 */ /* and more */",
+        "// trace: FR-001-AC-15 */",
+        "// trace: FR-001-AC-16\n\n",
+        "",
+    ];
+    let mut tests: Vec<(String, String)> = near
+        .iter()
+        .enumerate()
+        .map(|(n, comment)| {
+            (
+                format!("near_{n}"),
+                format!("{comment}\nvoid near_{n}(void) {{}}"),
+            )
+        })
+        .collect();
+    for (name, definition) in [
+        ("trailing", "void trailing(void) {} // trace: FR-001-AC-17"),
+        (
+            "inside",
+            "void inside(void) {\n    // trace: FR-001-AC-18\n}",
+        ),
+        (
+            "literal",
+            "void literal(void) {\n    const char *text = \"// trace: FR-001-AC-19\";\n}",
+        ),
+        ("control", "// trace: FR-001-AC-1\nvoid control(void) {}"),
+    ] {
+        tests.push((name.into(), definition.into()));
+    }
+    let tests: Vec<(&str, &str)> = tests
+        .iter()
+        .map(|(name, definition)| (name.as_str(), definition.as_str()))
+        .collect();
+    assert_eq!(
+        claims("c-near-misses", &[("tests/near.c", &unity(&tests))]),
+        expected("c-trace-comment", &[("control", 1)])
+    );
+}
+
+#[trace("FR-004-AC-46")]
+#[test]
+fn a_range_in_a_c_tag_binds_nothing_and_is_reported() {
+    let source = unity(&[(
+        "ranged",
+        "// trace: FR-001-AC-1..FR-001-AC-3\nvoid ranged(void) {}",
+    )]);
+    let files = [("tests/range.c", source.as_str())];
+    assert!(claims("c-range-claims", &files).is_empty());
+    let report = run("c-range-report", &["coverage", "--json"], &files);
+    let reported = report["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .any(|d| d["reason"] == "range-in-trace-tag");
+    assert!(reported, "{}", report["diagnostics"]);
+}
