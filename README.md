@@ -118,12 +118,17 @@ int main(void) {
 TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
 ```
 
-The comment holds the tag and nothing else. A Doxygen block and the tag can sit
-next to each other as two comments.
+The comment holds the tag and nothing else. A tag line inside a comment that
+holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
+about it. A Doxygen block and the tag can sit next to each other as two
+comments. The ids of one tag are all bare or all quoted.
 
-C and C++ tags need the Quire engine (quire-rs) 0.73.1 or later. An earlier engine
-cannot compute coverage under this module. Quire counts a tag only on a test it
-recognizes:
+C and C++ tags need quire-cli 0.59.0 or later, or a Quoin release whose notes say
+that it reads C and C++. Under this module an older version stops
+`quire coverage`, `quire matrix`, `quire trace` and `quoin matrix` with an error,
+also in a project without C or C++ files.
+
+Quire counts a tag only on a test it recognizes:
 
 - Unity (C): `main` in the same file calls `RUN_TEST(name)` directly, between
   `UNITY_BEGIN()` and `UNITY_END()`. The file includes `unity.h` itself.
