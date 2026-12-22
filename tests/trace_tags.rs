@@ -299,75 +299,128 @@ fn tagged_cpp_tests_bind_the_listed_ids() {
     );
 }
 
-#[trace("FR-004-AC-46")]
-#[test]
-fn near_misses_in_c_comments_bind_nothing() {
-    let near = [
-        "// see trace: FR-001-AC-2",
-        "// trace: FR-001-AC-3 covers the lamp",
-        "// The trace: FR-001-AC-4 tag goes above a test.",
-        "// trace FR-001-AC-5",
-        "// traces: FR-001-AC-6",
-        "// Trace: FR-001-AC-7",
-        "// trace: FR-001-AC-8 FR-001-AC-9",
-        "// trace: FR-001-AC-10,",
-        "// trace: {ids}",
-        "// trace: \"...\"",
-        "// trace: \"FR-001-AC-11",
-        "/* Lights the lamp.\n * trace: FR-001-AC-12\n */",
-        "/* trace: FR-001-AC-13\n * and the door.\n */",
-        "/* trace: FR-001-AC-14 */ /* and more */",
-        "// trace: FR-001-AC-16\n\n",
-        "",
-    ];
-    let mut tests: Vec<(String, String)> = near
+/// Comments that are no tag, in C and in C++.
+const NEAR_MISSES: &[&str] = &[
+    "// see trace: FR-001-AC-2",
+    "// trace: FR-001-AC-3 covers the lamp",
+    "// The trace: FR-001-AC-4 tag goes above a test.",
+    "// trace FR-001-AC-5",
+    "// traces: FR-001-AC-6",
+    "// Trace: FR-001-AC-7",
+    "// trace: FR-001-AC-8 FR-001-AC-9",
+    "// trace: FR-001-AC-10,",
+    "// trace: {ids}",
+    "// trace: \"...\"",
+    "// trace: \"FR-001-AC-11",
+    "/* Lights the lamp.\n * trace: FR-001-AC-12\n */",
+    "/* trace: FR-001-AC-13\n * and the door.\n */",
+    "/* trace: FR-001-AC-14 */ /* and more */",
+    "// trace: FR-001-AC-16\n\n",
+    "",
+];
+
+/// The near misses as `(name, definition)` pairs, each defined by `define`
+/// from a name and a body, followed by one tagged control.
+fn near_miss_tests(define: fn(&str, &str) -> String) -> Vec<(String, String)> {
+    let mut tests: Vec<(String, String)> = NEAR_MISSES
         .iter()
         .enumerate()
         .map(|(n, comment)| {
-            (
-                format!("near_{n}"),
-                format!("{comment}\nvoid near_{n}(void) {{}}"),
-            )
+            let name = format!("near_{n}");
+            let definition = format!("{comment}\n{}", define(&name, ""));
+            (name, definition)
         })
         .collect();
+    let trailing = format!("{} // trace: FR-001-AC-17", define("trailing", ""));
+    let inside = define("inside", "\n    // trace: FR-001-AC-18\n");
+    let literal = define(
+        "literal",
+        "\n    const char *text = \"// trace: FR-001-AC-19\";\n",
+    );
+    let control = format!("// trace: FR-001-AC-1\n{}", define("control", ""));
     for (name, definition) in [
-        ("trailing", "void trailing(void) {} // trace: FR-001-AC-17"),
-        (
-            "inside",
-            "void inside(void) {\n    // trace: FR-001-AC-18\n}",
-        ),
-        (
-            "literal",
-            "void literal(void) {\n    const char *text = \"// trace: FR-001-AC-19\";\n}",
-        ),
-        ("control", "// trace: FR-001-AC-1\nvoid control(void) {}"),
+        ("trailing", trailing),
+        ("inside", inside),
+        ("literal", literal),
+        ("control", control),
     ] {
-        tests.push((name.into(), definition.into()));
+        tests.push((name.to_string(), definition));
     }
-    let tests: Vec<(&str, &str)> = tests
+    tests
+}
+
+fn c_definition(name: &str, body: &str) -> String {
+    format!("void {name}(void) {{{body}}}")
+}
+
+fn cpp_definition(name: &str, body: &str) -> String {
+    format!("TEST(Near, {name}) {{{body}}}")
+}
+
+/// A Unity file and a GoogleTest file holding the same `(name, definition)`s.
+fn both_languages(c: &[(String, String)], cpp: &[(String, String)]) -> [(&'static str, String); 2] {
+    let c: Vec<(&str, &str)> = c
         .iter()
         .map(|(name, definition)| (name.as_str(), definition.as_str()))
         .collect();
-    assert_eq!(
-        claims("c-near-misses", &[("tests/near.c", &unity(&tests))]),
-        expected("c-trace-comment", &[("control", 1)])
-    );
+    let mut google = String::from("#include <gtest/gtest.h>\n\n");
+    for (_, definition) in cpp {
+        google.push_str(definition);
+        google.push_str("\n\n");
+    }
+    [("tests/near.c", unity(&c)), ("tests/near.cpp", google)]
 }
 
 #[trace("FR-004-AC-46")]
 #[test]
-fn a_range_in_a_c_tag_binds_nothing_and_is_reported() {
-    let source = unity(&[(
-        "ranged",
-        "// trace: FR-001-AC-1..FR-001-AC-3\nvoid ranged(void) {}",
-    )]);
-    let files = [("tests/range.c", source.as_str())];
-    assert!(claims("c-range-claims", &files).is_empty());
-    let report = run("c-range-report", &["coverage", "--json"], &files);
-    let reported = report["diagnostics"]
+fn near_misses_in_c_and_cpp_comments_bind_nothing() {
+    let sources = both_languages(
+        &near_miss_tests(c_definition),
+        &near_miss_tests(cpp_definition),
+    );
+    let files: Vec<(&str, &str)> = sources
+        .iter()
+        .map(|(path, source)| (*path, source.as_str()))
+        .collect();
+    let mut wanted = expected("c-trace-comment", &[("control", 1)]);
+    wanted.extend(expected("cpp-trace-comment", &[("Near.control", 1)]));
+    wanted.sort();
+    assert_eq!(claims("near-misses", &files), wanted);
+}
+
+#[trace("FR-004-AC-46")]
+#[test]
+fn a_range_in_a_c_or_cpp_tag_binds_nothing_and_is_reported() {
+    let ranged = |define: fn(&str, &str) -> String| -> Vec<(String, String)> {
+        [
+            ("bare", "// trace: FR-001-AC-1..FR-001-AC-3"),
+            ("quoted", "// trace: \"FR-001-AC-4..FR-001-AC-6\""),
+        ]
+        .map(|(name, comment)| (name.to_string(), format!("{comment}\n{}", define(name, ""))))
+        .to_vec()
+    };
+    let sources = both_languages(&ranged(c_definition), &ranged(cpp_definition));
+    let files: Vec<(&str, &str)> = sources
+        .iter()
+        .map(|(path, source)| (*path, source.as_str()))
+        .collect();
+    assert_eq!(claims("range-claims", &files), Vec::<String>::new());
+    let report = run("range-report", &["coverage", "--json"], &files);
+    let reported: Vec<String> = report["diagnostics"]
         .as_array()
         .expect("diagnostics")
         .iter()
-        .any(|d| d["reason"] == "range-in-trace-tag");
-    assert!(reported, "{}", report["diagnostics"]);
+        .filter(|d| d["reason"] == "range-in-trace-tag")
+        .map(Value::to_string)
+        .collect();
+    for (path, _) in &files {
+        for range in ["FR-001-AC-1..FR-001-AC-3", "FR-001-AC-4..FR-001-AC-6"] {
+            assert!(
+                reported
+                    .iter()
+                    .any(|d| d.contains(path) && d.contains(range)),
+                "{path} {range}: {reported:?}"
+            );
+        }
+    }
 }
