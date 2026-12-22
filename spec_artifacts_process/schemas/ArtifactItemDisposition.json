@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemDisposition.json",
+  "type": "string",
+  "enum": [
+    "unconfirmed",
+    "accepted"
+  ],
+  "description": "Whether a profile item was explicitly accepted when the artifact was signed."
+}

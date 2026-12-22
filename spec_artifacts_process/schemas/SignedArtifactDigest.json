@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactDigest.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "byteLength": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ByteLength.json"
+    },
+    "sha256": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/RawSha256Digest.json"
+    }
+  },
+  "required": [
+    "name",
+    "byteLength",
+    "sha256"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Digest of the exact artifact bytes covered by the detached signature."
+}

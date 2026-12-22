@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactItem.json",
+  "type": "object",
+  "properties": {
+    "sectionId": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemId.json"
+    },
+    "itemId": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemId.json"
+    },
+    "disposition": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemDisposition.json"
+    },
+    "confirmation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemConfirmation.json"
+    }
+  },
+  "required": [
+    "sectionId",
+    "itemId",
+    "disposition"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One profile item and its acceptance state in the signed artifact."
+}

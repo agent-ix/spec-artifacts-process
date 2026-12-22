@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactSource.json",
+  "type": "object",
+  "properties": {
+    "repository": {
+      "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.4/SemanticId.json"
+    },
+    "commit": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/FullObjectId.json"
+    }
+  },
+  "required": [
+    "repository",
+    "commit"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Repository and commit from which the artifact was produced."
+}

@@ -2328,6 +2328,7 @@ semantic:
   - Inspections
   - RoleSpec
   - Rubric
+  - SignedArtifactManifest
   imports: {}
   targets:
   - json-schema
