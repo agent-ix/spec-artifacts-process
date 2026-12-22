@@ -116,7 +116,13 @@ fn each_invalid_document_raises_its_diagnostic() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-#[trace("FR-018-AC-24", "FR-018-AC-25", "FR-018-AC-26", "FR-018-AC-27")]
+#[trace(
+    "FR-018-AC-24",
+    "FR-018-AC-25",
+    "FR-018-AC-26",
+    "FR-018-AC-27",
+    "FR-018-AC-28"
+)]
 #[test]
 fn emitted_record_schema_accepts_each_new_dossier_kind() {
     let schemas = root().join("spec_artifacts_process/schemas");
@@ -141,6 +147,7 @@ fn emitted_record_schema_accepts_each_new_dossier_kind() {
         "security-controls",
         "approval-trail",
         "incidents",
+        "change-report",
     ] {
         record["documentKind"] = json!(kind);
         validator

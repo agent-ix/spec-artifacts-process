@@ -292,6 +292,7 @@ enum DossierKind {
   `security-controls`,
   `approval-trail`,
   incidents,
+  `change-report`,
 }
 
 /** What a fix-verification row points at: an acceptance criterion or a test case. */
