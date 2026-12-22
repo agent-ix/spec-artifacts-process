@@ -82,6 +82,56 @@ Use `// formalizes: FR-001-AC-1` above the corresponding QSL declaration.
 For a Lean theorem, use the `ix-trace-lean` attribute and give Quire the binding
 manifest exported by Lean.
 
+## Trace tags in tests
+
+A trace tag names the criteria a test verifies. Quire reads these forms under
+this module:
+
+| Language | Tag above or on the test |
+|---|---|
+| Rust | `#[trace("FR-007-AC-1")]` |
+| Python | `@pytest.mark.trace("FR-007-AC-1")` |
+| TypeScript | `trace("FR-007-AC-1")` |
+| Shell | `# trace: FR-007-AC-1` |
+| C and C++ | `// trace: FR-007-AC-1` |
+
+In C and C++, put the tag in its own comment directly above the test. `//` and
+`/* */` both work, and one tag can list several ids:
+
+```c
+#include "unity.h"
+
+// trace: FR-007-AC-1, FR-007-AC-2
+void test_lamp_lights(void) { TEST_ASSERT_TRUE(lamp_lit()); }
+
+int main(void) {
+    UNITY_BEGIN();
+    RUN_TEST(test_lamp_lights);
+    return UNITY_END();
+}
+```
+
+```cpp
+#include <gtest/gtest.h>
+
+/* trace: FR-007-AC-3 */
+TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
+```
+
+The comment holds the tag and nothing else. A Doxygen block and the tag can sit
+next to each other as two comments.
+
+C and C++ tags need the Quire engine (quire-rs) 0.73.1 or later. An earlier engine
+cannot compute coverage under this module. Quire counts a tag only on a test it
+recognizes:
+
+- Unity (C): `main` in the same file calls `RUN_TEST(name)` directly, between
+  `UNITY_BEGIN()` and `UNITY_END()`. The file includes `unity.h` itself.
+- GoogleTest (C++): the file includes `gtest/gtest.h` itself. An include through
+  another header, such as `gmock/gmock.h`, does not count.
+- CppUTest (C++): the file includes `CppUTest/TestHarness.h` itself.
+- A `.h` file is read as C.
+
 ## Contract assets
 
 - `spec_artifacts_process/semantic/main.tsp` is the only definition of the

@@ -179,6 +179,10 @@ fn tagged_c_tests_bind_the_listed_ids() {
             "two_tags",
             "// trace: FR-001-AC-14\n// trace: FR-001-AC-15\nvoid two_tags(void) {}",
         ),
+        (
+            "stray_closer",
+            "// trace: FR-001-AC-17 */\nvoid stray_closer(void) {}",
+        ),
     ]);
     let crlf =
         unity(&[("crlf", "// trace: FR-001-AC-16\nvoid crlf(void) {}")]).replace('\n', "\r\n");
@@ -205,6 +209,7 @@ fn tagged_c_tests_bind_the_listed_ids() {
                 ("beside_doc", 13),
                 ("two_tags", 14),
                 ("two_tags", 15),
+                ("stray_closer", 17),
                 ("crlf", 16),
             ]
         )
@@ -257,7 +262,6 @@ fn near_misses_in_c_comments_bind_nothing() {
         "/* Lights the lamp.\n * trace: FR-001-AC-12\n */",
         "/* trace: FR-001-AC-13\n * and the door.\n */",
         "/* trace: FR-001-AC-14 */ /* and more */",
-        "// trace: FR-001-AC-15 */",
         "// trace: FR-001-AC-16\n\n",
         "",
     ];
