@@ -169,9 +169,12 @@ modules can version apart.
   under `trace_tags.markers`, with `syntax: comment`, one shared pattern and the
   template `// trace: {ids}` (quire-rs FR-051-AC-61, AC-62). The pattern **SHALL**
   match a whole `//` or `/* */` comment that holds the keyword `trace:` and a
-  comma-separated list of ids, each bare or double-quoted. A comment with any
-  other text **SHALL** bind nothing. A range **SHALL** reach the engine so that
-  it is reported (quire-rs FR-051-AC-28). The module declares no C or C++
+  comma-separated list of ids, all bare or all double-quoted. A list mixing the
+  two **SHALL** bind nothing, because the engine reads only the quoted ids of
+  such a list. A comment with any other text **SHALL** bind nothing; a `*/`
+  after the list is not counted as other text, on a `//` comment as on a block
+  comment. A range in a tag **SHALL** reach the engine so that it is reported
+  (quire-rs FR-051-AC-28). The module declares no C or C++
   `implements` form. An engine without the C and C++ adapters refuses a model
   that names these languages, so a module release that carries these forms
   **SHALL** follow the engine releases that read them.
@@ -288,8 +291,8 @@ modules can version apart.
 | FR-004-AC-42 | The model declares `typed-test-case` (archetype `TC`, `from: frontmatter_id`) and `evaluation-scenario` (archetype `index`, section `Scenarios`, `id_column: Eval`), each `required: false` and `evidence: reference-only`, and the `verification`, `nfr-verification`, `interface-verification` and `anomaly-fix-verification` references target `test-case`, `typed-test-case` and `evaluation-scenario`. | Test |
 | FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
 | FR-004-AC-44 | `trace_tags.markers` declares `c-trace-comment` (`language: c`) and `cpp-trace-comment` (`language: cpp`), each with `syntax: comment`, template `// trace: {ids}`, the same pattern and no `entry_paths`; `implements` and `formalizes` declare no C or C++ form. | Test |
-| FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `// trace:` or `/* trace: */` above them bind exactly the ids listed, bare or quoted, one or several, including the text the template renders; no bound id contains `*/`. | Test |
-| FR-004-AC-46 | On C and C++ tests, a comment with text before or after the list, a missing colon, another keyword, a trailing or body comment, a comment detached by a blank line, the tag text inside a string literal, and a tag line inside a block comment that holds other text each bind nothing; a range binds nothing and is reported as `range-in-trace-tag`. | Test |
+| FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `// trace:` or `/* trace: */` above them bind exactly the ids listed, all bare or all quoted, one or several, including the text the template renders and a `//` comment with a stray `*/` after the list; no bound id contains `*/`. | Test |
+| FR-004-AC-46 | On C and C++ tests, a comment with text other than a closing `*/` before or after the list, a list mixing bare and quoted ids with or without a range, a missing colon, another keyword, a trailing or body comment, a comment detached by a blank line, the tag text inside a string literal, and a tag line inside a block comment that holds other text each bind nothing; a range in an all-bare or all-quoted tag binds nothing and is reported as `range-in-trace-tag`. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.

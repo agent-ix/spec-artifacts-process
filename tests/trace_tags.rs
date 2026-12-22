@@ -316,6 +316,10 @@ const NEAR_MISSES: &[&str] = &[
     "/* trace: FR-001-AC-13\n * and the door.\n */",
     "/* trace: FR-001-AC-14 */ /* and more */",
     "// trace: FR-001-AC-16\n\n",
+    "// trace: FR-001-AC-20, \"FR-001-AC-21\"",
+    "/* trace: \"FR-001-AC-22\", FR-001-AC-23 */",
+    "// trace: FR-001-AC-24..FR-001-AC-26, \"FR-001-AC-27\"",
+    "// trace: \"FR-001-AC-24..FR-001-AC-26\", FR-001-AC-27",
     "",
 ];
 
