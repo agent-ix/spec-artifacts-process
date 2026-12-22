@@ -158,12 +158,23 @@ modules can version apart.
   of the rollup.
 - `trace_tags.markers` **SHALL** declare one canonical marker per supported
   language — Python `@pytest.mark.trace(...)`, Rust `#[trace(...)]`, TypeScript
-  `trace(...)`, shell `# trace: ...` — each carrying an authoring `template`,
+  `trace(...)`, shell `# trace: ...`, C and C++ `// trace: ...` — each carrying
+  an authoring `template`,
   which is what makes a migration suggestion derivable. The shell form declares
   `syntax: comment` and an `entry_paths` glob list containing
   `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
   declared glob can bind. This includes selftest run scripts while keeping
   unrelated production shell scripts out of scope (quire-rs FR-051-AC-38).
+- The C and C++ forms **SHALL** be `c-trace-comment` and `cpp-trace-comment`
+  under `trace_tags.markers`, with `syntax: comment`, one shared pattern and the
+  template `// trace: {ids}` (quire-rs FR-051-AC-61, AC-62). The pattern **SHALL**
+  match a whole `//` or `/* */` comment that holds the keyword `trace:` and a
+  comma-separated list of ids, each bare or double-quoted. A comment with any
+  other text **SHALL** bind nothing. A range **SHALL** reach the engine so that
+  it is reported (quire-rs FR-051-AC-28). The module declares no C or C++
+  `implements` form. An engine without the C and C++ adapters refuses a model
+  that names these languages, so a module release that carries these forms
+  **SHALL** follow the engine releases that read them.
 - `trace_tags.implements` **SHALL** retain the templated Rust
   `Implements:` line-comment form and add a templated Rust `#[implements(...)]`
   attribute form.
@@ -243,7 +254,7 @@ modules can version apart.
 |----|----------|--------------|
 | FR-004-AC-1 | The model declares trace targets minting test-case ids from the Test Matrix and acceptance-criterion ids from `FR`, `NFR` and `interface`, and loads without a validation error | Test |
 | FR-004-AC-2 | Every trace target and document reference is bound by `archetype` and declares no `document` path, the Test Matrix included; matrix entries additionally declare an `exclude` covering test data; and there is exactly one entry per kind of table (`test-case`, `traces-to`), never one per matrix filename | Test |
-| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript and shell, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
+| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c and cpp, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
 | FR-004-AC-5 | Every `document_references.targets` name is a declared trace target, and every `pattern` compiles with at least one capture group | Test |
 | FR-004-AC-6 | `quire coverage` over this repo reports a non-zero backed count and mints no rows from `tests/fixtures/` | Test |
 | FR-004-AC-7 | The model declares `vocabularies.test_type_column` and a `no_source_symbol` list naming only test-type values whose verification method mints no source symbol. | Test |
@@ -276,6 +287,9 @@ modules can version apart.
 | FR-004-AC-41 | `trace_tags` contains only `markers`, `implements`, and `formalizes`. Given QSL and Lean source comments naming the same criterion, loading this manifest and querying the criterion produces one QSL `formalizes` claim and zero Lean, `verifies`, or `implements` claims from those comments. | Test |
 | FR-004-AC-42 | The model declares `typed-test-case` (archetype `TC`, `from: frontmatter_id`) and `evaluation-scenario` (archetype `index`, section `Scenarios`, `id_column: Eval`), each `required: false` and `evidence: reference-only`, and the `verification`, `nfr-verification`, `interface-verification` and `anomaly-fix-verification` references target `test-case`, `typed-test-case` and `evaluation-scenario`. | Test |
 | FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
+| FR-004-AC-44 | `trace_tags.markers` declares `c-trace-comment` (`language: c`) and `cpp-trace-comment` (`language: cpp`), each with `syntax: comment`, template `// trace: {ids}`, the same pattern and no `entry_paths`; `implements` and `formalizes` declare no C or C++ form. | Test |
+| FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `// trace:` or `/* trace: */` above them bind exactly the ids listed, bare or quoted, one or several, including the text the template renders; no bound id contains `*/`. | Test |
+| FR-004-AC-46 | On C and C++ tests, a comment with text before or after the list, a missing colon, another keyword, a trailing or body comment, a comment detached by a blank line, the tag text inside a string literal, and a tag line inside a block comment that holds other text each bind nothing; a range binds nothing and is reported as `range-in-trace-tag`. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
