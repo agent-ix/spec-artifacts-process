@@ -128,10 +128,11 @@ fn markers() -> Vec<Vec<String>> {
     for line in manifest[start..end].lines().map(str::trim) {
         if line.starts_with("- name: ") {
             entries.push(vec![line[2..].to_string()]);
-        } else if let Some(entry) = entries.last_mut() {
-            if !line.is_empty() && !line.starts_with('#') {
-                entry.push(line.to_string());
-            }
+        } else if let Some(entry) = entries.last_mut()
+            && !line.is_empty()
+            && !line.starts_with('#')
+        {
+            entry.push(line.to_string());
         }
     }
     entries
