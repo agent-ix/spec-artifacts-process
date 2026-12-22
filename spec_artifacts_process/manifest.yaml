@@ -278,8 +278,8 @@ artifact_types:
   allowed_links: []
   examples: []
   lint_rules_ref: []
-  # The contract is carried as the manifest's YAML frontmatter so Quire checks
-  # the same generated schema that an offline JSON consumer applies to the
+  # The contract is carried as the manifest's YAML frontmatter so strict
+  # validation and an offline JSON consumer apply the same generated schema to the
   # serialized record. The detached signature covers the exact JSON bytes on
   # disk, not a reserialized record.
   body_extraction:

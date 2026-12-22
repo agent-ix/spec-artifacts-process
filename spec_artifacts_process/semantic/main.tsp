@@ -400,7 +400,11 @@ scalar ByteLength extends integer;
 @minLength(1)
 scalar ArtifactItemId extends string;
 
-/** The generic detached-signature representation currently supported by this contract. */
+/**
+ * The generic detached-signature representation currently supported by this
+ * contract. `detached-v1` is the SSHSIG wire format; the signature namespace is
+ * supplied by the separate fixed-purpose field.
+ */
 enum DetachedSignatureFormat {
   detachedV1: "detached-v1",
 }
@@ -524,10 +528,13 @@ model SignedArtifactSignature {
  * paths are repository-relative, and `items` contains every client-supplied
  * profile item in profile order. Each section/item pair is unique. A `supplied`
  * item has no exceptional confirmation; an `accepted` item requires the exact
- * confirmation path and revision. Readers resolve every pair against the
- * recorded profile at the recorded source commit. They verify the artifact
- * byte length and digest, profile blob and digest, and detached signature
- * over the exact manifest file bytes using the fixed
+ * confirmation path and revision. Readers resolve each section/item pair as
+ * one unique item from the same profile at the recorded source commit. A
+ * supplied item's coordinates must match that resolved profile item; an
+ * accepted item's confirmation path and full revision must match the exact
+ * confirmation attached to that resolved item. Readers verify the content
+ * byte length and digest, profile blob and digest, and SSHSIG wire-format
+ * detached signature over the exact manifest file bytes using the fixed
  * `signed-artifact-manifest` purpose. They must not parse and reserialize the
  * manifest before signature verification.
  */

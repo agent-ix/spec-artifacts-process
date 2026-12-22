@@ -5,5 +5,5 @@
   "enum": [
     "detached-v1"
   ],
-  "description": "The generic detached-signature representation currently supported by this contract."
+  "description": "The generic detached-signature representation currently supported by this\ncontract. `detached-v1` is the SSHSIG wire format; the signature namespace is\nsupplied by the separate fixed-purpose field."
 }

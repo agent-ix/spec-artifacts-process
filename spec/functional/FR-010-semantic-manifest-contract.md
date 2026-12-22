@@ -46,7 +46,7 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
   `Finding`, `Feedback`, `TestMatrixIndex`, `TestMatrix`, `Standard`, `SuiteRegistry`, `Inspections`,
   `RoleSpec`, `Rubric`, `SignedArtifactManifest`.
 - `SignedArtifactManifest` SHALL be declared as an artifact type with a generated data schema, so
-  Quire validates the signed-record shape as part of the module contract.
+  strict module validation includes its signed-record shape.
 - Every declared artifact type SHALL carry `data_schema: { schema: schemas/<Model>.json }`.
 - No artifact type SHALL carry an inline `data_schema`.
 - Every verb and role in an artifact type's `allowed_links` SHALL resolve when

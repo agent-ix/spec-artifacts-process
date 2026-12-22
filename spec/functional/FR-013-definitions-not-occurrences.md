@@ -56,8 +56,11 @@ from the schema alone which concept a document owns.
 - A `SuiteRegistry` row SHALL declare nothing about any particular execution of that suite.
 - A `SignedArtifactManifest` SHALL carry the standard `id`, `title` and `type` identity fields.
   Its `content` names the exact exported bytes; each profile item is `supplied` or `accepted`, and
-  an accepted item includes its exact confirmation path and full revision. The detached
-  signature SHALL use the fixed `signed-artifact-manifest` purpose and verify over the exact
+  an accepted item includes its exact confirmation path and full revision. A reader SHALL resolve
+  each section/item pair as one unique item from the same profile at the recorded source commit;
+  supplied coordinates SHALL match that resolved profile item, and accepted confirmation
+  coordinates SHALL match the exact confirmation attached to it. The detached signature uses the
+  SSHSIG wire format and fixed `signed-artifact-manifest` purpose and SHALL verify over the exact
   manifest file bytes without reserialization.
 - Where a definition needs to refer to an occurrence, the reference SHALL be a `SemanticId` or an
   authored id token, never an embedded run record.
@@ -96,7 +99,7 @@ from the schema alone which concept a document owns.
 | FR-013-AC-6 | `mappings.yaml` records the run-record concepts this module does not model and names their owner. | Test |
 | FR-013-AC-8 | A reviewer has read every emitted model's property documentation and recorded that none *means* a run outcome under a different name. A test can check names; only a reader can check meaning, and presenting that judgement as a test would be the fabrication this module's own escape-cause vocabulary exists to name. | Inspection |
 | FR-013-AC-9 | A TestMatrix row may omit `Status`; when present it is an authored tracking annotation, and criterion coverage is computed from requirements and test tags without requiring that value | Test |
-| FR-013-AC-10 | Quire accepts a `SignedArtifactManifest` with a supplied item and an accepted item carrying its confirmation, and refuses an accepted item without the full confirmation path and revision; its signature purpose is the closed `signed-artifact-manifest` value and its format is the closed `detached-v1` value. A consumer verifies the detached signature over the exact manifest file bytes under that purpose. | Test |
+| FR-013-AC-10 | The strict corpus accepts a `SignedArtifactManifest` with a supplied item and an accepted item carrying its full confirmation, and refuses accepted items with a missing or invalid confirmation and supplied items carrying a confirmation; its signature purpose is the closed `signed-artifact-manifest` value and its format is the closed `detached-v1` value. | Test |
 
 ## Dependencies
 
