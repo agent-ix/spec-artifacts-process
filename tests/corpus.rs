@@ -12,6 +12,7 @@ mod support;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use ix_trace_rs::trace;
 use support::{copy_tree, corpus_findings, files, fixtures, scratch, validate};
 
 #[test]
