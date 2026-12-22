@@ -163,6 +163,7 @@ fn emitted_record_schema_accepts_each_new_dossier_kind() {
     }
 
     let expected_suffix = [
+        "change-report",
         "lifecycle-practices",
         "development-plan",
         "configuration-management-plan",
@@ -181,6 +182,28 @@ fn emitted_record_schema_accepts_each_new_dossier_kind() {
             .map(|value| value.as_str().expect("kind string"))
             .collect();
         assert_eq!(suffix, expected_suffix);
+    }
+
+    for (fixture, kind) in [
+        ("dossier-kind-lifecycle-practices.md", "lifecycle-practices"),
+        ("dossier-kind-development-plan.md", "development-plan"),
+        (
+            "dossier-kind-configuration-management-plan.md",
+            "configuration-management-plan",
+        ),
+        ("dossier-kind-design-reviews.md", "design-reviews"),
+        ("dossier-kind-design-history-file.md", "design-history-file"),
+    ] {
+        let path = fixtures().join("documents/valid").join(fixture);
+        let document =
+            fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        assert!(
+            document
+                .lines()
+                .any(|line| line == format!("document_kind: {kind}")),
+            "fixture {} must declare its exact kind {kind}",
+            path.display()
+        );
     }
 }
 
