@@ -293,6 +293,11 @@ enum DossierKind {
   `approval-trail`,
   incidents,
   `change-report`,
+  `lifecycle-practices`,
+  `development-plan`,
+  `configuration-management-plan`,
+  `design-reviews`,
+  `design-history-file`,
 }
 
 /** What a fix-verification row points at: an acceptance criterion or a test case. */
