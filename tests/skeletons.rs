@@ -13,7 +13,7 @@ use std::fs;
 use support::{copy_tree, corpus_findings, fixtures, root, scratch, validate};
 
 /// Where the `example` corpus member holds each table skeleton.
-const SKELETONS: [(&str, &str); 18] = [
+const SKELETONS: [(&str, &str); 19] = [
     ("ADR.md", "spec/design/ADR-001.md"),
     ("Anomaly.md", "spec/anomalies/AN-001.md"),
     ("DossierDocument.md", "spec/dossier/DOS-SRS.md"),
@@ -26,6 +26,10 @@ const SKELETONS: [(&str, &str); 18] = [
     ("Review.md", "spec/reviews/RV-001.md"),
     ("RoleSpec.md", "spec/roles/ROLE.md"),
     ("Rubric.md", "spec/rubrics/example-rubric.md"),
+    (
+        "SignedArtifactManifest.md",
+        "spec/signed-artifact-manifests/SAM-001.md",
+    ),
     ("SpecReview.md", "spec/reviews/SR-001.md"),
     ("Standard.md", "spec/standards/Standard-001.md"),
     ("SuiteRegistry.md", "spec/suites.md"),

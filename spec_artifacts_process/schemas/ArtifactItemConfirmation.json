@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemConfirmation.json",
+  "type": "object",
+  "properties": {
+    "path": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "revision": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/FullObjectId.json"
+    }
+  },
+  "required": [
+    "path",
+    "revision"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "A revision-bound confirmation for an accepted profile item."
+}

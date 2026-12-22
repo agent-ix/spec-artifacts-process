@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/DetachedSignatureFormat.json",
+  "type": "string",
+  "enum": [
+    "detached-v1"
+  ],
+  "description": "The generic detached-signature representation currently supported by this\ncontract. `detached-v1` is the SSHSIG wire format; the signature namespace is\nsupplied by the separate fixed-purpose field."
+}

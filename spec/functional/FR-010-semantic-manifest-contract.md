@@ -31,7 +31,7 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
 ## Outputs
 
 - `manifest.yaml` carrying a `semantic` block and a reference-form
-  `data_schema` on each of the twelve declared artifact types.
+  `data_schema` on each of the nineteen declared artifact types.
 - `manifest.yaml` carrying an `edge_types` registry for process-owned verbs.
 
 ## Behavior
@@ -41,9 +41,12 @@ validated by its locator and the `Standard` frontmatter schema (see Behavior).
   artifact type that ships a schema, `imports: {}`, `targets: [json-schema, markdown]`,
   `mappings: [frontmatter, section, table, typed-table, sysml-fence, ocl-clause, list, token, provenance]`,
   `compatibility_posture: additive`, `legacy_forms: warning`.
-- `semantic.exports` SHALL name all twelve declared artifact types: `ADR`, `Plan`, `Task`,
-  `Review`, `SpecReview`, `Finding`, `Feedback`, `TestMatrixIndex`, `TestMatrix`, `Standard`,
-  `SuiteRegistry`, `Inspections`.
+- `semantic.exports` SHALL name all nineteen declared artifact types: `IntendedUse`,
+  `FeatureRiskRating`, `ADR`, `Anomaly`, `DossierDocument`, `Plan`, `Task`, `Review`, `SpecReview`,
+  `Finding`, `Feedback`, `TestMatrixIndex`, `TestMatrix`, `Standard`, `SuiteRegistry`, `Inspections`,
+  `RoleSpec`, `Rubric`, `SignedArtifactManifest`.
+- `SignedArtifactManifest` SHALL be declared as an artifact type with a generated data schema, so
+  strict module validation includes its signed-record shape.
 - Every declared artifact type SHALL carry `data_schema: { schema: schemas/<Model>.json }`.
 - No artifact type SHALL carry an inline `data_schema`.
 - Every verb and role in an artifact type's `allowed_links` SHALL resolve when

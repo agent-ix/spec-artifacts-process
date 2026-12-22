@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactProfile.json",
+  "type": "object",
+  "properties": {
+    "path": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "blob": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/FullObjectId.json"
+    },
+    "sha256": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/RawSha256Digest.json"
+    }
+  },
+  "required": [
+    "path",
+    "blob",
+    "sha256"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Profile file identity at the source commit."
+}

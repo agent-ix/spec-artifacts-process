@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactItem.json",
+  "type": "object",
+  "properties": {
+    "sectionId": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemId.json"
+    },
+    "itemId": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemId.json"
+    },
+    "disposition": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemDisposition.json"
+    },
+    "confirmation": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactItemConfirmation.json"
+    }
+  },
+  "required": [
+    "sectionId",
+    "itemId",
+    "disposition"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "One profile item and its disposition in the signed artifact. `accepted`\nitems require their revision-bound confirmation; `supplied` items carry none.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "disposition"
+        ]
+      },
+      "then": {
+        "required": [
+          "confirmation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "supplied"
+          }
+        },
+        "required": [
+          "disposition"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "confirmation"
+          ]
+        }
+      }
+    }
+  ]
+}

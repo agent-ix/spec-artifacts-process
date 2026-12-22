@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactManifest.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "title": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    },
+    "type": {
+      "type": "string",
+      "const": "SignedArtifactManifest"
+    },
+    "schema": {
+      "type": "string",
+      "const": "signed-artifact-manifest/v1"
+    },
+    "content": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactDigest.json"
+    },
+    "source": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactSource.json"
+    },
+    "profile": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactProfile.json"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactItem.json"
+      }
+    },
+    "signature": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactSignature.json"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "schema",
+    "content",
+    "source",
+    "profile",
+    "items",
+    "signature"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Closed metadata for a signed artifact. The detached signature covers this\ncomplete record and the content digest identifies the exact exported bytes.\n`content.name` is the output basename, `profile.path` and confirmation\npaths are repository-relative, and `items` contains every client-supplied\nprofile item in profile order. Each section/item pair is unique. A `supplied`\nitem has no exceptional confirmation; an `accepted` item requires the exact\nconfirmation path and revision. Readers resolve each section/item pair as\none unique item from the same profile at the recorded source commit. A\nsupplied item's coordinates must match that resolved profile item; an\naccepted item's confirmation path and full revision must match the exact\nconfirmation attached to that resolved item. Readers verify the content\nbyte length and digest, profile blob and digest, and SSHSIG wire-format\ndetached signature over the exact manifest file bytes using the fixed\n`signed-artifact-manifest` purpose. They must not parse and reserialize the\nmanifest before signature verification."
+}

@@ -19,10 +19,13 @@ using AgentIx.Semantic.Core;
  * act** (FR-013). None carries a run identifier, a run timestamp, a duration, a
  * pass/fail count, a log location or a run artefact: those belong to the
  * evidence store, whose schemas are owned by Engineering Assurance and quoin.
+ * `SignedArtifactManifest` is the exception: it is generated signed-artifact
+ * metadata, not an authored process record or a run-evidence record.
  *
- * Every scalar pattern and every enum below is copied from
- * `spec_artifacts_process/manifest.yaml`, which is the single source. A value
- * this file admits that the manifest does not is a defect in this file.
+ * Scalar patterns and enums for authored artifact records match
+ * `spec_artifacts_process/manifest.yaml`. The generated
+ * `SignedArtifactManifest` contract defines its own generic closed values
+ * here because it is not a frontmatter-authored record.
  */
 @jsonSchema("https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/")
 namespace AgentIx.SpecArtifactsProcess;
@@ -381,6 +384,42 @@ scalar Cardinality extends string;
 @pattern("^sha256:[0-9a-f]{64}$")
 scalar Sha256Digest extends string;
 
+/** Lowercase hexadecimal SHA-256 digest of unnormalised artifact bytes. */
+@pattern("^[0-9a-f]{64}$")
+scalar RawSha256Digest extends string;
+
+/** A complete Git object id for a SHA-1 or SHA-256 repository. */
+@pattern("^([0-9a-f]{40}|[0-9a-f]{64})$")
+scalar FullObjectId extends string;
+
+/** A non-negative byte count, including artifacts larger than 2 GiB. */
+@minValue(0)
+scalar ByteLength extends integer;
+
+/** A stable identifier for a section or an item within that section. */
+@minLength(1)
+scalar ArtifactItemId extends string;
+
+/**
+ * The generic detached-signature representation currently supported by this
+ * contract. `detached-v1` is the SSHSIG wire format; the signature namespace is
+ * supplied by the separate fixed-purpose field.
+ */
+enum DetachedSignatureFormat {
+  detachedV1: "detached-v1",
+}
+
+/** Whether a profile item was ordinarily supplied or explicitly accepted. */
+enum ArtifactItemDisposition {
+  supplied,
+  accepted,
+}
+
+/** The sole purpose a reader accepts for a signed artifact manifest. */
+enum ArtifactManifestSignaturePurpose {
+  signedArtifactManifest: "signed-artifact-manifest",
+}
+
 /** A 1-based document line number. */
 @minValue(1)
 scalar LineNumber extends int32;
@@ -430,6 +469,85 @@ model Provenance {
   sourceIdentity?: SemanticId;
   /** SHA-256 over the line-ending-normalised document bytes (FR-011). */
   digest: Sha256Digest;
+}
+
+/** Digest of the exact artifact bytes covered by the detached signature. */
+model SignedArtifactDigest {
+  name: NonEmptyText;
+  byteLength: ByteLength;
+  sha256: RawSha256Digest;
+}
+
+/** Repository and commit from which the artifact was produced. */
+model SignedArtifactSource {
+  repository: SemanticId;
+  commit: FullObjectId;
+}
+
+/** Profile file identity at the source commit. */
+model SignedArtifactProfile {
+  path: NonEmptyText;
+  blob: FullObjectId;
+  sha256: RawSha256Digest;
+}
+
+/** A revision-bound confirmation for an accepted profile item. */
+model ArtifactItemConfirmation {
+  path: NonEmptyText;
+  revision: FullObjectId;
+}
+
+/**
+ * One profile item and its disposition in the signed artifact. `accepted`
+ * items require their revision-bound confirmation; `supplied` items carry none.
+ */
+@extension("allOf", #[
+  #{ `if`: #{ `properties`: #{ `disposition`: #{ `const`: "accepted" } }, `required`: #["disposition"] },
+     `then`: #{ `required`: #["confirmation"] } },
+  #{ `if`: #{ `properties`: #{ `disposition`: #{ `const`: "supplied" } }, `required`: #["disposition"] },
+     `then`: #{ `not`: #{ `required`: #["confirmation"] } } }
+])
+model SignedArtifactItem {
+  sectionId: ArtifactItemId;
+  itemId: ArtifactItemId;
+  disposition: ArtifactItemDisposition;
+  confirmation?: ArtifactItemConfirmation;
+}
+
+/** Identity and purpose of the detached signature over the manifest. */
+model SignedArtifactSignature {
+  format: DetachedSignatureFormat;
+  purpose: ArtifactManifestSignaturePurpose;
+  signer: NonEmptyText;
+}
+
+/**
+ * Closed metadata for a signed artifact. The detached signature covers this
+ * complete record and the content digest identifies the exact exported bytes.
+ * `content.name` is the output basename, `profile.path` and confirmation
+ * paths are repository-relative, and `items` contains every client-supplied
+ * profile item in profile order. Each section/item pair is unique. A `supplied`
+ * item has no exceptional confirmation; an `accepted` item requires the exact
+ * confirmation path and revision. Readers resolve each section/item pair as
+ * one unique item from the same profile at the recorded source commit. A
+ * supplied item's coordinates must match that resolved profile item; an
+ * accepted item's confirmation path and full revision must match the exact
+ * confirmation attached to that resolved item. Readers verify the content
+ * byte length and digest, profile blob and digest, and SSHSIG wire-format
+ * detached signature over the exact manifest file bytes using the fixed
+ * `signed-artifact-manifest` purpose. They must not parse and reserialize the
+ * manifest before signature verification.
+ */
+model SignedArtifactManifest {
+  id: NonEmptyText;
+  title: NonEmptyText;
+  type: "SignedArtifactManifest";
+  schema: "signed-artifact-manifest/v1";
+  content: SignedArtifactDigest;
+  source: SignedArtifactSource;
+  profile: SignedArtifactProfile;
+  items: SignedArtifactItem[];
+  signature: SignedArtifactSignature;
 }
 
 /**

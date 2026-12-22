@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/SignedArtifactSignature.json",
+  "type": "object",
+  "properties": {
+    "format": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/DetachedSignatureFormat.json"
+    },
+    "purpose": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/ArtifactManifestSignaturePurpose.json"
+    },
+    "signer": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
+    }
+  },
+  "required": [
+    "format",
+    "purpose",
+    "signer"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Identity and purpose of the detached signature over the manifest."
+}
