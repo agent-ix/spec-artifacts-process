@@ -234,10 +234,13 @@ modules can version apart.
   union, enum or namespace whose definition stands directly below it, inside or
   outside a class body. A comment that names an id in any other way **SHALL** bind
   nothing. A declaration without a body, such as a prototype in a header, is no
-  definition (quire-rs FR-051-AC-64), so a mark above it binds nothing. Neither
-  does a mark above an unnamed definition, such as
-  `typedef struct { int on; } pump_t;` (quire-rs FR-051-AC-61). With a name,
-  `typedef struct pump { int on; } pump_t;`, the mark binds to `pump`.
+  definition (quire-rs FR-051-AC-64), so a mark above it binds nothing. A struct,
+  union or enum without a name that a `typedef` defines is named by the typedef,
+  so a mark above `typedef struct { int on; } pump_t;` binds to `pump_t`
+  (quire-rs FR-051-AC-60 and AC-61). With its own name,
+  `typedef struct pump { int on; } pump_t;`, the mark binds to `pump`. A
+  `typedef` that declares only pointers or arrays of an unnamed type, and a C++
+  unnamed namespace, have no name, so a mark above them binds nothing.
 - The module **SHALL** declare the `implements` forms as a list separate from `markers`,
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
   acceptance criterion — and `implements` mints scope, which may not. A shared
@@ -314,7 +317,7 @@ modules can version apart.
 | FR-004-AC-48 | A C function, struct, union and enum, and a C++ function, method in a class body, method defined outside it, class, struct, union, enum and namespace, each below its own `// implements:` or `/* implements: */` comment, mint an `implements` relation with exactly the ids listed, all bare or all quoted, one or several, including the text the template renders. Neither this code nor a marked C or C++ test mints a `verifies` relation. | Test |
 | FR-004-AC-49 | On C and C++ functions, an ordinary comment that names the id, a sentence that holds the keyword and an id, the keyword `Implements:` or `trace:`, text before or after the list in the same comment, a list mixing bare and quoted ids, a trailing or body comment, a comment detached by a blank line, the mark inside a string literal, a mark line inside a block comment that holds other text, a mark above a declaration without a body and a mark above a test each mint no `implements` relation; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
 | FR-004-AC-50 | A `//` line that holds a mark and nothing else binds to the C or C++ function below, with `//` lines of prose before it, after it or both. | Test |
-| FR-004-AC-51 | In C and C++, a mark above a `typedef` of an unnamed struct, union or enum, and in C++ above an unnamed namespace, mints no `implements` relation. A mark above a `typedef` of a named struct binds to the name of the struct. | Test |
+| FR-004-AC-51 | In C and C++, a mark above a `typedef` of an unnamed struct, union or enum binds to the typedef name, and above a `typedef` of a named struct to the name of the struct. A mark above a `typedef` that declares only a pointer or an array of an unnamed struct, union or enum, and in C++ above an unnamed namespace, mints no `implements` relation. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
