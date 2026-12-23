@@ -118,10 +118,13 @@ int main(void) {
 TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
 ```
 
-The comment holds the tag and nothing else. A tag line inside a comment that
-holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
+The comment holds the tag and nothing else. A tag line inside a `/* */` comment
+that holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
 about it. A Doxygen block and the tag can sit next to each other as two
 comments. The ids of one tag are all bare or all quoted.
+
+Each `//` line is a comment of its own. A `//` line that is exactly a tag counts,
+even in the middle of a sentence that runs over several lines.
 
 C and C++ tags need quire-cli 0.59.0 or later, or a Quoin release whose notes say
 that it reads C and C++. Under this module an older version stops
@@ -151,7 +154,7 @@ implements. It is not evidence: only a test counts for a criterion.
 | C and C++ | `// implements: FR-007-AC-1` |
 
 In C and C++, put the mark in its own comment directly above the definition of
-the function, method, class, struct or namespace:
+the function, method, class, struct, union, enum or namespace:
 
 ```c
 // implements: FR-007-AC-1, FR-007-AC-2
@@ -173,10 +176,20 @@ class Lamp {
 void Lamp::off() { level_ = 0; }
 ```
 
-The rules for the comment are those of the C and C++ test tag above. The keyword
-is lowercase. An id in any other comment does not count, and neither does a mark
-above a declaration without a body, such as a prototype in a header. Quire gives
-no warning for these. `quire trace --id FR-007-AC-1` lists the code that counts.
+The rules for the comment are those of the C and C++ test tag above, so a `//`
+line that is exactly a mark counts, also between lines of prose. The keyword is
+lowercase. An id in any other comment does not count.
+
+A mark also does not count in these places:
+
+- Above a declaration without a body, such as a prototype in a header.
+- Above a definition without a name. Give it one: write
+  `typedef struct lamp { int on; } lamp_t;` and not
+  `typedef struct { int on; } lamp_t;`.
+- On C++ code in a `.h` file, with quire-cli 0.59.0. It reads a `.h` file as C.
+
+Quire gives no warning about such a mark. `quire trace --id FR-007-AC-1` lists the
+code that counts.
 
 The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
 the same Quire and Quoin versions as the C and C++ test tags.
