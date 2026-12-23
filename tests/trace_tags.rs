@@ -1,7 +1,8 @@
 //! The C and C++ forms for tests and for code of this module, read by Quire.
 //!
-//! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1).
-//! `QUIRE` names it; an earlier engine refuses to load the module.
+//! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1),
+//! and name an unnamed `typedef struct` after its typedef (quire-rs #872).
+//! `QUIRE` names it.
 
 mod support;
 
@@ -658,15 +659,17 @@ fn a_mark_line_between_lines_of_prose_marks_the_code() {
 #[trace("FR-004-AC-51")]
 #[test]
 fn a_mark_needs_a_named_definition() {
-    let source = "// implements: FR-001-AC-2\ntypedef struct { int on; } pump_t;\n\n\
-        // implements: FR-001-AC-3\ntypedef union { int raw; float bar; } value_t;\n\n\
-        // implements: FR-001-AC-4\ntypedef enum { OFF, ON } state_t;\n\n\
-        // implements: FR-001-AC-1\ntypedef struct valve { int open; } valve_t;\n";
-    let cpp = format!("{source}\n// implements: FR-001-AC-5\nnamespace {{ int hidden; }}\n");
+    let source = "// implements: FR-001-AC-1\ntypedef struct { int on; } pump_t;\n\n\
+        // implements: FR-001-AC-2\ntypedef union { int raw; float bar; } value_t;\n\n\
+        // implements: FR-001-AC-3\ntypedef enum { OFF, ON } state_t;\n\n\
+        // implements: FR-001-AC-4\ntypedef struct valve { int open; } valve_t;\n\n\
+        // implements: FR-001-AC-5\ntypedef struct { int on; } *pump_ref;\n\n\
+        // implements: FR-001-AC-6\ntypedef struct { int on; } pump_bank[4];\n";
+    let cpp = format!("{source}\n// implements: FR-001-AC-7\nnamespace {{ int hidden; }}\n");
     let files = [("src/unnamed.c", source), ("src/unnamed.cpp", cpp.as_str())];
     assert_eq!(
         relations("implements", "unnamed", &files),
-        in_both_forms(&[("valve", 1)])
+        in_both_forms(&[("pump_t", 1), ("value_t", 2), ("state_t", 3), ("valve", 4)])
     );
 }
 
