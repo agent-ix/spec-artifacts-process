@@ -271,6 +271,10 @@ fn tagged_c_tests_bind_the_listed_ids() {
             "stray_closer",
             "// trace: FR-001-AC-17 */\nvoid stray_closer(void) {}",
         ),
+        (
+            "between_prose",
+            "// The lamp no longer\n// trace: FR-001-AC-18\n// flickers.\nvoid between_prose(void) {}",
+        ),
     ]);
     let crlf =
         unity(&[("crlf", "// trace: FR-001-AC-16\nvoid crlf(void) {}")]).replace('\n', "\r\n");
@@ -298,6 +302,7 @@ fn tagged_c_tests_bind_the_listed_ids() {
                 ("two_tags", 14),
                 ("two_tags", 15),
                 ("stray_closer", 17),
+                ("between_prose", 18),
                 ("crlf", 16),
             ]
         )
@@ -480,9 +485,16 @@ pump_speed(int speed)
 
 // implements: FR-001
 struct pump { int on; };
+
+// implements: FR-001-AC-12
+union pump_value { int raw; float bar; };
+
+// implements: FR-001-AC-13
+enum pump_state { PUMP_OFF, PUMP_ON };
 "#;
 
-const CPP_CODE: &str = "namespace plant {
+const CPP_CODE: &str = "// implements: FR-001-AC-14
+namespace plant {
 
 // implements: FR-001-AC-6
 class Pump {
@@ -502,7 +514,27 @@ void plant::Pump::stop() { on_ = false; }
 
 // implements: FR-001-AC-9
 int speed() { return 3; }
+
+// implements: FR-001-AC-15
+struct Flow { int litres; };
+
+// implements: FR-001-AC-16
+union Reading { int raw; float bar; };
+
+// implements: FR-001-AC-17
+enum class State { off, on };
 ";
+
+/// A Unity and a GoogleTest file whose test is marked as code.
+fn marked_tests() -> [(&'static str, String); 2] {
+    let c = unity(&[(
+        "marked_test",
+        "// implements: FR-001-AC-2\nvoid marked_test(void) {}",
+    )]);
+    let cpp = "#include <gtest/gtest.h>\n\n\
+        // implements: FR-001-AC-2\nTEST(Pump, Starts) {}\n";
+    [("tests/marked.c", c), ("tests/marked.cpp", cpp.to_string())]
+}
 
 #[trace("FR-004-AC-48")]
 #[test]
@@ -527,6 +559,8 @@ fn marked_c_and_cpp_code_implements_the_listed_ids() {
             ("pump_speed", 5),
             ("rendered", 10),
             ("rendered", 11),
+            ("pump_value", 12),
+            ("pump_state", 13),
         ],
     );
     wanted.push("pump FR-001 c-implements-comment".to_string());
@@ -537,11 +571,30 @@ fn marked_c_and_cpp_code_implements_the_listed_ids() {
             ("plant.Pump.start", 7),
             ("plant.Pump.stop", 8),
             ("speed", 9),
+            ("plant", 14),
+            ("Flow", 15),
+            ("Reading", 16),
+            ("State", 17),
         ],
     ));
     wanted.sort();
     assert_eq!(relations("implements", "code", &files), wanted);
-    assert_eq!(claims("code-is-no-test", &files), Vec::<String>::new());
+
+    let tests = marked_tests();
+    let mut files = files.to_vec();
+    files.extend(tests.iter().map(|(path, source)| (*path, source.as_str())));
+    assert_eq!(
+        claims("marks-are-no-evidence", &files),
+        Vec::<String>::new()
+    );
+}
+
+/// `rows` in the C form and in the C++ form, sorted.
+fn in_both_forms(rows: &[(&str, u32)]) -> Vec<String> {
+    let mut claims = expected("c-implements-comment", rows);
+    claims.extend(expected("cpp-implements-comment", rows));
+    claims.sort();
+    claims
 }
 
 /// Comments above a function that name an id and are no mark.
@@ -574,22 +627,47 @@ fn an_ordinary_comment_marks_no_c_or_cpp_code() {
          const char *literal(void) {\n    return \"// implements: FR-001-AC-2\";\n}\n\n\
          // implements: FR-001-AC-1\nint control(void) { return 0; }\n",
     );
-    let marked_test = unity(&[(
-        "marked_test",
-        "// implements: FR-001-AC-2\nvoid marked_test(void) {}",
-    )]);
-    let google = "#include <gtest/gtest.h>\n\n\
-        // implements: FR-001-AC-2\nTEST(Pump, Starts) {}\n";
-    let files = [
+    let tests = marked_tests();
+    let mut files = vec![
         ("src/near.c", code.as_str()),
         ("src/near.cpp", code.as_str()),
-        ("tests/marked.c", marked_test.as_str()),
-        ("tests/marked.cpp", google),
     ];
-    let mut wanted = expected("c-implements-comment", &[("control", 1)]);
-    wanted.extend(expected("cpp-implements-comment", &[("control", 1)]));
-    wanted.sort();
-    assert_eq!(relations("implements", "no-marks", &files), wanted);
+    files.extend(tests.iter().map(|(path, source)| (*path, source.as_str())));
+    assert_eq!(
+        relations("implements", "no-marks", &files),
+        in_both_forms(&[("control", 1)])
+    );
+}
+
+#[trace("FR-004-AC-50")]
+#[test]
+fn a_mark_line_between_lines_of_prose_marks_the_code() {
+    let source = "// The old pump did not do this. It no longer\n\
+        // implements: FR-001-AC-1\nint prose_before(void) { return 0; }\n\n\
+        // implements: FR-001-AC-2\n// is left to the caller.\n\
+        int prose_after(void) { return 0; }\n\n\
+        // Starts the pump.\n// implements: FR-001-AC-3\n// Call it once.\n\
+        int prose_around(void) { return 0; }\n";
+    let files = [("src/prose.c", source), ("src/prose.cpp", source)];
+    assert_eq!(
+        relations("implements", "mark-in-prose", &files),
+        in_both_forms(&[("prose_before", 1), ("prose_after", 2), ("prose_around", 3)])
+    );
+}
+
+#[trace("FR-004-AC-51")]
+#[test]
+fn a_mark_needs_a_named_definition() {
+    let source = "// implements: FR-001-AC-2\ntypedef struct { int on; } pump_t;\n\n\
+        // implements: FR-001-AC-3\ntypedef union { int raw; float bar; } value_t;\n\n\
+        // implements: FR-001-AC-4\ntypedef enum { OFF, ON } state_t;\n\n\
+        // implements: FR-001-AC-1\ntypedef struct valve { int open; } valve_t;\n";
+    let cpp = format!("{source}\n// implements: FR-001-AC-5\nnamespace {{ int hidden; }}\n");
+    let files = [("src/unnamed.c", source), ("src/unnamed.cpp", cpp.as_str())];
+    assert_eq!(
+        relations("implements", "unnamed", &files),
+        in_both_forms(&[("valve", 1)])
+    );
 }
 
 #[trace("FR-004-AC-49")]
