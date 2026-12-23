@@ -174,9 +174,8 @@ modules can version apart.
   such a list. A comment with any other text **SHALL** bind nothing; a `*/`
   after the list is not counted as other text, on a `//` comment as on a block
   comment. A range in a tag **SHALL** reach the engine so that it is reported
-  (quire-rs FR-051-AC-28). The module declares no C or C++
-  `implements` form. An engine without the C and C++ adapters refuses a model
-  that names these languages, so a module release that carries these forms
+  (quire-rs FR-051-AC-28). An engine without the C and C++ adapters refuses a
+  model that names these languages, so a module release that carries these forms
   **SHALL** follow the engine releases that read them.
 - `trace_tags.implements` **SHALL** retain the templated Rust
   `Implements:` line-comment form and add a templated Rust `#[implements(...)]`
@@ -221,6 +220,18 @@ modules can version apart.
   a sentence that merely names a requirement matches nothing.
 - The Rust `implements` attribute form **SHALL** capture one or more separately quoted
   ids, separated by commas, as accepted by `ix-trace-rs`.
+- The C and C++ `implements` forms **SHALL** be `c-implements-comment` and
+  `cpp-implements-comment` under `trace_tags.implements`, with `syntax: comment`,
+  one shared pattern and the template `// implements: {ids}`. The mark is a whole
+  comment, as it is for a test (quire-rs FR-051-AC-61). The pattern **SHALL** be
+  the pattern of the test forms with the keyword `implements:` in place of
+  `trace:`, so one rule for comments, id lists and ranges serves both marks. The
+  keyword is lowercase: `// Implements:` binds nothing.
+- A C or C++ mark **SHALL** bind to the function, method, class, struct, union,
+  enum or namespace whose definition stands directly below it, inside or outside
+  a class body. A comment that names an id in any other way **SHALL** bind
+  nothing. A declaration without a body, such as a prototype in a header, is no
+  definition (quire-rs FR-051-AC-64), so a mark above it binds nothing.
 - The module **SHALL** declare those forms as a list separate from `markers`,
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
   acceptance criterion — and `implements` mints scope, which may not. A shared
@@ -290,9 +301,12 @@ modules can version apart.
 | FR-004-AC-41 | `trace_tags` contains only `markers`, `implements`, and `formalizes`. Given QSL and Lean source comments naming the same criterion, loading this manifest and querying the criterion produces one QSL `formalizes` claim and zero Lean, `verifies`, or `implements` claims from those comments. | Test |
 | FR-004-AC-42 | The model declares `typed-test-case` (archetype `TC`, `from: frontmatter_id`) and `evaluation-scenario` (archetype `index`, section `Scenarios`, `id_column: Eval`), each `required: false` and `evidence: reference-only`, and the `verification`, `nfr-verification`, `interface-verification` and `anomaly-fix-verification` references target `test-case`, `typed-test-case` and `evaluation-scenario`. | Test |
 | FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
-| FR-004-AC-44 | `trace_tags.markers` declares `c-trace-comment` (`language: c`) and `cpp-trace-comment` (`language: cpp`), each with `syntax: comment`, template `// trace: {ids}`, the same pattern and no `entry_paths`; `implements` and `formalizes` declare no C or C++ form. | Test |
+| FR-004-AC-44 | `trace_tags.markers` declares `c-trace-comment` (`language: c`) and `cpp-trace-comment` (`language: cpp`), each with `syntax: comment`, template `// trace: {ids}`, the same pattern and no `entry_paths`; `formalizes` declares no C or C++ form. | Test |
 | FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `// trace:` or `/* trace: */` above them bind exactly the ids listed, all bare or all quoted, one or several, including the text the template renders and a `//` comment with a stray `*/` after the list; no bound id contains `*/`. | Test |
 | FR-004-AC-46 | On C and C++ tests, a comment with text other than a closing `*/` before or after the list, a list mixing bare and quoted ids with or without a range, a missing colon, another keyword, a trailing or body comment, a comment detached by a blank line, the tag text inside a string literal, and a tag line inside a block comment that holds other text each bind nothing; a range in an all-bare or all-quoted tag binds nothing and is reported as `range-in-trace-tag`. | Test |
+| FR-004-AC-47 | `trace_tags.implements` declares `c-implements-comment` (`language: c`) and `cpp-implements-comment` (`language: cpp`), each with `syntax: comment`, template `// implements: {ids}` and no `entry_paths`; their pattern is the pattern of `c-trace-comment` with the keyword `implements:` in place of `trace:`. | Test |
+| FR-004-AC-48 | A C function, a C++ function, a C++ method in a class body, one defined outside it and a C++ class, each below its own `// implements:` or `/* implements: */` comment, mint an `implements` relation with exactly the ids listed, all bare or all quoted, one or several, including the text the template renders, and mint no `verifies` relation. | Test |
+| FR-004-AC-49 | On C and C++ functions, an ordinary comment that names the id, a sentence that holds the keyword and an id, the keyword `Implements:` or `trace:`, text before or after the list, a list mixing bare and quoted ids, a trailing or body comment, a comment detached by a blank line, the mark inside a string literal, a mark line inside a block comment that holds other text, a mark above a declaration without a body and a mark above a test each mint no `implements` relation; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
