@@ -1,4 +1,4 @@
-//! The C and C++ trace tag forms of this module, read by Quire.
+//! The C and C++ forms for tests and for code of this module, read by Quire.
 //!
 //! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1).
 //! `QUIRE` names it; an earlier engine refuses to load the module.
@@ -73,14 +73,19 @@ fn run(name: &str, args: &[&str], files: &[(&str, &str)]) -> Value {
 
 /// `symbol trace-id form` of every test claim on a criterion of FR-001, sorted.
 fn claims(name: &str, files: &[(&str, &str)]) -> Vec<String> {
+    relations("verifies", name, files)
+}
+
+/// `symbol trace-id form` of every `relation` to FR-001 or its criteria, sorted.
+fn relations(relation: &str, name: &str, files: &[(&str, &str)]) -> Vec<String> {
     let report = run(
         name,
         &["trace", "--id", "FR-001", "--prefix", "--format", "json"],
         files,
     );
-    let mut claims: Vec<String> = report["claims"]["verifies"]
+    let mut claims: Vec<String> = report["claims"][relation]
         .as_array()
-        .unwrap_or_else(|| panic!("no verifies in {report}"))
+        .unwrap_or_else(|| panic!("no {relation} in {report}"))
         .iter()
         .map(|claim| {
             let text = |key: &str| claim[key].as_str().unwrap_or_default().to_string();
@@ -185,10 +190,37 @@ fn c_and_cpp_forms_are_declared_as_comment_markers() {
     assert_eq!(value(&c, "pattern"), value(&cpp, "pattern"));
     let manifest =
         fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
-    let after_markers = &manifest[manifest.find("\n    implements:\n").expect("implements")..];
-    let claims_section = &after_markers[..after_markers.find("\n  status:\n").expect("status")];
-    assert!(!claims_section.contains("language: c\n"));
-    assert!(!claims_section.contains("language: cpp\n"));
+    let formalizes = &manifest[manifest.find("\n    formalizes:\n").expect("formalizes")..];
+    let formalizes = &formalizes[..formalizes.find("\n  status:\n").expect("status")];
+    assert!(!formalizes.contains("language: c\n"));
+    assert!(!formalizes.contains("language: cpp\n"));
+}
+
+#[trace("FR-004-AC-47")]
+#[test]
+fn c_and_cpp_implements_forms_follow_the_test_forms() {
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    let declared = |name: &str| manifest.find(&format!("\n    - name: {name}\n"));
+    let implements = manifest.find("\n    implements:\n").expect("implements");
+    let formalizes = manifest.find("\n    formalizes:\n").expect("formalizes");
+    let test_pattern = value(&form("c-trace-comment"), "pattern");
+    for (name, language) in [
+        ("c-implements-comment", "c"),
+        ("cpp-implements-comment", "cpp"),
+    ] {
+        let at = declared(name).unwrap_or_else(|| panic!("no form {name}"));
+        assert!(implements < at && at < formalizes, "{name}");
+        let lines = form(name);
+        assert_eq!(value(&lines, "language"), language);
+        assert_eq!(value(&lines, "syntax"), "comment");
+        assert_eq!(value(&lines, "template"), "// implements: {ids}");
+        assert_eq!(
+            value(&lines, "pattern"),
+            test_pattern.replacen("trace:", "implements:", 1)
+        );
+        assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
+    }
 }
 
 #[trace("FR-004-AC-45")]
@@ -427,5 +459,162 @@ fn a_range_in_a_c_or_cpp_tag_binds_nothing_and_is_reported() {
                 "{path} {range}: {reported:?}"
             );
         }
+    }
+}
+
+const C_CODE: &str = r#"#include "pump.h"
+
+// implements: FR-001-AC-1
+int pump_start(void) { return 0; }
+
+/* implements: "FR-001-AC-2", "FR-001-AC-3" */
+static int pump_stop(void) { return 0; }
+
+/** Sets the speed. */
+// implements: FR-001-AC-4,FR-001-AC-5
+void
+pump_speed(int speed)
+{
+    (void)speed;
+}
+
+// implements: FR-001
+struct pump { int on; };
+"#;
+
+const CPP_CODE: &str = "namespace plant {
+
+// implements: FR-001-AC-6
+class Pump {
+ public:
+  // implements: FR-001-AC-7
+  void start() { on_ = true; }
+  void stop();
+
+ private:
+  bool on_ = false;
+};
+
+}  // namespace plant
+
+/* implements: FR-001-AC-8 */
+void plant::Pump::stop() { on_ = false; }
+
+// implements: FR-001-AC-9
+int speed() { return 3; }
+";
+
+#[trace("FR-004-AC-48")]
+#[test]
+fn marked_c_and_cpp_code_implements_the_listed_ids() {
+    let template = value(&form("c-implements-comment"), "template");
+    let rendered = format!(
+        "{}\nint rendered(void) {{ return 0; }}\n",
+        template.replace("{ids}", "\"FR-001-AC-10\", \"FR-001-AC-11\"")
+    );
+    let files = [
+        ("src/pump.c", C_CODE),
+        ("src/pump.cpp", CPP_CODE),
+        ("src/rendered.c", rendered.as_str()),
+    ];
+    let mut wanted = expected(
+        "c-implements-comment",
+        &[
+            ("pump_start", 1),
+            ("pump_stop", 2),
+            ("pump_stop", 3),
+            ("pump_speed", 4),
+            ("pump_speed", 5),
+            ("rendered", 10),
+            ("rendered", 11),
+        ],
+    );
+    wanted.push("pump FR-001 c-implements-comment".to_string());
+    wanted.extend(expected(
+        "cpp-implements-comment",
+        &[
+            ("plant.Pump", 6),
+            ("plant.Pump.start", 7),
+            ("plant.Pump.stop", 8),
+            ("speed", 9),
+        ],
+    ));
+    wanted.sort();
+    assert_eq!(relations("implements", "code", &files), wanted);
+    assert_eq!(claims("code-is-no-test", &files), Vec::<String>::new());
+}
+
+/// Comments above a function that name an id and are no mark.
+const NO_MARKS: &[&str] = &[
+    "// FR-001-AC-2",
+    "// Starts the pump, see FR-001-AC-2.",
+    "// This function implements: FR-001-AC-2",
+    "// implements: FR-001-AC-2 at start",
+    "// implements FR-001-AC-2",
+    "// Implements: FR-001-AC-2",
+    "// trace: FR-001-AC-2",
+    "// implements: FR-001-AC-2, \"FR-001-AC-3\"",
+    "/* Starts the pump.\n * implements: FR-001-AC-2\n */",
+    "// implements: FR-001-AC-2\n",
+    "// implements: FR-001-AC-2\nint declared(int speed);",
+];
+
+#[trace("FR-004-AC-49")]
+#[test]
+fn an_ordinary_comment_marks_no_c_or_cpp_code() {
+    let mut code = String::new();
+    for (n, comment) in NO_MARKS.iter().enumerate() {
+        code.push_str(&format!(
+            "{comment}\nint near_{n}(void) {{ return 0; }}\n\n"
+        ));
+    }
+    code.push_str(
+        "int trailing(void) { return 0; } // implements: FR-001-AC-2\n\n\
+         int inside(void) {\n    // implements: FR-001-AC-2\n    return 0;\n}\n\n\
+         const char *literal(void) {\n    return \"// implements: FR-001-AC-2\";\n}\n\n\
+         // implements: FR-001-AC-1\nint control(void) { return 0; }\n",
+    );
+    let marked_test = unity(&[(
+        "marked_test",
+        "// implements: FR-001-AC-2\nvoid marked_test(void) {}",
+    )]);
+    let google = "#include <gtest/gtest.h>\n\n\
+        // implements: FR-001-AC-2\nTEST(Pump, Starts) {}\n";
+    let files = [
+        ("src/near.c", code.as_str()),
+        ("src/near.cpp", code.as_str()),
+        ("tests/marked.c", marked_test.as_str()),
+        ("tests/marked.cpp", google),
+    ];
+    let mut wanted = expected("c-implements-comment", &[("control", 1)]);
+    wanted.extend(expected("cpp-implements-comment", &[("control", 1)]));
+    wanted.sort();
+    assert_eq!(relations("implements", "no-marks", &files), wanted);
+}
+
+#[trace("FR-004-AC-49")]
+#[test]
+fn a_range_in_a_c_or_cpp_mark_binds_nothing_and_is_reported() {
+    let source = "// implements: FR-001-AC-1..FR-001-AC-3\nint ranged(void) { return 0; }\n";
+    let files = [("src/ranged.c", source), ("src/ranged.cpp", source)];
+    assert_eq!(
+        relations("implements", "marked-range", &files),
+        Vec::<String>::new()
+    );
+    let report = run("marked-range-report", &["coverage", "--json"], &files);
+    let reported: Vec<String> = report["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter(|d| d["reason"] == "range-in-trace-tag")
+        .map(Value::to_string)
+        .collect();
+    for (path, _) in files {
+        assert!(
+            reported
+                .iter()
+                .any(|d| d.contains(path) && d.contains("FR-001-AC-1..FR-001-AC-3")),
+            "{path}: {reported:?}"
+        );
     }
 }
