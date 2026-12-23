@@ -14,11 +14,12 @@ producer_identity:
        `version` for every kind except `records-of-processing`;
        `document_kind` is srs|architecture|trace-matrix|rmm|verification-report|
        soup|anomalies|risk-management|risk-management-plan|release-record|
-       threat-model|records-of-processing|vulnerability-management-plan|
+       threat-model|records-of-processing|cybersecurity-risk-assessment|
+       vulnerability-management-plan|
        software-description|documentation-level-decision|
        software-design-specification|device-description|
        submission-package|security-controls|
-       approval-trail|incidents|change-report|lifecycle-practices|
+       approval-trail|incidents|exposure-report|change-report|lifecycle-practices|
        development-plan|configuration-management-plan|design-reviews|
        design-history-file;
        `generated_by` is

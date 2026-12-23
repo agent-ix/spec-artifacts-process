@@ -11,6 +11,10 @@ that it reads C and C++. An older version stops with an error under it.
 
 ### Added
 
+- **Two `DossierDocument` kinds:** `document_kind` may be `cybersecurity-risk-assessment` or
+  `exposure-report`. An export of a package that holds either document no longer stops at
+  frontmatter validation.
+
 - **Second producer name:** `producer_identity.name` of a `DossierDocument` may be `dossier`
   as well as `quoin`. Documents that name `quoin` still validate.
 
