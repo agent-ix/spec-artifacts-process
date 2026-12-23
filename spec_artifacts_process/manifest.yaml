@@ -1676,6 +1676,19 @@ traceability:
       syntax: typescript_wrapper
       pattern: '\A(?:ixTrace\.)?implementing\(\s*("(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)"(?:\s*,\s*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)")*\s*,?)\s*\)'
       template: 'implementing({ids})'
+    # C and C++: the test form with the keyword `implements:`, as a whole comment
+    # directly above the definition. A comment that names an id in any other way
+    # binds nothing.
+    - name: c-implements-comment
+      language: c
+      syntax: comment
+      pattern: '\A(?://[/!]?[ \t]*|/\*[*!]?[\s*]*)implements:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)(?:[\s*]*\*/)?\s*\z'
+      template: '// implements: {ids}'
+    - name: cpp-implements-comment
+      language: cpp
+      syntax: comment
+      pattern: '\A(?://[/!]?[ \t]*|/\*[*!]?[\s*]*)implements:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)(?:[\s*]*\*/)?\s*\z'
+      template: '// implements: {ids}'
     # ── formalizes: source comments on QSL declarations (FR-094) ──
     #
     # Empty captures give the engine the marker location for diagnostics.

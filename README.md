@@ -138,6 +138,49 @@ Quire counts a tag only on a test it recognizes:
 - A C++ test inside an `#if` or `#ifdef` does not count.
 - A `.h` file is read as C.
 
+## Marks on code
+
+A mark names the requirement or the criteria that a piece of production code
+implements. It is not evidence: only a test counts for a criterion.
+
+| Language | Mark above or on the code |
+|---|---|
+| Rust | `#[implements("FR-007-AC-1")]` |
+| Python | `@implements("FR-007-AC-1")` |
+| TypeScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
+| C and C++ | `// implements: FR-007-AC-1` |
+
+In C and C++, put the mark in its own comment directly above the definition of
+the function, method, class, struct or namespace:
+
+```c
+// implements: FR-007-AC-1, FR-007-AC-2
+int lamp_on(void) { return switch_relay(1); }
+```
+
+```cpp
+class Lamp {
+ public:
+  // implements: FR-007-AC-3
+  void dim() { level_ = 1; }
+  void off();
+
+ private:
+  int level_ = 0;
+};
+
+/* implements: FR-007-AC-4 */
+void Lamp::off() { level_ = 0; }
+```
+
+The rules for the comment are those of the C and C++ test tag above. The keyword
+is lowercase. An id in any other comment does not count, and neither does a mark
+above a declaration without a body, such as a prototype in a header. Quire gives
+no warning for these. `quire trace --id FR-007-AC-1` lists the code that counts.
+
+The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
+the same Quire and Quoin versions as the C and C++ test tags.
+
 ## Contract assets
 
 - `spec_artifacts_process/semantic/main.tsp` is the only definition of the

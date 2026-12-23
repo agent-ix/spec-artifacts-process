@@ -1,0 +1,22 @@
+# Changelog
+
+Changes to the `spec-artifacts-process` module that its users notice. The notes of
+version 0.45.0 and earlier are on the
+[releases page](https://github.com/agent-ix/spec-artifacts-process/releases).
+
+## 0.46.0 (not released)
+
+This version needs quire-cli 0.59.0 or later, or a Quoin release whose notes say
+that it reads C and C++. An older version stops with an error under it.
+
+### Added
+
+- **Marks on C and C++ code:** `// implements: FR-007-AC-1` directly above a
+  function, method, class, struct or namespace names it as code of that
+  requirement (FR-004-AC-47 to FR-004-AC-49). 0.46.0 is the first version that has
+  this form. The same id in an ordinary comment does not count.
+- **Trace tags in C and C++ tests:** `// trace: FR-007-AC-1` directly above a Unity,
+  GoogleTest or CppUTest test (FR-004-AC-44 to FR-004-AC-46).
+
+See [Marks on code](README.md#marks-on-code) and
+[Trace tags in tests](README.md#trace-tags-in-tests).
