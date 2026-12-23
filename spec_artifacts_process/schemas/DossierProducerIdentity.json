@@ -4,8 +4,16 @@
   "type": "object",
   "properties": {
     "name": {
-      "type": "string",
-      "const": "quoin"
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "quoin"
+        },
+        {
+          "type": "string",
+          "const": "dossier"
+        }
+      ]
     },
     "version": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-process/NonEmptyText.json"
@@ -18,5 +26,5 @@
   "unevaluatedProperties": {
     "not": {}
   },
-  "description": "Quoin tool identity written to each generated dossier document."
+  "description": "Producing tool identity written to each generated dossier document."
 }

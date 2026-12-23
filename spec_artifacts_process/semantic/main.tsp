@@ -1205,9 +1205,9 @@ model Anomaly {
   @minItems(1) releaseRationale?: ReleaseRationaleRow[];
 }
 
-/** Quoin tool identity written to each generated dossier document. */
+/** Producing tool identity written to each generated dossier document. */
 model DossierProducerIdentity {
-  name: "quoin";
+  name: "quoin" | "dossier";
   version: NonEmptyText;
 }
 
