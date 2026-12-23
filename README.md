@@ -118,10 +118,13 @@ int main(void) {
 TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
 ```
 
-The comment holds the tag and nothing else. A tag line inside a comment that
-holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
+The comment holds the tag and nothing else. A tag line inside a `/* */` comment
+that holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
 about it. A Doxygen block and the tag can sit next to each other as two
 comments. The ids of one tag are all bare or all quoted.
+
+Each `//` line is a comment of its own. A `//` line that is exactly a tag counts,
+even in the middle of a sentence that runs over several lines.
 
 C and C++ tags need quire-cli 0.59.0 or later, or a Quoin release whose notes say
 that it reads C and C++. Under this module an older version stops
@@ -137,6 +140,59 @@ Quire counts a tag only on a test it recognizes:
 - CppUTest (C++): the file includes `CppUTest/TestHarness.h` itself.
 - A C++ test inside an `#if` or `#ifdef` does not count.
 - A `.h` file is read as C.
+
+## Marks on code
+
+A mark names the requirement or the criteria that a piece of production code
+implements. It is not evidence: only a test counts for a criterion.
+
+| Language | Mark above or on the code |
+|---|---|
+| Rust | `#[implements("FR-007-AC-1")]` |
+| Python | `@implements("FR-007-AC-1")` |
+| TypeScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
+| C and C++ | `// implements: FR-007-AC-1` |
+
+In C and C++, put the mark in its own comment directly above the definition of
+the function, method, class, struct, union, enum or namespace:
+
+```c
+// implements: FR-007-AC-1, FR-007-AC-2
+int lamp_on(void) { return switch_relay(1); }
+```
+
+```cpp
+class Lamp {
+ public:
+  // implements: FR-007-AC-3
+  void dim() { level_ = 1; }
+  void off();
+
+ private:
+  int level_ = 0;
+};
+
+/* implements: FR-007-AC-4 */
+void Lamp::off() { level_ = 0; }
+```
+
+The rules for the comment are those of the C and C++ test tag above, so a `//`
+line that is exactly a mark counts, also between lines of prose. The keyword is
+lowercase. An id in any other comment does not count.
+
+A mark also does not count in these places:
+
+- Above a declaration without a body, such as a prototype in a header.
+- Above a definition without a name. Give it one: write
+  `typedef struct lamp { int on; } lamp_t;` and not
+  `typedef struct { int on; } lamp_t;`.
+- On C++ code in a `.h` file, with quire-cli 0.59.0. It reads a `.h` file as C.
+
+Quire gives no warning about such a mark. `quire trace --id FR-007-AC-1` lists the
+code that counts.
+
+The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
+the same Quire and Quoin versions as the C and C++ test tags.
 
 ## Contract assets
 
