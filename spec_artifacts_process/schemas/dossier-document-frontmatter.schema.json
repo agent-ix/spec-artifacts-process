@@ -30,7 +30,7 @@
       "required": ["name", "version"],
       "additionalProperties": false,
       "properties": {
-        "name": {"const": "quoin"},
+        "name": {"enum": ["quoin", "dossier"]},
         "version": {"type": "string", "minLength": 1}
       }
     },

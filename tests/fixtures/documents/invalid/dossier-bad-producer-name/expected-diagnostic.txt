@@ -1,1 +1,1 @@
-[DossierDocument] frontmatter: "quoin" was expected (at producer_identity.name) [frontmatter]
+[DossierDocument] frontmatter: "other" is not one of "quoin" or "dossier" (at producer_identity.name) [frontmatter]
