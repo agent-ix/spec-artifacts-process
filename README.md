@@ -183,9 +183,13 @@ lowercase. An id in any other comment does not count.
 A mark also does not count in these places:
 
 - Above a declaration without a body, such as a prototype in a header.
-- Above a definition without a name. Give it one: write
-  `typedef struct lamp { int on; } lamp_t;` and not
-  `typedef struct { int on; } lamp_t;`.
+- Above a definition without a name: a C++ unnamed namespace, or a `typedef`
+  that declares only a pointer or an array of an unnamed struct, union or enum,
+  such as `typedef struct { int on; } *lamp_ref;`.
+- Above `typedef struct { int on; } lamp_t;` (also `union` and `enum`), with a
+  Quire built on a quire-rs that does not yet name such a type after its
+  `typedef`, such as the published quire-cli 0.59.0. A later engine takes the
+  mark and names `lamp_t`.
 - On C++ code in a `.h` file, with quire-cli 0.59.0. It reads a `.h` file as C.
 
 Quire gives no warning about such a mark. `quire trace --id FR-007-AC-1` lists the

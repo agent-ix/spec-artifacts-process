@@ -18,7 +18,10 @@ that it reads C and C++. An older version stops with an error under it.
   function, method, class, struct, union, enum or namespace names it as code of
   that requirement (FR-004-AC-47 to FR-004-AC-51). 0.46.0 is the first version that
   has this form. The same id in an ordinary comment does not count, and neither does
-  a mark above a definition without a name.
+  a mark above a definition without a name. A struct, union or enum without a name
+  takes the name of its `typedef` (`typedef struct { int on; } lamp_t;`) with a
+  Quire built on quire-rs commit ccc3ee9 or later; the published quire-cli 0.59.0 does not
+  name it.
 - **Trace tags in C and C++ tests:** `// trace: FR-007-AC-1` directly above a Unity,
   GoogleTest or CppUTest test (FR-004-AC-44 to FR-004-AC-46).
 
