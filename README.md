@@ -93,16 +93,16 @@ this module:
 | Python | `@pytest.mark.trace("FR-007-AC-1")` |
 | TypeScript | `trace("FR-007-AC-1")` |
 | Shell | `# trace: FR-007-AC-1` |
-| C and C++ | `// trace: FR-007-AC-1` |
+| C and C++ | `IX_TRACE("FR-007-AC-1");` |
 | Ada and SPARK | `-- trace: FR-007-AC-1` |
 
-In C and C++, put the tag in its own comment directly above the test. `//` and
-`/* */` both work, and one tag can list several ids:
+In C and C++, put the mark directly above the test. It is code, ends with `;`
+and can list several ids:
 
 ```c
 #include "unity.h"
 
-// trace: FR-007-AC-1, FR-007-AC-2
+IX_TRACE("FR-007-AC-1", "FR-007-AC-2");
 void test_lamp_lights(void) { TEST_ASSERT_TRUE(lamp_lit()); }
 
 int main(void) {
@@ -115,20 +115,20 @@ int main(void) {
 ```cpp
 #include <gtest/gtest.h>
 
-/* trace: FR-007-AC-3 */
+IX_TRACE("FR-007-AC-3", "TC-12");
 TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
 ```
 
-The comment holds the tag and nothing else. A tag line inside a `/* */` comment
-that holds other text, such as a Doxygen block, is not counted. `quire matrix` warns
-about it. A Doxygen block and the tag can sit next to each other as two
-comments. The ids of one tag are all bare or all quoted.
+The module reads the marks and does not define the macros: your project's C or
+C++ trace header does. A mark holds 1 to 16 plain string literals, one id in
+each. An identifier, a prefixed or escaped literal, two literals side by side,
+a trailing comma and a 17th id make the mark count for nothing. Text that is not
+a mark is ordinary C or C++, and where that is invalid Quire reports the file as
+not read. Several marks can stand above one test. A `// trace:` comment is not read. A mark directly above an `#ifdef`,
+or at the end of a file, binds nothing and gets no message.
 
-Each `//` line is a comment of its own. A `//` line that is exactly a tag counts,
-even in the middle of a sentence that runs over several lines.
-
-C and C++ tags need quire-cli 0.59.0 or later, or a Quoin release whose notes say
-that it reads C and C++. Under this module an older version stops
+C and C++ marks need a Quire or Quoin release that reads `syntax: c_macro`;
+quire-cli 0.59.0 does not. Under this module an older version stops
 `quire coverage`, `quire matrix`, `quire trace` and `quoin matrix` with an error,
 also in a project without C or C++ files.
 
@@ -140,7 +140,7 @@ Quire counts a tag only on a test it recognizes:
   another header, such as `gmock/gmock.h`, does not count.
 - CppUTest (C++): the file includes `CppUTest/TestHarness.h` itself.
 - A C++ test inside an `#if` or `#ifdef` does not count.
-- A `.h` file is read as C.
+- A GoogleTest `TEST` or `TEST_F` in a `.h` file binds its ids.
 
 In Ada and SPARK (`.ads`, `.adb`), put the tag in a `--` comment of its own in
 the comment block directly above the test:
@@ -168,21 +168,21 @@ implements. It is not evidence: only a test counts for a criterion.
 | Rust | `#[implements("FR-007-AC-1")]` |
 | Python | `@implements("FR-007-AC-1")` |
 | TypeScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
-| C and C++ | `// implements: FR-007-AC-1` |
+| C and C++ | `IX_IMPLEMENTS("FR-007-AC-1");` |
 | Ada and SPARK | `-- implements: FR-007-AC-1` |
 
-In C and C++, put the mark in its own comment directly above the definition of
-the function, method, class, struct, union, enum or namespace:
+In C and C++, put the mark directly above the definition of the function,
+method, class, struct, union, enum or namespace:
 
 ```c
-// implements: FR-007-AC-1, FR-007-AC-2
+IX_IMPLEMENTS("FR-007-AC-1", "FR-007-AC-2");
 int lamp_on(void) { return switch_relay(1); }
 ```
 
 ```cpp
 class Lamp {
  public:
-  // implements: FR-007-AC-3
+  IX_IMPLEMENTS("FR-007-AC-3");
   void dim() { level_ = 1; }
   void off();
 
@@ -190,25 +190,21 @@ class Lamp {
   int level_ = 0;
 };
 
-/* implements: FR-007-AC-4 */
+IX_IMPLEMENTS("FR-007-AC-4");
 void Lamp::off() { level_ = 0; }
 ```
 
-The rules for the comment are those of the C and C++ test tag above, so a `//`
-line that is exactly a mark counts, also between lines of prose. The keyword is
-lowercase. An id in any other comment does not count.
+The rules for the arguments are those of the C and C++ test mark above. Blank
+lines and comments between the mark and the definition change nothing. An id in a
+comment does not count, and a `// implements:` comment is not read.
 
 A mark also does not count in these places:
 
+- Above a `#pragma` or `#define` line that stands between it and the definition.
 - Above a declaration without a body, such as a prototype in a header.
 - Above a definition without a name: a C++ unnamed namespace, or a `typedef`
   that declares only a pointer or an array of an unnamed struct, union or enum,
   such as `typedef struct { int on; } *lamp_ref;`.
-- Above `typedef struct { int on; } lamp_t;` (also `union` and `enum`), with a
-  Quire built on a quire-rs that does not yet name such a type after its
-  `typedef`, such as the published quire-cli 0.59.0. A later engine takes the
-  mark and names `lamp_t`.
-- On C++ code in a `.h` file, with quire-cli 0.59.0. It reads a `.h` file as C.
 
 Quire gives no warning about such a mark. `quire trace --id FR-007-AC-1` lists the
 code that counts.
@@ -217,7 +213,7 @@ An Ada mark, `-- implements: FR-007-AC-1`, goes in the comment block directly
 above a package or subprogram.
 
 The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
-the same Quire and Quoin versions as the C and C++ test tags.
+the same Quire and Quoin versions as the C and C++ test marks.
 
 ## Contract assets
 

@@ -1,8 +1,9 @@
 //! The C, C++ and Ada forms for tests and for code of this module, read by Quire.
 //!
 //! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1),
-//! name an unnamed `typedef struct` after its typedef (quire-rs #872), and have
-//! the Ada adapter (quire-rs #873). `QUIRE` names it.
+//! name an unnamed `typedef struct` after its typedef (quire-rs #872), read
+//! `syntax: c_macro` marks (quire-rs FR-051-AC-91 to AC-93) and have the Ada
+//! adapter (quire-rs #873). `QUIRE` names it.
 
 mod support;
 
@@ -155,8 +156,8 @@ fn each_language_has_exactly_one_templated_marker() {
     declared.sort();
     let wanted = [
         ("ada", "-- trace: {ids}"),
-        ("c", "// trace: {ids}"),
-        ("cpp", "// trace: {ids}"),
+        ("c", "IX_TRACE({ids});"),
+        ("cpp", "IX_TRACE({ids});"),
         ("python", "@pytest.mark.trace({ids})"),
         ("rust", "#[trace({ids})]"),
         ("shell", "# trace: {ids}"),
@@ -180,22 +181,23 @@ fn each_language_has_exactly_one_templated_marker() {
 
 #[trace("FR-004-AC-44")]
 #[test]
-fn c_and_cpp_forms_are_declared_as_comment_markers() {
-    let c = form("c-trace-comment");
-    let cpp = form("cpp-trace-comment");
+fn c_and_cpp_forms_are_declared_as_macro_markers() {
+    let c = form("c-trace-macro");
+    let cpp = form("cpp-trace-macro");
     for (lines, language) in [(&c, "c"), (&cpp, "cpp")] {
         assert_eq!(value(lines, "language"), language);
-        assert_eq!(value(lines, "syntax"), "comment");
-        assert_eq!(value(lines, "template"), "// trace: {ids}");
+        assert_eq!(value(lines, "syntax"), "c_macro");
+        assert_eq!(value(lines, "template"), "IX_TRACE({ids});");
         assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
     }
     assert_eq!(value(&c, "pattern"), value(&cpp, "pattern"));
     let manifest =
         fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
-    let formalizes = &manifest[manifest.find("\n    formalizes:\n").expect("formalizes")..];
-    let formalizes = &formalizes[..formalizes.find("\n  status:\n").expect("status")];
-    assert!(!formalizes.contains("language: c\n"));
-    assert!(!formalizes.contains("language: cpp\n"));
+    // One marker and one `implements` form for each language, and no other.
+    for language in ["c", "cpp"] {
+        let line = format!("      language: {language}\n");
+        assert_eq!(manifest.matches(&line).count(), 2, "{language}");
+    }
 }
 
 #[trace("FR-004-AC-47")]
@@ -206,106 +208,74 @@ fn c_and_cpp_implements_forms_follow_the_test_forms() {
     let declared = |name: &str| manifest.find(&format!("\n    - name: {name}\n"));
     let implements = manifest.find("\n    implements:\n").expect("implements");
     let formalizes = manifest.find("\n    formalizes:\n").expect("formalizes");
-    let test_pattern = value(&form("c-trace-comment"), "pattern");
-    for (name, language) in [
-        ("c-implements-comment", "c"),
-        ("cpp-implements-comment", "cpp"),
-    ] {
+    let test_pattern = value(&form("c-trace-macro"), "pattern");
+    for (name, language) in [("c-implements-macro", "c"), ("cpp-implements-macro", "cpp")] {
         let at = declared(name).unwrap_or_else(|| panic!("no form {name}"));
         assert!(implements < at && at < formalizes, "{name}");
         let lines = form(name);
         assert_eq!(value(&lines, "language"), language);
-        assert_eq!(value(&lines, "syntax"), "comment");
-        assert_eq!(value(&lines, "template"), "// implements: {ids}");
+        assert_eq!(value(&lines, "syntax"), "c_macro");
+        assert_eq!(value(&lines, "template"), "IX_IMPLEMENTS({ids});");
         assert_eq!(
             value(&lines, "pattern"),
-            test_pattern.replacen("trace:", "implements:", 1)
+            test_pattern.replacen("IX_TRACE", "IX_IMPLEMENTS", 1)
         );
         assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
     }
 }
 
+/// `count` copies of the quoted criterion `n`, as the arguments of a mark.
+fn repeated(n: u32, count: usize) -> String {
+    vec![format!("\"FR-001-AC-{n}\""); count].join(", ")
+}
+
 #[trace("FR-004-AC-45")]
 #[test]
-fn tagged_c_tests_bind_the_listed_ids() {
-    let template = value(&form("c-trace-comment"), "template");
-    let bare = template.replace("{ids}", "FR-001-AC-1");
-    let quoted = template.replace("{ids}", "\"FR-001-AC-2\", \"FR-001-AC-3\"");
+fn marked_c_tests_bind_the_listed_ids() {
+    let template = value(&form("c-trace-macro"), "template");
+    let rendered = template.replace("{ids}", "\"FR-001-AC-1\", \"TC-1\"");
+    let sixteen = format!("IX_TRACE({});\nvoid most(void) {{}}", repeated(12, 16));
     let source = unity(&[
-        (
-            "rendered_bare",
-            &format!("{bare}\nvoid rendered_bare(void) {{}}"),
-        ),
-        (
-            "rendered_quoted",
-            &format!("{quoted}\nvoid rendered_quoted(void) {{}}"),
-        ),
+        ("rendered", &format!("{rendered}\nvoid rendered(void) {{}}")),
         (
             "several",
-            "// trace: FR-001-AC-4, FR-001-AC-5,FR-001-AC-6\nvoid several(void) {}",
-        ),
-        ("block", "/* trace: FR-001-AC-7 */\nvoid block(void) {}"),
-        (
-            "tight_block",
-            "/*trace:FR-001-AC-8,FR-001-AC-9*/\nvoid tight_block(void) {}",
+            "IX_TRACE(\"FR-001-AC-2\", \"FR-001-AC-3\",\"FR-001-AC-4\");\nvoid several(void) {}",
         ),
         (
-            "lined_block",
-            "/*\n * trace: FR-001-AC-10\n */\nvoid lined_block(void) {}",
+            "lined",
+            "IX_TRACE (\n    \"FR-001-AC-5\", // \"FR-001-AC-20\"\n    \"FR-001-AC-6\"\n) ;\nvoid lined(void) {}",
         ),
         (
-            "doc_line",
-            "/// trace: FR-001-AC-11\nvoid doc_line(void) {}",
+            "stacked",
+            "IX_TRACE(\"FR-001-AC-7\");\nIX_TRACE(\"FR-001-AC-8\");\nvoid stacked(void) {}",
         ),
         (
-            "doc_block",
-            "/** trace: FR-001-AC-12 */\nvoid doc_block(void) {}",
+            "apart",
+            "IX_TRACE(\"FR-001-AC-9\");\n\n/** Lights the lamp. */\n\nvoid apart(void) {}",
         ),
-        (
-            "beside_doc",
-            "/** Lights the lamp. */\n// trace: FR-001-AC-13\nvoid beside_doc(void) {}",
-        ),
-        (
-            "two_tags",
-            "// trace: FR-001-AC-14\n// trace: FR-001-AC-15\nvoid two_tags(void) {}",
-        ),
-        (
-            "stray_closer",
-            "// trace: FR-001-AC-17 */\nvoid stray_closer(void) {}",
-        ),
-        (
-            "between_prose",
-            "// The lamp no longer\n// trace: FR-001-AC-18\n// flickers.\nvoid between_prose(void) {}",
-        ),
+        ("most", &sixteen),
     ]);
     let crlf =
-        unity(&[("crlf", "// trace: FR-001-AC-16\nvoid crlf(void) {}")]).replace('\n', "\r\n");
+        unity(&[("crlf", "IX_TRACE(\"FR-001-AC-10\");\nvoid crlf(void) {}")]).replace('\n', "\r\n");
     assert_eq!(
         claims(
             "c-forms",
             &[("tests/forms.c", &source), ("tests/crlf.c", &crlf)]
         ),
         expected(
-            "c-trace-comment",
+            "c-trace-macro",
             &[
-                ("rendered_bare", 1),
-                ("rendered_quoted", 2),
-                ("rendered_quoted", 3),
+                ("rendered", 1),
+                ("several", 2),
+                ("several", 3),
                 ("several", 4),
-                ("several", 5),
-                ("several", 6),
-                ("block", 7),
-                ("tight_block", 8),
-                ("tight_block", 9),
-                ("lined_block", 10),
-                ("doc_line", 11),
-                ("doc_block", 12),
-                ("beside_doc", 13),
-                ("two_tags", 14),
-                ("two_tags", 15),
-                ("stray_closer", 17),
-                ("between_prose", 18),
-                ("crlf", 16),
+                ("lined", 5),
+                ("lined", 6),
+                ("stacked", 7),
+                ("stacked", 8),
+                ("apart", 9),
+                ("most", 12),
+                ("crlf", 10),
             ]
         )
     );
@@ -313,12 +283,12 @@ fn tagged_c_tests_bind_the_listed_ids() {
 
 #[trace("FR-004-AC-45")]
 #[test]
-fn tagged_cpp_tests_bind_the_listed_ids() {
+fn marked_cpp_tests_bind_the_listed_ids() {
     let google = "#include <gtest/gtest.h>\n\n\
-        // trace: FR-001-AC-1\nTEST(Lamp, Lights) {}\n\n\
-        /* trace: FR-001-AC-2, FR-001-AC-3 */\nTEST(Lamp, Dark) {}\n";
+        IX_TRACE(\"FR-001-AC-1\");\nTEST(Lamp, Lights) {}\n\n\
+        IX_TRACE(\"FR-001-AC-2\", \"FR-001-AC-3\");\nTEST(Lamp, Dark) {}\n";
     let cpputest = "#include <CppUTest/TestHarness.h>\n\nTEST_GROUP(Door) {};\n\n\
-        // trace: FR-001-AC-4\nTEST(Door, Opens) {}\n";
+        IX_TRACE(\"FR-001-AC-4\", \"TC-1\");\nTEST(Door, Opens) {}\n";
     assert_eq!(
         claims(
             "cpp-forms",
@@ -328,7 +298,7 @@ fn tagged_cpp_tests_bind_the_listed_ids() {
             ]
         ),
         expected(
-            "cpp-trace-comment",
+            "cpp-trace-macro",
             &[
                 ("Lamp.Lights", 1),
                 ("Lamp.Dark", 2),
@@ -339,55 +309,47 @@ fn tagged_cpp_tests_bind_the_listed_ids() {
     );
 }
 
-/// Comments that are no tag, in C and in C++.
-const NEAR_MISSES: &[&str] = &[
-    "// see trace: FR-001-AC-2",
-    "// trace: FR-001-AC-3 covers the lamp",
-    "// The trace: FR-001-AC-4 tag goes above a test.",
-    "// trace FR-001-AC-5",
-    "// traces: FR-001-AC-6",
-    "// Trace: FR-001-AC-7",
-    "// trace: FR-001-AC-8 FR-001-AC-9",
-    "// trace: FR-001-AC-10,",
-    "// trace: {ids}",
-    "// trace: \"...\"",
-    "// trace: \"FR-001-AC-11",
-    "/* Lights the lamp.\n * trace: FR-001-AC-12\n */",
-    "/* trace: FR-001-AC-13\n * and the door.\n */",
-    "/* trace: FR-001-AC-14 */ /* and more */",
-    "// trace: FR-001-AC-16\n\n",
-    "// trace: FR-001-AC-20, \"FR-001-AC-21\"",
-    "/* trace: \"FR-001-AC-22\", FR-001-AC-23 */",
-    "// trace: FR-001-AC-24..FR-001-AC-26, \"FR-001-AC-27\"",
-    "// trace: \"FR-001-AC-24..FR-001-AC-26\", FR-001-AC-27",
-    "",
-];
+/// Text above a test that names an id and is no mark of it, in C and in C++.
+fn near_misses() -> Vec<String> {
+    let mut misses: Vec<String> = [
+        "// trace: FR-001-AC-2",
+        "/* trace: \"FR-001-AC-3\" */",
+        "// IX_TRACE(\"FR-001-AC-4\");",
+        "/* IX_TRACE(\"FR-001-AC-5\"); */",
+        "IX_IMPLEMENTS(\"FR-001-AC-6\");",
+        "MY_IX_TRACE(\"FR-001-AC-7\");",
+        "IX_TRACE(\"FR-001-AC-8\", CASE_1);",
+        "IX_TRACE(L\"FR-001-AC-10\");",
+        "IX_TRACE(\"FR-001-AC-11\" \"\");",
+        "IX_TRACE(\"see FR-001-AC-12\");",
+        "IX_TRACE(\"FR-001-AC-13 FR-001-AC-14\");",
+        "IX_TRACE(\"FR-001-AC-15\\n\");",
+        "#define TAG IX_TRACE(\"FR-001-AC-16\");",
+        "IX_TRACE(\"{ids}\");",
+        "IX_TRACE(\"FR-001-AC-17\");\nint count;",
+        "const char *tag = \"IX_TRACE(\\\"FR-001-AC-18\\\");\";",
+    ]
+    .map(str::to_string)
+    .to_vec();
+    misses.push(format!("IX_TRACE({});", repeated(19, 17)));
+    misses
+}
 
 /// The near misses as `(name, definition)` pairs, each defined by `define`
-/// from a name and a body, followed by one tagged control.
+/// from a name and a body, followed by one marked control.
 fn near_miss_tests(define: fn(&str, &str) -> String) -> Vec<(String, String)> {
-    let mut tests: Vec<(String, String)> = NEAR_MISSES
+    let mut tests: Vec<(String, String)> = near_misses()
         .iter()
         .enumerate()
-        .map(|(n, comment)| {
+        .map(|(n, text)| {
             let name = format!("near_{n}");
-            let definition = format!("{comment}\n{}", define(&name, ""));
+            let definition = format!("{text}\n{}", define(&name, ""));
             (name, definition)
         })
         .collect();
-    let trailing = format!("{} // trace: FR-001-AC-17", define("trailing", ""));
-    let inside = define("inside", "\n    // trace: FR-001-AC-18\n");
-    let literal = define(
-        "literal",
-        "\n    const char *text = \"// trace: FR-001-AC-19\";\n",
-    );
-    let control = format!("// trace: FR-001-AC-1\n{}", define("control", ""));
-    for (name, definition) in [
-        ("trailing", trailing),
-        ("inside", inside),
-        ("literal", literal),
-        ("control", control),
-    ] {
+    let inside = define("inside", "\n    IX_TRACE(\"FR-001-AC-20\");\n");
+    let control = format!("IX_TRACE(\"FR-001-AC-1\");\n{}", define("control", ""));
+    for (name, definition) in [("inside", inside), ("control", control)] {
         tests.push((name.to_string(), definition));
     }
     tests
@@ -417,7 +379,7 @@ fn both_languages(c: &[(String, String)], cpp: &[(String, String)]) -> [(&'stati
 
 #[trace("FR-004-AC-46")]
 #[test]
-fn near_misses_in_c_and_cpp_comments_bind_nothing() {
+fn near_misses_above_c_and_cpp_tests_bind_nothing() {
     let sources = both_languages(
         &near_miss_tests(c_definition),
         &near_miss_tests(cpp_definition),
@@ -426,22 +388,60 @@ fn near_misses_in_c_and_cpp_comments_bind_nothing() {
         .iter()
         .map(|(path, source)| (*path, source.as_str()))
         .collect();
-    let mut wanted = expected("c-trace-comment", &[("control", 1)]);
-    wanted.extend(expected("cpp-trace-comment", &[("Near.control", 1)]));
+    let mut wanted = expected("c-trace-macro", &[("control", 1)]);
+    wanted.extend(expected("cpp-trace-macro", &[("Near.control", 1)]));
     wanted.sort();
     assert_eq!(claims("near-misses", &files), wanted);
 }
 
 #[trace("FR-004-AC-46")]
 #[test]
-fn a_range_in_a_c_or_cpp_tag_binds_nothing_and_is_reported() {
-    let ranged = |define: fn(&str, &str) -> String| -> Vec<(String, String)> {
+fn a_trailing_comma_leaves_the_file_unread_and_reported() {
+    let c = unity(&[("near", "IX_TRACE(\"FR-001-AC-9\",);\nvoid near(void) {}")]);
+    let cpp = "#include <gtest/gtest.h>\n\nIX_TRACE(\"FR-001-AC-9\",);\nTEST(Near, comma) {}\n";
+    let files = [("tests/comma.c", c.as_str()), ("tests/comma.cpp", cpp)];
+    assert_eq!(claims("comma", &files), Vec::<String>::new());
+    let report = run("comma-unread", &["coverage", "--json"], &files);
+    let mut unread: Vec<(&str, &str)> = report["unread_sources"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no unread_sources in {report}"))
+        .iter()
+        .map(|source| {
+            let text = |key: &str| source[key].as_str().unwrap_or_default();
+            (text("path"), text("reason"))
+        })
+        .collect();
+    unread.sort();
+    assert_eq!(
+        unread,
         [
-            ("bare", "// trace: FR-001-AC-1..FR-001-AC-3"),
-            ("quoted", "// trace: \"FR-001-AC-4..FR-001-AC-6\""),
+            ("tests/comma.c", "unparseable"),
+            ("tests/comma.cpp", "unparseable")
         ]
-        .map(|(name, comment)| (name.to_string(), format!("{comment}\n{}", define(name, ""))))
-        .to_vec()
+    );
+}
+
+/// The `range-in-trace-tag` diagnostics of `quire coverage` over `files`.
+fn ranges_reported(name: &str, files: &[(&str, &str)]) -> Vec<String> {
+    let report = run(name, &["coverage", "--json"], files);
+    report["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .filter(|d| d["reason"] == "range-in-trace-tag")
+        .map(Value::to_string)
+        .collect()
+}
+
+#[trace("FR-004-AC-46")]
+#[test]
+fn a_range_in_a_c_or_cpp_test_mark_binds_nothing_and_is_reported() {
+    let ranged = |define: fn(&str, &str) -> String| -> Vec<(String, String)> {
+        let mark = "IX_TRACE(\"FR-001-AC-1..FR-001-AC-3\");";
+        vec![(
+            "ranged".to_string(),
+            format!("{mark}\n{}", define("ranged", "")),
+        )]
     };
     let sources = both_languages(&ranged(c_definition), &ranged(cpp_definition));
     let files: Vec<(&str, &str)> = sources
@@ -449,59 +449,51 @@ fn a_range_in_a_c_or_cpp_tag_binds_nothing_and_is_reported() {
         .map(|(path, source)| (*path, source.as_str()))
         .collect();
     assert_eq!(claims("range-claims", &files), Vec::<String>::new());
-    let report = run("range-report", &["coverage", "--json"], &files);
-    let reported: Vec<String> = report["diagnostics"]
-        .as_array()
-        .expect("diagnostics")
-        .iter()
-        .filter(|d| d["reason"] == "range-in-trace-tag")
-        .map(Value::to_string)
-        .collect();
+    let reported = ranges_reported("range-report", &files);
     for (path, _) in &files {
-        for range in ["FR-001-AC-1..FR-001-AC-3", "FR-001-AC-4..FR-001-AC-6"] {
-            assert!(
-                reported
-                    .iter()
-                    .any(|d| d.contains(path) && d.contains(range)),
-                "{path} {range}: {reported:?}"
-            );
-        }
+        assert!(
+            reported
+                .iter()
+                .any(|d| d.contains(path) && d.contains("FR-001-AC-1..FR-001-AC-3")),
+            "{path}: {reported:?}"
+        );
     }
 }
 
 const C_CODE: &str = r#"#include "pump.h"
 
-// implements: FR-001-AC-1
+IX_IMPLEMENTS("FR-001-AC-1");
 int pump_start(void) { return 0; }
 
-/* implements: "FR-001-AC-2", "FR-001-AC-3" */
+IX_IMPLEMENTS("FR-001-AC-2", "FR-001-AC-3");
 static int pump_stop(void) { return 0; }
 
 /** Sets the speed. */
-// implements: FR-001-AC-4,FR-001-AC-5
+IX_IMPLEMENTS("FR-001-AC-4",
+              "FR-001-AC-5");
 void
 pump_speed(int speed)
 {
     (void)speed;
 }
 
-// implements: FR-001
+IX_IMPLEMENTS("FR-001");
 struct pump { int on; };
 
-// implements: FR-001-AC-12
+IX_IMPLEMENTS("FR-001-AC-12");
 union pump_value { int raw; float bar; };
 
-// implements: FR-001-AC-13
+IX_IMPLEMENTS("FR-001-AC-13");
 enum pump_state { PUMP_OFF, PUMP_ON };
 "#;
 
-const CPP_CODE: &str = "// implements: FR-001-AC-14
+const CPP_CODE: &str = r#"IX_IMPLEMENTS("FR-001-AC-14");
 namespace plant {
 
-// implements: FR-001-AC-6
+IX_IMPLEMENTS("FR-001-AC-6");
 class Pump {
  public:
-  // implements: FR-001-AC-7
+  IX_IMPLEMENTS("FR-001-AC-7");
   void start() { on_ = true; }
   void stop();
 
@@ -511,37 +503,37 @@ class Pump {
 
 }  // namespace plant
 
-/* implements: FR-001-AC-8 */
+IX_IMPLEMENTS("FR-001-AC-8");
 void plant::Pump::stop() { on_ = false; }
 
-// implements: FR-001-AC-9
+IX_IMPLEMENTS("FR-001-AC-9");
 int speed() { return 3; }
 
-// implements: FR-001-AC-15
+IX_IMPLEMENTS("FR-001-AC-15");
 struct Flow { int litres; };
 
-// implements: FR-001-AC-16
+IX_IMPLEMENTS("FR-001-AC-16");
 union Reading { int raw; float bar; };
 
-// implements: FR-001-AC-17
+IX_IMPLEMENTS("FR-001-AC-17");
 enum class State { off, on };
-";
+"#;
 
 /// A Unity and a GoogleTest file whose test is marked as code.
 fn marked_tests() -> [(&'static str, String); 2] {
     let c = unity(&[(
         "marked_test",
-        "// implements: FR-001-AC-2\nvoid marked_test(void) {}",
+        "IX_IMPLEMENTS(\"FR-001-AC-2\");\nvoid marked_test(void) {}",
     )]);
     let cpp = "#include <gtest/gtest.h>\n\n\
-        // implements: FR-001-AC-2\nTEST(Pump, Starts) {}\n";
+        IX_IMPLEMENTS(\"FR-001-AC-2\");\nTEST(Pump, Starts) {}\n";
     [("tests/marked.c", c), ("tests/marked.cpp", cpp.to_string())]
 }
 
 #[trace("FR-004-AC-48")]
 #[test]
 fn marked_c_and_cpp_code_implements_the_listed_ids() {
-    let template = value(&form("c-implements-comment"), "template");
+    let template = value(&form("c-implements-macro"), "template");
     let rendered = format!(
         "{}\nint rendered(void) {{ return 0; }}\n",
         template.replace("{ids}", "\"FR-001-AC-10\", \"FR-001-AC-11\"")
@@ -552,7 +544,7 @@ fn marked_c_and_cpp_code_implements_the_listed_ids() {
         ("src/rendered.c", rendered.as_str()),
     ];
     let mut wanted = expected(
-        "c-implements-comment",
+        "c-implements-macro",
         &[
             ("pump_start", 1),
             ("pump_stop", 2),
@@ -565,9 +557,9 @@ fn marked_c_and_cpp_code_implements_the_listed_ids() {
             ("pump_state", 13),
         ],
     );
-    wanted.push("pump FR-001 c-implements-comment".to_string());
+    wanted.push("pump FR-001 c-implements-macro".to_string());
     wanted.extend(expected(
-        "cpp-implements-comment",
+        "cpp-implements-macro",
         &[
             ("plant.Pump", 6),
             ("plant.Pump.start", 7),
@@ -593,41 +585,35 @@ fn marked_c_and_cpp_code_implements_the_listed_ids() {
 
 /// `rows` in the C form and in the C++ form, sorted.
 fn in_both_forms(rows: &[(&str, u32)]) -> Vec<String> {
-    let mut claims = expected("c-implements-comment", rows);
-    claims.extend(expected("cpp-implements-comment", rows));
+    let mut claims = expected("c-implements-macro", rows);
+    claims.extend(expected("cpp-implements-macro", rows));
     claims.sort();
     claims
 }
 
-/// Comments above a function that name an id and are no mark.
+/// Text above a function that names an id and is no mark of it.
 const NO_MARKS: &[&str] = &[
     "// FR-001-AC-2",
-    "// Starts the pump, see FR-001-AC-2.",
-    "// This function implements: FR-001-AC-2",
-    "// implements: FR-001-AC-2 at start",
-    "// implements FR-001-AC-2",
-    "// Implements: FR-001-AC-2",
-    "// trace: FR-001-AC-2",
-    "// implements: FR-001-AC-2, \"FR-001-AC-3\"",
-    "/* Starts the pump.\n * implements: FR-001-AC-2\n */",
-    "// implements: FR-001-AC-2\n",
-    "// implements: FR-001-AC-2\nint declared(int speed);",
+    "// implements: FR-001-AC-2",
+    "/* implements: \"FR-001-AC-2\" */",
+    "// IX_IMPLEMENTS(\"FR-001-AC-2\");",
+    "IX_TRACE(\"FR-001-AC-2\");",
+    "MY_IX_IMPLEMENTS(\"FR-001-AC-2\");",
+    "IX_IMPLEMENTS(\"see FR-001-AC-2\");",
+    "IX_IMPLEMENTS(\"FR-001-AC-2\");\nint declared(int speed);",
 ];
 
 #[trace("FR-004-AC-49")]
 #[test]
-fn an_ordinary_comment_marks_no_c_or_cpp_code() {
+fn other_text_marks_no_c_or_cpp_code() {
     let mut code = String::new();
-    for (n, comment) in NO_MARKS.iter().enumerate() {
-        code.push_str(&format!(
-            "{comment}\nint near_{n}(void) {{ return 0; }}\n\n"
-        ));
+    for (n, text) in NO_MARKS.iter().enumerate() {
+        code.push_str(&format!("{text}\nint near_{n}(void) {{ return 0; }}\n\n"));
     }
     code.push_str(
-        "int trailing(void) { return 0; } // implements: FR-001-AC-2\n\n\
-         int inside(void) {\n    // implements: FR-001-AC-2\n    return 0;\n}\n\n\
-         const char *literal(void) {\n    return \"// implements: FR-001-AC-2\";\n}\n\n\
-         // implements: FR-001-AC-1\nint control(void) { return 0; }\n",
+        "int inside(void) {\n    IX_IMPLEMENTS(\"FR-001-AC-2\");\n    return 0;\n}\n\n\
+         const char *literal(void) {\n    return \"IX_IMPLEMENTS(\\\"FR-001-AC-2\\\");\";\n}\n\n\
+         IX_IMPLEMENTS(\"FR-001-AC-1\");\nint control(void) { return 0; }\n",
     );
     let tests = marked_tests();
     let mut files = vec![
@@ -643,30 +629,28 @@ fn an_ordinary_comment_marks_no_c_or_cpp_code() {
 
 #[trace("FR-004-AC-50")]
 #[test]
-fn a_mark_line_between_lines_of_prose_marks_the_code() {
-    let source = "// The old pump did not do this. It no longer\n\
-        // implements: FR-001-AC-1\nint prose_before(void) { return 0; }\n\n\
-        // implements: FR-001-AC-2\n// is left to the caller.\n\
-        int prose_after(void) { return 0; }\n\n\
-        // Starts the pump.\n// implements: FR-001-AC-3\n// Call it once.\n\
-        int prose_around(void) { return 0; }\n";
-    let files = [("src/prose.c", source), ("src/prose.cpp", source)];
+fn comments_and_blank_lines_below_a_mark_change_nothing() {
+    let source = "IX_IMPLEMENTS(\"FR-001-AC-1\");\n\n\
+        // Starts the pump.\n\nint apart(void) { return 0; }\n\n\
+        IX_IMPLEMENTS(\"FR-001-AC-2\");\n// Call it once.\n\
+        IX_IMPLEMENTS(\"FR-001-AC-3\");\nint stacked(void) { return 0; }\n";
+    let files = [("src/apart.c", source), ("src/apart.cpp", source)];
     assert_eq!(
-        relations("implements", "mark-in-prose", &files),
-        in_both_forms(&[("prose_before", 1), ("prose_after", 2), ("prose_around", 3)])
+        relations("implements", "apart", &files),
+        in_both_forms(&[("apart", 1), ("stacked", 2), ("stacked", 3)])
     );
 }
 
 #[trace("FR-004-AC-51")]
 #[test]
 fn a_mark_needs_a_named_definition() {
-    let source = "// implements: FR-001-AC-1\ntypedef struct { int on; } pump_t;\n\n\
-        // implements: FR-001-AC-2\ntypedef union { int raw; float bar; } value_t;\n\n\
-        // implements: FR-001-AC-3\ntypedef enum { OFF, ON } state_t;\n\n\
-        // implements: FR-001-AC-4\ntypedef struct valve { int open; } valve_t;\n\n\
-        // implements: FR-001-AC-5\ntypedef struct { int on; } *pump_ref;\n\n\
-        // implements: FR-001-AC-6\ntypedef struct { int on; } pump_bank[4];\n";
-    let cpp = format!("{source}\n// implements: FR-001-AC-7\nnamespace {{ int hidden; }}\n");
+    let source = "IX_IMPLEMENTS(\"FR-001-AC-1\");\ntypedef struct { int on; } pump_t;\n\n\
+        IX_IMPLEMENTS(\"FR-001-AC-2\");\ntypedef union { int raw; float bar; } value_t;\n\n\
+        IX_IMPLEMENTS(\"FR-001-AC-3\");\ntypedef enum { OFF, ON } state_t;\n\n\
+        IX_IMPLEMENTS(\"FR-001-AC-4\");\ntypedef struct valve { int open; } valve_t;\n\n\
+        IX_IMPLEMENTS(\"FR-001-AC-5\");\ntypedef struct { int on; } *pump_ref;\n\n\
+        IX_IMPLEMENTS(\"FR-001-AC-6\");\ntypedef struct { int on; } pump_bank[4];\n";
+    let cpp = format!("{source}\nIX_IMPLEMENTS(\"FR-001-AC-7\");\nnamespace {{ int hidden; }}\n");
     let files = [("src/unnamed.c", source), ("src/unnamed.cpp", cpp.as_str())];
     assert_eq!(
         relations("implements", "unnamed", &files),
@@ -676,21 +660,14 @@ fn a_mark_needs_a_named_definition() {
 
 #[trace("FR-004-AC-49")]
 #[test]
-fn a_range_in_a_c_or_cpp_mark_binds_nothing_and_is_reported() {
-    let source = "// implements: FR-001-AC-1..FR-001-AC-3\nint ranged(void) { return 0; }\n";
+fn a_range_in_a_c_or_cpp_code_mark_binds_nothing_and_is_reported() {
+    let source = "IX_IMPLEMENTS(\"FR-001-AC-1..FR-001-AC-3\");\nint ranged(void) { return 0; }\n";
     let files = [("src/ranged.c", source), ("src/ranged.cpp", source)];
     assert_eq!(
         relations("implements", "marked-range", &files),
         Vec::<String>::new()
     );
-    let report = run("marked-range-report", &["coverage", "--json"], &files);
-    let reported: Vec<String> = report["diagnostics"]
-        .as_array()
-        .expect("diagnostics")
-        .iter()
-        .filter(|d| d["reason"] == "range-in-trace-tag")
-        .map(Value::to_string)
-        .collect();
+    let reported = ranges_reported("marked-range-report", &files);
     for (path, _) in files {
         assert!(
             reported

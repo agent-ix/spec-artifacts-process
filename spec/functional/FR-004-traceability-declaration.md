@@ -158,25 +158,26 @@ modules can version apart.
   of the rollup.
 - `trace_tags.markers` **SHALL** declare one canonical marker per supported
   language — Python `@pytest.mark.trace(...)`, Rust `#[trace(...)]`, TypeScript
-  `trace(...)`, shell `# trace: ...`, C and C++ `// trace: ...` — each carrying
+  `trace(...)`, shell `# trace: ...`, C and C++ `IX_TRACE(...);` — each carrying
   an authoring `template`,
   which is what makes a migration suggestion derivable. The shell form declares
   `syntax: comment` and an `entry_paths` glob list containing
   `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
   declared glob can bind. This includes selftest run scripts while keeping
   unrelated production shell scripts out of scope (quire-rs FR-051-AC-38).
-- The C and C++ forms **SHALL** be `c-trace-comment` and `cpp-trace-comment`
-  under `trace_tags.markers`, with `syntax: comment`, one shared pattern and the
-  template `// trace: {ids}` (quire-rs FR-051-AC-61, AC-62). The pattern **SHALL**
-  match a whole `//` or `/* */` comment that holds the keyword `trace:` and a
-  comma-separated list of ids, all bare or all double-quoted. A list mixing the
-  two **SHALL** bind nothing, because the engine reads only the quoted ids of
-  such a list. A comment with any other text **SHALL** bind nothing; a `*/`
-  after the list is not counted as other text, on a `//` comment as on a block
-  comment. A range in a tag **SHALL** reach the engine so that it is reported
-  (quire-rs FR-051-AC-28). An engine without the C and C++ adapters refuses a
-  model that names these languages, so a module release that carries these forms
-  **SHALL** follow the engine releases that read them.
+- The C and C++ forms **SHALL** be `c-trace-macro` and `cpp-trace-macro` under
+  `trace_tags.markers`, with `syntax: c_macro`, one shared pattern and the
+  template `IX_TRACE({ids});`, where `{ids}` renders the ids as quoted literals
+  joined by `, ` (quire-rs FR-051-AC-91 to AC-93). The pattern **SHALL** match the
+  whole mark, from the macro name through the semicolon, and **SHALL** capture one
+  or more double-quoted ids separated by commas. A literal that is not one id
+  **SHALL** bind nothing. The engine reads 1 to 16 plain string literals, so
+  an identifier, a prefixed, escaped or adjacent literal, a trailing comma and a
+  17th id bind nothing. Text that is not a mark is ordinary C or C++, and where
+  that is invalid the engine does not read the file and reports it. A range in a mark **SHALL** reach the engine so that it is
+  reported (quire-rs FR-051-AC-28). An engine without `syntax: c_macro` refuses a
+  model that declares it, so a module release that carries these forms **SHALL**
+  follow the engine releases that read them.
 - `trace_tags.implements` **SHALL** retain the templated Rust
   `Implements:` line-comment form and add a templated Rust `#[implements(...)]`
   attribute form.
@@ -220,34 +221,36 @@ modules can version apart.
   a sentence that merely names a requirement matches nothing.
 - The Rust `implements` attribute form **SHALL** capture one or more separately quoted
   ids, separated by commas, as accepted by `ix-trace-rs`.
-- The C and C++ `implements` forms **SHALL** be `c-implements-comment` and
-  `cpp-implements-comment` under `trace_tags.implements`, with `syntax: comment`,
-  one shared pattern and the template `// implements: {ids}`. The mark is a whole
-  comment, as it is for a test (quire-rs FR-051-AC-61). The pattern **SHALL** be
-  the pattern of the test forms with the keyword `implements:` in place of
-  `trace:`, so one rule for comments, id lists and ranges serves both marks. The
-  keyword is lowercase: `// Implements:` binds nothing.
-- In a run of `//` lines each line is a comment of its own. A line that holds a
-  test tag or a mark and nothing else is one, also between lines of prose. A
-  `/* */` comment that holds a tag or a mark and other text is none.
+- The C and C++ `implements` forms **SHALL** be `c-implements-macro` and
+  `cpp-implements-macro` under `trace_tags.implements`, with `syntax: c_macro`,
+  one shared pattern and the template `IX_IMPLEMENTS({ids});`. The pattern
+  **SHALL** be the pattern of the test forms with the macro name `IX_IMPLEMENTS`
+  in place of `IX_TRACE`, so one rule for id lists and ranges serves both marks.
 - A C or C++ mark **SHALL** bind to the function, method or named class, struct,
-  union, enum or namespace whose definition stands directly below it, inside or
-  outside a class body. A comment that names an id in any other way **SHALL** bind
-  nothing. A declaration without a body, such as a prototype in a header, is no
-  definition (quire-rs FR-051-AC-64), so a mark above it binds nothing. A struct,
-  union or enum without a name that a `typedef` defines is named by the typedef,
-  so a mark above `typedef struct { int on; } pump_t;` binds to `pump_t`
-  (quire-rs FR-051-AC-60 and AC-61). With its own name,
+  union, enum or namespace whose definition is the next code after it, inside or
+  outside a class body. Stacked marks all bind to it, and blank lines and comments
+  between a mark and the definition change nothing. A declaration without a body,
+  such as a prototype in a header, is no definition, so a mark above it binds
+  nothing. A struct, union or enum without a name that a `typedef` defines is
+  named by the typedef, so a mark above `typedef struct { int on; } pump_t;`
+  binds to `pump_t` (quire-rs FR-051-AC-60). With its own name,
   `typedef struct pump { int on; } pump_t;`, the mark binds to `pump`. A
   `typedef` that declares only pointers or arrays of an unnamed type, and a C++
   unnamed namespace, have no name, so a mark above them binds nothing.
+- **Replacement of the C and C++ comment forms.** In one change, the module
+  **SHALL** declare the macro forms above and **SHALL** remove the
+  `c-trace-comment`, `cpp-trace-comment`, `c-implements-comment` and
+  `cpp-implements-comment` forms, and that change **SHALL** ship with the engine
+  release that accepts `syntax: c_macro`. There is no coexistence window. After
+  it, `// trace:` and `// implements:` bind nothing in C and C++. The manifest
+  declares the macro forms and no comment form for either language.
 - The Ada and SPARK forms **SHALL** be `ada-trace-comment` under
   `trace_tags.markers` and `ada-implements-comment` under `trace_tags.implements`,
   each with `language: ada` and `syntax: comment`, templates `-- trace: {ids}` and
   `-- implements: {ids}`, and no `entry_paths`. The mark is one whole `--` comment.
-  The pattern **SHALL** be that of the C forms with `--` as the only comment
-  opener and no closing delimiter, so one rule for id lists and ranges serves
-  every comment form. Quire-rs FR-051 decides which declarations are tests and
+  The pattern **SHALL** match the keyword and a list of ids in the shape the C and
+  C++ mark patterns capture, comma separated, all bare or all quoted, with no other
+  text, so one rule for ids and ranges serves every form. Quire-rs FR-051 decides which declarations are tests and
   where a comment stands above a declaration.
 - The module **SHALL** declare the `implements` forms as a list separate from `markers`,
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
@@ -318,13 +321,13 @@ modules can version apart.
 | FR-004-AC-41 | `trace_tags` contains only `markers`, `implements`, and `formalizes`. Given QSL and Lean source comments naming the same criterion, loading this manifest and querying the criterion produces one QSL `formalizes` claim and zero Lean, `verifies`, or `implements` claims from those comments. | Test |
 | FR-004-AC-42 | The model declares `typed-test-case` (archetype `TC`, `from: frontmatter_id`) and `evaluation-scenario` (archetype `index`, section `Scenarios`, `id_column: Eval`), each `required: false` and `evidence: reference-only`, and the `verification`, `nfr-verification`, `interface-verification` and `anomaly-fix-verification` references target `test-case`, `typed-test-case` and `evaluation-scenario`. | Test |
 | FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
-| FR-004-AC-44 | `trace_tags.markers` declares `c-trace-comment` (`language: c`) and `cpp-trace-comment` (`language: cpp`), each with `syntax: comment`, template `// trace: {ids}`, the same pattern and no `entry_paths`; `formalizes` declares no C or C++ form. | Test |
-| FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `// trace:` or `/* trace: */` above them bind exactly the ids listed, all bare or all quoted, one or several, including the text the template renders, a `//` tag line between `//` lines of prose and a `//` comment with a stray `*/` after the list; no bound id contains `*/`. | Test |
-| FR-004-AC-46 | On C and C++ tests, a comment with text other than a closing `*/` before or after the list, a list mixing bare and quoted ids with or without a range, a missing colon, another keyword, a trailing or body comment, a comment detached by a blank line, the tag text inside a string literal, and a tag line inside a block comment that holds other text each bind nothing; a range in an all-bare or all-quoted tag binds nothing and is reported as `range-in-trace-tag`. | Test |
-| FR-004-AC-47 | `trace_tags.implements` declares `c-implements-comment` (`language: c`) and `cpp-implements-comment` (`language: cpp`), each with `syntax: comment`, template `// implements: {ids}` and no `entry_paths`; their pattern is the pattern of `c-trace-comment` with the keyword `implements:` in place of `trace:`. | Test |
-| FR-004-AC-48 | A C function, struct, union and enum, and a C++ function, method in a class body, method defined outside it, class, struct, union, enum and namespace, each below its own `// implements:` or `/* implements: */` comment, mint an `implements` relation with exactly the ids listed, all bare or all quoted, one or several, including the text the template renders. Neither this code nor a marked C or C++ test mints a `verifies` relation. | Test |
-| FR-004-AC-49 | On C and C++ functions, an ordinary comment that names the id, a sentence that holds the keyword and an id, the keyword `Implements:` or `trace:`, text before or after the list in the same comment, a list mixing bare and quoted ids, a trailing or body comment, a comment detached by a blank line, the mark inside a string literal, a mark line inside a block comment that holds other text, a mark above a declaration without a body and a mark above a test each mint no `implements` relation; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
-| FR-004-AC-50 | A `//` line that holds a mark and nothing else binds to the C or C++ function below, with `//` lines of prose before it, after it or both. | Test |
+| FR-004-AC-44 | `trace_tags.markers` declares `c-trace-macro` (`language: c`) and `cpp-trace-macro` (`language: cpp`), each with `syntax: c_macro`, template `IX_TRACE({ids});`, the same pattern and no `entry_paths`; the module declares no other marker or `implements` form for C or C++ than these and those of AC-47, and `formalizes` declares none. | Test |
+| FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `IX_TRACE` marks above them bind exactly the ids listed, one to 16 in a mark, including the text the template renders, a mark over several lines with a comment inside it, stacked marks, a mark separated from its test by blank lines and a comment, and CRLF line ends. | Test |
+| FR-004-AC-46 | On C and C++ tests, a `// trace:` comment, a mark inside a comment, a string literal or a macro definition, an `IX_IMPLEMENTS` mark, another macro name, an argument that is an identifier, a prefixed, escaped or adjacent literal or text that is not one id, 17 ids, a mark in the body and a mark above a declaration each bind nothing; a trailing comma binds nothing and the file is reported as unread; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
+| FR-004-AC-47 | `trace_tags.implements` declares `c-implements-macro` (`language: c`) and `cpp-implements-macro` (`language: cpp`), each with `syntax: c_macro`, template `IX_IMPLEMENTS({ids});` and no `entry_paths`; their pattern is the pattern of `c-trace-macro` with `IX_IMPLEMENTS` in place of `IX_TRACE`. | Test |
+| FR-004-AC-48 | A C function, struct, union and enum, and a C++ function, method in a class body, method defined outside it, class, struct, union, enum and namespace, each below its own `IX_IMPLEMENTS` mark, mint an `implements` relation with exactly the ids listed, one or several, including the text the template renders. Neither this code nor a marked C or C++ test mints a `verifies` relation. | Test |
+| FR-004-AC-49 | On C and C++ functions, an ordinary comment that names the id, an `// implements:` comment, a mark inside a comment, string literal or body, an `IX_TRACE` mark, another macro name, a literal that is not one id, a mark above a declaration without a body and a mark above a test each mint no `implements` relation; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
+| FR-004-AC-50 | A C or C++ mark binds to the function below it across blank lines, comments and further marks. | Test |
 | FR-004-AC-51 | In C and C++, a mark above a `typedef` of an unnamed struct, union or enum binds to the typedef name, and above a `typedef` of a named struct to the name of the struct. A mark above a `typedef` that declares only a pointer or an array of an unnamed struct, union or enum, and in C++ above an unnamed namespace, mints no `implements` relation. | Test |
 | FR-004-AC-52 | `ada-trace-comment` and `ada-implements-comment` declare `language: ada`, `syntax: comment`, the templates the Behavior section pins and no `entry_paths`, and their patterns differ only in the keyword. `formalizes` declares no Ada form. | Test |
 | FR-004-AC-53 | With a Quire that reads Ada, a `-- trace:` comment directly above an Ada test binds the listed ids, all bare or all quoted, and a `-- implements:` comment directly above a package or subprogram mints an `implements` relation with them. A tag above a blank line, in a trailing comment, in a string literal or in a comment that holds other text binds nothing. | Test |
