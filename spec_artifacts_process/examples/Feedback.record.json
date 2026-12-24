@@ -23,8 +23,8 @@
   "id": "FB-001",
   "kind": "comment",
   "provenance": {
-    "digest": "sha256:1440c00727455cb947606bd0d268f0d02bb4cc393b25aae449540ca5ecbabf14",
-    "path": "skeletons/Feedback.md"
+    "digest": "sha256:9d99ffe33e0283897343cdaee3f6c54ab46564023225ac6538f332df4460ed1c",
+    "path": "templates/Feedback.md"
   },
   "relationships": [
     {

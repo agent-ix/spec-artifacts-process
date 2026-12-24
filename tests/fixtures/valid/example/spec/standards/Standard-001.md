@@ -7,7 +7,7 @@ description: "Requirements engineering for systems and software: the processes a
 guide: "Apply to any specification bundle that declares stakeholder, user, functional and non-functional requirements. Conformance is judged on artifact structure and on requirement statements, not on tooling."
 link: "https://www.iso.org/standard/72089.html"
 ---
-<!-- Standard authoring skeleton (spec-artifacts-process). Fill every section
+<!-- Standard authoring template (spec-artifacts-process). Fill every section
      with substantive content. Contract:
      - Frontmatter: `type: Standard`; `id` matches ^[A-Za-z]{2,}-[0-9]+$;
        `code` is REQUIRED and is the stable slug spec frontmatter references

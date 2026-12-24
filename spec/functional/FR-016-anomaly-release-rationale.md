@@ -68,7 +68,7 @@ history of the file, which quoin FR-163 reads, as it reads the history of `statu
   carried as authored. The key is absent from the record when the section is absent.
 - The module SHALL declare no default for the section, its `Author` or its `Rationale`.
 - The module SHALL NOT compute the `Author` or the `Rationale` from another field, from `closed_by` or from git.
-- The shipped skeleton SHALL NOT contain the section.
+- The shipped template SHALL NOT contain the section.
 - The `Anomaly` type SHALL NOT carry a date, commit hash, release identifier, signature or
   sign-off verdict of the rationale, and SHALL NOT carry a field that marks an anomaly accepted.
 - The section SHALL NOT change the validity of any other part of the document: an `impacting`
@@ -89,12 +89,12 @@ history of the file, which quoin FR-163 reads, as it reads the history of `statu
 | FR-016-AC-5 | A section whose headers are not exactly `Author \| Rationale`, or that has no row, fails validation, at the section heading line. | Test |
 | FR-016-AC-6 | A `closed` `fixed` anomaly whose section has a placeholder `Author` and an empty `Rationale` yields one finding for the section, one for the author and one for the rationale, in one run, the section finding at the section heading line and the others at their row's line. | Test |
 | FR-016-AC-7 | The mapping lists `releaseRationale` for `Anomaly` as a `typed-table` entry set with `author` and `rationale` as authored; the key is absent for an anomaly without the section; and the emitted `Anomaly` schema declares it and rejects a mapped record with a placeholder or empty `author` or `rationale`, and one with a `releaseRationale` on a `closed` `fixed` anomaly. | Test |
-| FR-016-AC-8 | The shipped skeleton contains no `## Release Rationale` section, the manifest, mapping and `AnomalyFields.json` define no default for any of its cells, and no schema, locator or mapping computes a cell from another field. | Test |
+| FR-016-AC-8 | The shipped template contains no `## Release Rationale` section, the manifest, mapping and `AnomalyFields.json` define no default for any of its cells, and no schema, locator or mapping computes a cell from another field. | Test |
 | FR-016-AC-9 | No field or table column of the `Anomaly` type holds a date, commit hash, release identifier, signature or sign-off of the rationale, or marks an anomaly accepted. | Inspection |
 | FR-016-AC-10 | Two fixtures identical except for the presence of the section validate the same on every other finding. | Test |
 | FR-016-AC-11 | The `Anomaly` `yield_pattern.match` carries a `release_rationale` locator with `required: false`, and `AnomalyFields.json` names the property `release_rationale`. | Test |
 
 ## Dependencies
 
-- **Upstream**: [FR-014](./FR-014-anomaly-archetype-and-state-lifecycle.md), [FR-015](./FR-015-anomaly-safety-impact-assessment.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-012](./FR-012-executable-skeletons.md)
+- **Upstream**: [FR-014](./FR-014-anomaly-archetype-and-state-lifecycle.md), [FR-015](./FR-015-anomaly-safety-impact-assessment.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-012](./FR-012-executable-templates.md)
 - **Downstream**: quoin [FR-162](ix://agent-ix/quoin/FR-162), [FR-163](ix://agent-ix/quoin/FR-163), [FR-164](ix://agent-ix/quoin/FR-164)

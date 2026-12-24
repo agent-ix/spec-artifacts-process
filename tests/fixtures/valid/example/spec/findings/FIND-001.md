@@ -6,7 +6,7 @@ relationships:
   - target: "ix://example-org/example-kb/FR-001"
     type: "found_in"
 ---
-<!-- Finding authoring skeleton (spec-artifacts-process). Fill every section
+<!-- Finding authoring template (spec-artifacts-process). Fill every section
      with substantive content. Contract:
      - Frontmatter: `type: Finding`; `id` matches ^[A-Z]{2,4}-[0-9]+$ and is
        minted `FIND-NNN`. NOT `Finding-NNN`: that old pattern produced ids the

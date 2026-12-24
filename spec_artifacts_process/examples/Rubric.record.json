@@ -9,8 +9,8 @@
   ],
   "id": "example-rubric",
   "provenance": {
-    "digest": "sha256:0c50c1e0645b7e176a7819a4fa0886a9abb3e625322ff13b817eb52c022b1e82",
-    "path": "skeletons/Rubric.md"
+    "digest": "sha256:040dd3a9ef85e0e7c6157856d59377f401b6e807d0758c1e01d5ac89a3de123a",
+    "path": "templates/Rubric.md"
   },
   "type": "Rubric",
   "version": 1

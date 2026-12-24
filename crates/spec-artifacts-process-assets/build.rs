@@ -9,7 +9,7 @@ fn main() {
         PathBuf::from("manifest.yaml"),
         PathBuf::from("mappings.yaml"),
     ];
-    for directory in ["schemas", "skeletons"] {
+    for directory in ["schemas", "templates"] {
         let asset_directory = module_dir.join(directory);
         println!("cargo:rerun-if-changed={}", asset_directory.display());
         collect_files(&asset_directory, &module_dir, &mut paths);

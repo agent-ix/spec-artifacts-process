@@ -37,8 +37,8 @@
     }
   ],
   "provenance": {
-    "digest": "sha256:3007cac69c782b3473f9dbe8eb432f87651bfe67daf12cd52f79497ca733b7f3",
-    "path": "skeletons/RoleSpec.md"
+    "digest": "sha256:d1a889228d276665494187359e71613a1454313af0fe397ebaf2cb8ab8ad8614",
+    "path": "templates/RoleSpec.md"
   },
   "relationships": [
     {

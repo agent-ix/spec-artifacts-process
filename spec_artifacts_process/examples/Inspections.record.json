@@ -12,8 +12,8 @@
     }
   ],
   "provenance": {
-    "digest": "sha256:15972a88c0d23b4b6f99ae3640a9e6535396176df661b74a18cc882aeda16c5b",
-    "path": "skeletons/Inspections.md"
+    "digest": "sha256:6ff8554d586572b80feb513f13241140db4e2c83bbc9d64a73de7b9eb833e62e",
+    "path": "templates/Inspections.md"
   },
   "title": "Inspection and analysis record",
   "type": "Inspections"
