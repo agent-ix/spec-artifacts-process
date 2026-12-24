@@ -172,9 +172,9 @@ modules can version apart.
   whole mark, from the macro name through the semicolon, and **SHALL** capture one
   or more double-quoted ids separated by commas. A literal that is not one id
   **SHALL** bind nothing. The engine reads 1 to 16 plain string literals, so
-  an identifier and a prefixed, escaped or adjacent literal bind nothing. A
-  trailing comma binds nothing and is a syntax error: the engine does not read
-  the file and reports it. A range in a mark **SHALL** reach the engine so that it is
+  an identifier, a prefixed, escaped or adjacent literal, a trailing comma and a
+  17th id bind nothing. Text that is not a mark is ordinary C or C++, and where
+  that is invalid the engine does not read the file and reports it. A range in a mark **SHALL** reach the engine so that it is
   reported (quire-rs FR-051-AC-28). An engine without `syntax: c_macro` refuses a
   model that declares it, so a module release that carries these forms **SHALL**
   follow the engine releases that read them.

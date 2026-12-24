@@ -120,9 +120,10 @@ TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
 
 The module reads the marks and does not define the macros: your project's C or
 C++ trace header does. A mark holds 1 to 16 plain string literals, one id in
-each. An identifier, a prefixed or escaped literal and two literals side by side
-make the mark count for nothing. A trailing comma is a syntax error: Quire does
-not read that file and reports it. Several marks can stand above one test. A `// trace:` comment is not read. A mark directly above an `#ifdef`,
+each. An identifier, a prefixed or escaped literal, two literals side by side,
+a trailing comma and a 17th id make the mark count for nothing. Text that is not
+a mark is ordinary C or C++, and where that is invalid Quire reports the file as
+not read. Several marks can stand above one test. A `// trace:` comment is not read. A mark directly above an `#ifdef`,
 or at the end of a file, binds nothing and gets no message.
 
 C and C++ marks need a Quire or Quoin release that reads `syntax: c_macro`;
@@ -138,7 +139,7 @@ Quire counts a tag only on a test it recognizes:
   another header, such as `gmock/gmock.h`, does not count.
 - CppUTest (C++): the file includes `CppUTest/TestHarness.h` itself.
 - A C++ test inside an `#if` or `#ifdef` does not count.
-- A `.h` file is read as C.
+- A GoogleTest `TEST` or `TEST_F` in a `.h` file binds its ids.
 
 ## Marks on code
 
@@ -181,6 +182,7 @@ comment does not count, and a `// implements:` comment is not read.
 
 A mark also does not count in these places:
 
+- Above a `#pragma` or `#define` line that stands between it and the definition.
 - Above a declaration without a body, such as a prototype in a header.
 - Above a definition without a name: a C++ unnamed namespace, or a `typedef`
   that declares only a pointer or an array of an unnamed struct, union or enum,
