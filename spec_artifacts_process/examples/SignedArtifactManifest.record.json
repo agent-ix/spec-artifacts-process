@@ -1,0 +1,41 @@
+{
+  "content": {
+    "byteLength": 1024,
+    "name": "package.pdf",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "id": "SAM-001",
+  "items": [
+    {
+      "disposition": "supplied",
+      "itemId": "ITEM-1",
+      "sectionId": "3"
+    },
+    {
+      "confirmation": {
+        "path": "evidence/statement.pdf",
+        "revision": "3333333333333333333333333333333333333333"
+      },
+      "disposition": "accepted",
+      "itemId": "ITEM-2",
+      "sectionId": "4"
+    }
+  ],
+  "profile": {
+    "blob": "2222222222222222222222222222222222222222",
+    "path": "submissions/example.yaml",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "schema": "signed-artifact-manifest/v1",
+  "signature": {
+    "format": "detached-v1",
+    "purpose": "signed-artifact-manifest",
+    "signer": "reviewer@example.invalid"
+  },
+  "source": {
+    "commit": "1111111111111111111111111111111111111111",
+    "repository": "ix://example-org/example-repository/spec"
+  },
+  "title": "Signed artifact manifest",
+  "type": "SignedArtifactManifest"
+}

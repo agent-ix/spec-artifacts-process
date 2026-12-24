@@ -363,6 +363,9 @@ make install        # npm ci in spec_artifacts_process/semantic: TypeSpec compil
 make schemas        # emit spec_artifacts_process/schemas/ from semantic/main.tsp
 make schemas-check  # fail when the committed schemas differ from the source
 make modules        # upstream modules into tools/; cargo builds the pinned Quire CLI there
+make native-setup   # build the packer from filament-core-data at FCD_REV
+make native-lower   # check native/declarations.json and its samples
+make native         # build and verify Rust, TypeScript and Python packages
 make test           # cargo test: strict Quire validation of tests/fixtures
 make lint           # schemas-check, cargo fmt --check, clippy
 make pack           # npm pack --dry-run
