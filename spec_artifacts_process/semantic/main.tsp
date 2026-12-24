@@ -297,6 +297,7 @@ enum DossierKind {
   `approval-trail`,
   incidents,
   `exposure-report`,
+  `transformation-report`,
   `change-report`,
   `lifecycle-practices`,
   `development-plan`,
