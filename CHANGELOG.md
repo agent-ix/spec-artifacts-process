@@ -12,6 +12,9 @@ needs a Quire that reads Ada, which no published version does yet.
 
 ### Added
 
+- **Trace tags in JavaScript:** the TypeScript forms also read `.js`, `.mjs`, `.cjs`,
+  `.jsx`, `.mts` and `.cts` files, with a Quire that reads them (FR-004-AC-54).
+
 - **Trace tags and marks in Ada and SPARK:** `-- trace: FR-007-AC-1` directly above a
   test and `-- implements: FR-007-AC-1` directly above a package or subprogram
   (FR-004-AC-52, FR-004-AC-53).

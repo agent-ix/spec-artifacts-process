@@ -91,7 +91,7 @@ this module:
 |---|---|
 | Rust | `#[trace("FR-007-AC-1")]` |
 | Python | `@pytest.mark.trace("FR-007-AC-1")` |
-| TypeScript | `trace("FR-007-AC-1")` |
+| TypeScript and JavaScript | `trace("FR-007-AC-1")` |
 | Shell | `# trace: FR-007-AC-1` |
 | C and C++ | `IX_TRACE("FR-007-AC-1");` |
 | Ada and SPARK | `-- trace: FR-007-AC-1` |
@@ -167,7 +167,7 @@ implements. It is not evidence: only a test counts for a criterion.
 |---|---|
 | Rust | `#[implements("FR-007-AC-1")]` |
 | Python | `@implements("FR-007-AC-1")` |
-| TypeScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
+| TypeScript and JavaScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
 | C and C++ | `IX_IMPLEMENTS("FR-007-AC-1");` |
 | Ada and SPARK | `-- implements: FR-007-AC-1` |
 

@@ -3,7 +3,8 @@
 //! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1),
 //! name an unnamed `typedef struct` after its typedef (quire-rs #872), read
 //! `syntax: c_macro` marks (quire-rs FR-051-AC-91 to AC-93) and have the Ada
-//! adapter (quire-rs #873). `QUIRE` names it.
+//! adapter (quire-rs #873). The JavaScript test needs quire-rs FR-051-AC-94.
+//! `QUIRE` names it.
 
 mod support;
 
@@ -783,5 +784,53 @@ fn ada_tags_bind_from_the_comment_above() {
     assert_eq!(
         relations("implements", "ada-implements", &files),
         expected("ada-implements-comment", &[("Lamp", 8), ("Lamp.Light", 9)])
+    );
+}
+
+#[test]
+#[trace("FR-004-AC-54")]
+fn javascript_files_bind_through_the_typescript_forms() {
+    const EXTENSIONS: [&str; 6] = ["js", "mjs", "cjs", "jsx", "mts", "cts"];
+    let files: Vec<(String, String)> = EXTENSIONS
+        .iter()
+        .zip(1..)
+        .flat_map(|(extension, n)| {
+            [
+                (
+                    format!("tests/case_{extension}.test.{extension}"),
+                    format!("it('case {extension}', () => {{\n  trace('FR-001-AC-{n}');\n}});\n"),
+                ),
+                (
+                    format!("src/code_{extension}.{extension}"),
+                    format!(
+                        "export const run_{extension} = implementing(\"FR-001-AC-{n}\")(() => 1);\n"
+                    ),
+                ),
+            ]
+        })
+        .collect();
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), text.as_str()))
+        .collect();
+
+    let rows = |prefix: &str, form: &str| {
+        let symbols: Vec<String> = EXTENSIONS.iter().map(|e| format!("{prefix}{e}")).collect();
+        let rows: Vec<(&str, u32)> = symbols.iter().map(String::as_str).zip(1..).collect();
+        expected(form, &rows)
+    };
+
+    assert_eq!(
+        claims("javascript-verifies", &files),
+        rows("case ", "ts-trace-helper")
+    );
+    assert_eq!(
+        relations("implements", "javascript-implements", &files),
+        rows("run_", "typescript-implements-wrapper")
+    );
+    assert!(
+        !fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml"))
+            .expect("manifest")
+            .contains("language: javascript\n")
     );
 }
