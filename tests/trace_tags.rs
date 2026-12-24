@@ -4,7 +4,8 @@
 //! name an unnamed `typedef struct` after its typedef (quire-rs #872), read
 //! `syntax: c_macro` marks (quire-rs FR-051-AC-91 to AC-93) and have the Ada
 //! adapter (quire-rs #873). The JavaScript test needs quire-rs FR-051-AC-94,
-//! and the C# tests its `csharp-symbols` feature.
+//! the C# tests its `csharp-symbols` feature and the Java tests its
+//! `java-symbols` feature.
 //! `QUIRE` names it.
 
 mod support;
@@ -161,6 +162,7 @@ fn each_language_has_exactly_one_templated_marker() {
         ("c", "IX_TRACE({ids});"),
         ("cpp", "IX_TRACE({ids});"),
         ("csharp", "[Trace({ids})]"),
+        ("java", "@Trace({ {ids} })"),
         ("python", "@pytest.mark.trace({ids})"),
         ("rust", "#[trace({ids})]"),
         ("shell", "# trace: {ids}"),
@@ -977,5 +979,183 @@ fn other_text_binds_nothing_in_csharp() {
     assert_eq!(
         relations("implements", "csharp-near-implements", &files),
         Vec::<String>::new()
+    );
+}
+
+#[trace("FR-004-AC-59")]
+#[test]
+fn java_forms_are_declared_as_annotation_markers() {
+    for (name, template) in [
+        ("java-trace-annotation", "@Trace({ {ids} })"),
+        ("java-implements-annotation", "@Implements({ {ids} })"),
+    ] {
+        let lines = form(name);
+        assert_eq!(value(&lines, "language"), "java");
+        assert_eq!(value(&lines, "syntax"), "java_annotation");
+        assert_eq!(value(&lines, "template"), template);
+        assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
+    }
+    assert_eq!(
+        value(&form("java-implements-annotation"), "pattern"),
+        value(&form("java-trace-annotation"), "pattern").replacen("Trace\\s", "Implements\\s", 1)
+    );
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    assert_eq!(manifest.matches("\n      language: java\n").count(), 2);
+}
+
+const JAVA_TESTS: &str = r#"package plant;
+
+class PumpTest {
+    @Test
+    @Trace({"FR-001-AC-1", "FR-001-AC-2"})
+    void list() { }
+
+    @ParameterizedTest
+    @io.github.agentix.trace.Trace("FR-001-AC-3")
+    void qualified(int n) { }
+
+    @Trace ( { "FR-001-AC-4", } ) @RepeatedTest(2) void spaced() { }
+
+    @org.junit.jupiter.api.Test
+    @Trace(
+        "FR-001-AC-5")
+    void multiline() { }
+}
+"#;
+
+const JAVA_CODE: &str = r#"package plant;
+
+@Implements("FR-001-AC-6")
+public final class Pump {
+    @Implements({"FR-001-AC-7", "FR-001-AC-8"})
+    public void start() { }
+
+    @io.github.agentix.trace.Implements("FR-001-AC-9")
+    Pump() { }
+}
+
+@Implements("FR-001-AC-10")
+record Frame(int size) { }
+"#;
+
+#[trace("FR-004-AC-60", "FR-004-AC-61")]
+#[test]
+fn java_annotations_bind_tests_and_code() {
+    let files = [
+        ("src/test/java/plant/PumpTest.java", JAVA_TESTS),
+        ("src/main/java/plant/Pump.java", JAVA_CODE),
+    ];
+    assert_eq!(
+        claims("java-verifies", &files),
+        expected(
+            "java-trace-annotation",
+            &[
+                ("plant.PumpTest.list", 1),
+                ("plant.PumpTest.list", 2),
+                ("plant.PumpTest.qualified", 3),
+                ("plant.PumpTest.spaced", 4),
+                ("plant.PumpTest.multiline", 5),
+            ]
+        )
+    );
+    assert_eq!(
+        relations("implements", "java-implements", &files),
+        expected(
+            "java-implements-annotation",
+            &[
+                ("plant.Pump", 6),
+                ("plant.Pump.start", 7),
+                ("plant.Pump.start", 8),
+                ("plant.Pump.Pump", 9),
+                ("plant.Frame", 10),
+            ]
+        )
+    );
+}
+
+const JAVA_NEAR: &str = r#"class NearTest {
+    static final String ID = "FR-001-AC-1";
+
+    // @Trace("FR-001-AC-2")
+    /** @Implements("FR-001-AC-3") */
+    @Test
+    void commented() { String s = "@Trace(\"FR-001-AC-4\")"; }
+
+    String block = """
+        @Implements("FR-001-AC-5")
+        """;
+
+    @Test @Trace(ID)
+    void constant() { }
+
+    @Test @Trace({"FR-001-AC-6", ID})
+    void constantInList() { }
+
+    @Test @Trace("FR-001-AC-7" + "")
+    void concatenation() { }
+
+    @Test @Trace("""
+        FR-001-AC-8""")
+    void textBlock() { }
+
+    @Test @Trace(value = "FR-001-AC-9")
+    void named() { }
+
+    @Test @Trace(operationName = "FR-001-AC-10")
+    void otherNamed() { }
+
+    @Implements(FR.class)
+    void classLiteral() { }
+
+    @Implements(value = "FR-001-AC-11")
+    void namedOnCode() { }
+
+    @Implements("""
+        FR-001-AC-12""")
+    void textBlockOnCode() { }
+
+    @Implements(ID)
+    void constantOnCode() { }
+
+    @Test @Tag("FR-001-AC-13")
+    void otherAnnotation() { }
+
+    @Test @Other.Trace("FR-001-AC-14")
+    void otherQualifier() { }
+
+    @Trace("FR-001-AC-15")
+    void notATest() { }
+
+    @Test @Implements("FR-001-AC-16")
+    void implementsOnATest() { }
+
+    @Implements("FR-001-AC-17")
+    int field;
+
+    void parameter(@Implements("FR-001-AC-18") int n) { }
+
+    @Test @Trace("FR-001-AC-19")
+    void control() { }
+
+    @Implements("FR-001-AC-20")
+    void controlCode() { }
+}
+"#;
+
+#[trace("FR-004-AC-62")]
+#[test]
+fn other_text_binds_nothing_in_java() {
+    let files = [("src/test/java/NearTest.java", JAVA_NEAR)];
+    assert_eq!(
+        claims("java-near", &files),
+        expected("java-trace-annotation", &[("NearTest.control", 19)])
+    );
+    assert_eq!(
+        relations("implements", "java-near-implements", &files),
+        expected(
+            "java-implements-annotation",
+            &[("NearTest.controlCode", 20)]
+        )
     );
 }
