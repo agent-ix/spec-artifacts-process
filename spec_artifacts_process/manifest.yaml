@@ -1591,23 +1591,22 @@ traceability:
       entry_paths:
       - 'scripts/audits/**/*.sh'
       - 'selftest/**/run.sh'
-    # C and C++ (quire-rs FR-051-AC-61): the tag is a whole `//` or `/* */`
-    # comment above a test, reading `trace: FR-007-AC-1`. The engine requires
-    # the pattern to match the complete comment, so a comment holding any other
-    # text binds nothing. Ids are id-shaped, so a placeholder binds nothing and a
-    # closing `*/` is never part of an id. A list is all bare or all quoted:
-    # the engine reads only the quoted ids of a list that has any. A range is
-    # let through for the engine to report. One pattern serves both languages.
-    - name: c-trace-comment
+    # C and C++ (quire-rs FR-051-AC-91 to AC-93): the tag is a macro mark above a
+    # test, `IX_TRACE("FR-007-AC-1", "TC-1");`. The engine reads 1 to 16 plain
+    # string literals and requires the pattern to match the whole mark through
+    # its `;`. Comments are no tag. Ids are id-shaped, so a placeholder binds
+    # nothing. A range is let through for the engine to report. One pattern
+    # serves both languages.
+    - name: c-trace-macro
       language: c
-      syntax: comment
-      pattern: '\A(?://[/!]?[ \t]*|/\*[*!]?[\s*]*)trace:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)(?:[\s*]*\*/)?\s*\z'
-      template: '// trace: {ids}'
-    - name: cpp-trace-comment
+      syntax: c_macro
+      pattern: '\AIX_TRACE\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?")*)\s*\)\s*;\z'
+      template: 'IX_TRACE({ids});'
+    - name: cpp-trace-macro
       language: cpp
-      syntax: comment
-      pattern: '\A(?://[/!]?[ \t]*|/\*[*!]?[\s*]*)trace:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)(?:[\s*]*\*/)?\s*\z'
-      template: '// trace: {ids}'
+      syntax: c_macro
+      pattern: '\AIX_TRACE\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?")*)\s*\)\s*;\z'
+      template: 'IX_TRACE({ids});'
     # ── implements: what code a requirement is ABOUT (quire-rs FR-062) ──
     #
     # A SEPARATE list from `markers`, and the separation is the whole point:
@@ -1676,19 +1675,19 @@ traceability:
       syntax: typescript_wrapper
       pattern: '\A(?:ixTrace\.)?implementing\(\s*("(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)"(?:\s*,\s*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)")*\s*,?)\s*\)'
       template: 'implementing({ids})'
-    # C and C++: the test form with the keyword `implements:`, as a whole comment
-    # directly above the definition. A comment that names an id in any other way
-    # binds nothing.
-    - name: c-implements-comment
+    # C and C++: the macro mark for code, `IX_IMPLEMENTS("FR-007-AC-1");`,
+    # directly above the definition. The pattern is the test mark's with this
+    # macro name.
+    - name: c-implements-macro
       language: c
-      syntax: comment
-      pattern: '\A(?://[/!]?[ \t]*|/\*[*!]?[\s*]*)implements:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)(?:[\s*]*\*/)?\s*\z'
-      template: '// implements: {ids}'
-    - name: cpp-implements-comment
+      syntax: c_macro
+      pattern: '\AIX_IMPLEMENTS\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?")*)\s*\)\s*;\z'
+      template: 'IX_IMPLEMENTS({ids});'
+    - name: cpp-implements-macro
       language: cpp
-      syntax: comment
-      pattern: '\A(?://[/!]?[ \t]*|/\*[*!]?[\s*]*)implements:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)(?:[\s*]*\*/)?\s*\z'
-      template: '// implements: {ids}'
+      syntax: c_macro
+      pattern: '\AIX_IMPLEMENTS\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?")*)\s*\)\s*;\z'
+      template: 'IX_IMPLEMENTS({ids});'
     # ── formalizes: source comments on QSL declarations (FR-094) ──
     #
     # Empty captures give the engine the marker location for diagnostics.
