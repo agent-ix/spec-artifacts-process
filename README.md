@@ -120,9 +120,10 @@ TEST(Lamp, StaysDark) { EXPECT_FALSE(lamp_lit()); }
 
 The module reads the marks and does not define the macros: your project's C or
 C++ trace header does. A mark holds 1 to 16 plain string literals, one id in
-each. An identifier, a prefixed or escaped literal, two literals side by side and
-a trailing comma make the mark count for nothing. Several marks can stand above
-one test. A `// trace:` comment is not read.
+each. An identifier, a prefixed or escaped literal and two literals side by side
+make the mark count for nothing. A trailing comma is a syntax error: Quire does
+not read that file and reports it. Several marks can stand above one test. A `// trace:` comment is not read. A mark directly above an `#ifdef`,
+or at the end of a file, binds nothing and gets no message.
 
 C and C++ marks need a Quire or Quoin release that reads `syntax: c_macro`;
 quire-cli 0.59.0 does not. Under this module an older version stops

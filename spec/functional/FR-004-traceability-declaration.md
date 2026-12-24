@@ -172,8 +172,9 @@ modules can version apart.
   whole mark, from the macro name through the semicolon, and **SHALL** capture one
   or more double-quoted ids separated by commas. A literal that is not one id
   **SHALL** bind nothing. The engine reads 1 to 16 plain string literals, so
-  an identifier, a prefixed, escaped or adjacent literal and a trailing comma
-  bind nothing. A range in a mark **SHALL** reach the engine so that it is
+  an identifier and a prefixed, escaped or adjacent literal bind nothing. A
+  trailing comma binds nothing and is a syntax error: the engine does not read
+  the file and reports it. A range in a mark **SHALL** reach the engine so that it is
   reported (quire-rs FR-051-AC-28). An engine without `syntax: c_macro` refuses a
   model that declares it, so a module release that carries these forms **SHALL**
   follow the engine releases that read them.
@@ -314,7 +315,7 @@ modules can version apart.
 | FR-004-AC-43 | In a corpus with a `TC` document and an `index` document with a `Scenarios` table, an `FR` `Verification` cell naming the `TC` document's id or the scenario's id resolves, and a cell naming an id neither mints is reported as `dangling-trace-reference`. | Test |
 | FR-004-AC-44 | `trace_tags.markers` declares `c-trace-macro` (`language: c`) and `cpp-trace-macro` (`language: cpp`), each with `syntax: c_macro`, template `IX_TRACE({ids});`, the same pattern and no `entry_paths`; the module declares no other marker or `implements` form for C or C++ than these and those of AC-47, and `formalizes` declares none. | Test |
 | FR-004-AC-45 | A Unity test registered in `main`, a GoogleTest `TEST` and a CppUTest `TEST` carrying `IX_TRACE` marks above them bind exactly the ids listed, one to 16 in a mark, including the text the template renders, a mark over several lines with a comment inside it, stacked marks, a mark separated from its test by blank lines and a comment, and CRLF line ends. | Test |
-| FR-004-AC-46 | On C and C++ tests, a `// trace:` comment, a mark inside a comment, a string literal or a macro definition, an `IX_IMPLEMENTS` mark, another macro name, an argument that is an identifier, a prefixed, escaped or adjacent literal or text that is not one id, a trailing comma, 17 ids, a mark in the body and a mark above a declaration each bind nothing; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
+| FR-004-AC-46 | On C and C++ tests, a `// trace:` comment, a mark inside a comment, a string literal or a macro definition, an `IX_IMPLEMENTS` mark, another macro name, an argument that is an identifier, a prefixed, escaped or adjacent literal or text that is not one id, 17 ids, a mark in the body and a mark above a declaration each bind nothing; a trailing comma binds nothing and the file is reported as unread; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
 | FR-004-AC-47 | `trace_tags.implements` declares `c-implements-macro` (`language: c`) and `cpp-implements-macro` (`language: cpp`), each with `syntax: c_macro`, template `IX_IMPLEMENTS({ids});` and no `entry_paths`; their pattern is the pattern of `c-trace-macro` with `IX_IMPLEMENTS` in place of `IX_TRACE`. | Test |
 | FR-004-AC-48 | A C function, struct, union and enum, and a C++ function, method in a class body, method defined outside it, class, struct, union, enum and namespace, each below its own `IX_IMPLEMENTS` mark, mint an `implements` relation with exactly the ids listed, one or several, including the text the template renders. Neither this code nor a marked C or C++ test mints a `verifies` relation. | Test |
 | FR-004-AC-49 | On C and C++ functions, an ordinary comment that names the id, an `// implements:` comment, a mark inside a comment, string literal or body, an `IX_TRACE` mark, another macro name, a literal that is not one id, a mark above a declaration without a body and a mark above a test each mint no `implements` relation; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |

@@ -318,7 +318,6 @@ fn near_misses() -> Vec<String> {
         "IX_IMPLEMENTS(\"FR-001-AC-6\");",
         "MY_IX_TRACE(\"FR-001-AC-7\");",
         "IX_TRACE(\"FR-001-AC-8\", CASE_1);",
-        "IX_TRACE(\"FR-001-AC-9\",);",
         "IX_TRACE(L\"FR-001-AC-10\");",
         "IX_TRACE(\"FR-001-AC-11\" \"\");",
         "IX_TRACE(\"see FR-001-AC-12\");",
@@ -392,6 +391,33 @@ fn near_misses_above_c_and_cpp_tests_bind_nothing() {
     wanted.extend(expected("cpp-trace-macro", &[("Near.control", 1)]));
     wanted.sort();
     assert_eq!(claims("near-misses", &files), wanted);
+}
+
+#[trace("FR-004-AC-46")]
+#[test]
+fn a_trailing_comma_leaves_the_file_unread_and_reported() {
+    let c = unity(&[("near", "IX_TRACE(\"FR-001-AC-9\",);\nvoid near(void) {}")]);
+    let cpp = "#include <gtest/gtest.h>\n\nIX_TRACE(\"FR-001-AC-9\",);\nTEST(Near, comma) {}\n";
+    let files = [("tests/comma.c", c.as_str()), ("tests/comma.cpp", cpp)];
+    assert_eq!(claims("comma", &files), Vec::<String>::new());
+    let report = run("comma-unread", &["coverage", "--json"], &files);
+    let mut unread: Vec<(&str, &str)> = report["unread_sources"]
+        .as_array()
+        .unwrap_or_else(|| panic!("no unread_sources in {report}"))
+        .iter()
+        .map(|source| {
+            let text = |key: &str| source[key].as_str().unwrap_or_default();
+            (text("path"), text("reason"))
+        })
+        .collect();
+    unread.sort();
+    assert_eq!(
+        unread,
+        [
+            ("tests/comma.c", "unparseable"),
+            ("tests/comma.cpp", "unparseable")
+        ]
+    );
 }
 
 /// The `range-in-trace-tag` diagnostics of `quire coverage` over `files`.
