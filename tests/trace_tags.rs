@@ -1,8 +1,8 @@
-//! The C and C++ forms for tests and for code of this module, read by Quire.
+//! The C, C++ and Ada forms for tests and for code of this module, read by Quire.
 //!
 //! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1),
-//! and name an unnamed `typedef struct` after its typedef (quire-rs #872).
-//! `QUIRE` names it.
+//! name an unnamed `typedef struct` after its typedef (quire-rs #872), and have
+//! the Ada adapter (quire-rs #873). `QUIRE` names it.
 
 mod support;
 
@@ -154,6 +154,7 @@ fn each_language_has_exactly_one_templated_marker() {
         .collect();
     declared.sort();
     let wanted = [
+        ("ada", "-- trace: {ids}"),
         ("c", "// trace: {ids}"),
         ("cpp", "// trace: {ids}"),
         ("python", "@pytest.mark.trace({ids})"),
@@ -698,4 +699,103 @@ fn a_range_in_a_c_or_cpp_mark_binds_nothing_and_is_reported() {
             "{path}: {reported:?}"
         );
     }
+}
+
+#[trace("FR-004-AC-52")]
+#[test]
+fn ada_forms_are_declared_as_comment_forms() {
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    for (name, template) in [
+        ("ada-trace-comment", "-- trace: {ids}"),
+        ("ada-implements-comment", "-- implements: {ids}"),
+    ] {
+        let lines = form(name);
+        assert_eq!(value(&lines, "language"), "ada");
+        assert_eq!(value(&lines, "syntax"), "comment");
+        assert_eq!(value(&lines, "template"), template);
+        assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
+    }
+    assert_eq!(
+        value(&form("ada-implements-comment"), "pattern"),
+        value(&form("ada-trace-comment"), "pattern").replacen("trace:", "implements:", 1)
+    );
+    let formalizes = &manifest[manifest.find("\n    formalizes:\n").expect("formalizes")..];
+    let formalizes = &formalizes[..formalizes.find("\n  status:\n").expect("status")];
+    assert!(!formalizes.contains("language: ada\n"));
+}
+
+const ADA_TESTS: &str = "\
+package body Lamp_Tests is
+
+   --  trace: FR-001-AC-1, FR-001-AC-2
+   procedure Test_Lights is
+   begin
+      null;
+   end Test_Lights;
+
+   -- trace: \"FR-001-AC-3\"
+   procedure Test_Quoted is
+   begin
+      null;
+   end Test_Quoted;
+
+   --  trace: FR-001-AC-4
+
+   procedure Test_Blank_Line is
+      S : constant String := \"-- trace: FR-001-AC-5\";
+   begin
+      null;
+   end Test_Blank_Line;
+
+   --  the test of trace: FR-001-AC-6
+   procedure Test_Other_Text is
+   begin
+      null;
+   end Test_Other_Text;
+
+   X : Integer;  -- trace: FR-001-AC-7
+   procedure Test_Trailing is
+   begin
+      null;
+   end Test_Trailing;
+
+end Lamp_Tests;
+";
+
+const ADA_CODE: &str = "\
+--  implements: FR-001-AC-8
+package Lamp is
+
+   -- implements: FR-001-AC-9
+   procedure Light;
+
+   --  Implements: FR-001-AC-10
+   procedure Capital;
+
+end Lamp;
+";
+
+#[trace("FR-004-AC-53")]
+#[test]
+fn ada_tags_bind_from_the_comment_above() {
+    let files = [
+        ("tests/lamp_tests.adb", ADA_TESTS),
+        ("src/lamp.ads", ADA_CODE),
+    ];
+    assert_eq!(
+        claims("ada-verifies", &files),
+        expected(
+            "ada-trace-comment",
+            &[
+                ("Lamp_Tests.Test_Lights", 1),
+                ("Lamp_Tests.Test_Lights", 2),
+                ("Lamp_Tests.Test_Quoted", 3),
+            ]
+        )
+    );
+    assert_eq!(
+        relations("implements", "ada-implements", &files),
+        expected("ada-implements-comment", &[("Lamp", 8), ("Lamp.Light", 9)])
+    );
 }

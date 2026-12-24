@@ -94,6 +94,7 @@ this module:
 | TypeScript | `trace("FR-007-AC-1")` |
 | Shell | `# trace: FR-007-AC-1` |
 | C and C++ | `// trace: FR-007-AC-1` |
+| Ada and SPARK | `-- trace: FR-007-AC-1` |
 
 In C and C++, put the tag in its own comment directly above the test. `//` and
 `/* */` both work, and one tag can list several ids:
@@ -141,6 +142,22 @@ Quire counts a tag only on a test it recognizes:
 - A C++ test inside an `#if` or `#ifdef` does not count.
 - A `.h` file is read as C.
 
+In Ada and SPARK (`.ads`, `.adb`), put the tag in a `--` comment of its own in
+the comment block directly above the test:
+
+```ada
+--  trace: FR-007-AC-1
+procedure Test_Lamp_Lights (T : in out Test) is
+begin
+   null;
+end Test_Lamp_Lights;
+```
+
+The tag counts above a procedure body: one named `Test`, `Run_Test` or
+`Test_...`, or one that the same file registers with AUnit. Ada tags and marks
+need a Quire or Quoin whose notes say that it reads Ada. Under this module an
+older version stops with an error, also in a project without Ada files.
+
 ## Marks on code
 
 A mark names the requirement or the criteria that a piece of production code
@@ -152,6 +169,7 @@ implements. It is not evidence: only a test counts for a criterion.
 | Python | `@implements("FR-007-AC-1")` |
 | TypeScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
 | C and C++ | `// implements: FR-007-AC-1` |
+| Ada and SPARK | `-- implements: FR-007-AC-1` |
 
 In C and C++, put the mark in its own comment directly above the definition of
 the function, method, class, struct, union, enum or namespace:
@@ -194,6 +212,9 @@ A mark also does not count in these places:
 
 Quire gives no warning about such a mark. `quire trace --id FR-007-AC-1` lists the
 code that counts.
+
+An Ada mark, `-- implements: FR-007-AC-1`, goes in the comment block directly
+above a package or subprogram.
 
 The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
 the same Quire and Quoin versions as the C and C++ test tags.

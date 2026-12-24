@@ -7,9 +7,14 @@ version 0.45.0 and earlier are on the
 ## 0.46.0 (not released)
 
 This version needs quire-cli 0.59.0 or later, or a Quoin release whose notes say
-that it reads C and C++. An older version stops with an error under it.
+that it reads C and C++. An older version stops with an error under it. It also
+needs a Quire that reads Ada, which no published version does yet.
 
 ### Added
+
+- **Trace tags and marks in Ada and SPARK:** `-- trace: FR-007-AC-1` directly above a
+  test and `-- implements: FR-007-AC-1` directly above a package or subprogram
+  (FR-004-AC-52, FR-004-AC-53).
 
 - **Two `DossierDocument` kinds:** `document_kind` may be `cybersecurity-risk-assessment` or
   `exposure-report`. An export of a package that holds either document no longer stops at
