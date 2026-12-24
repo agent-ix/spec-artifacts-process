@@ -1626,6 +1626,14 @@ traceability:
       syntax: csharp_attribute
       pattern: '\A(?:(?:global::)?IxTrace\.)?Trace(?:Attribute)?\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*)\s*\)\z'
       template: '[Trace({ids})]'
+    # Java (quire-rs FR-051): the tag is an annotation on a test method,
+    # `@Trace({"FR-007-AC-1", "TC-1"})`. The pattern matches one whole annotation
+    # from its `@`; it takes plain string literals only. Comments are no tag.
+    - name: java-trace-annotation
+      language: java
+      syntax: java_annotation
+      pattern: '\A@(?:io\.github\.agentix\.trace\.)?Trace\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"|\{\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*(?:\s*,)?\s*\})\s*\)\z'
+      template: '@Trace({ {ids} })'
     # ── implements: what code a requirement is ABOUT (quire-rs FR-062) ──
     #
     # A SEPARATE list from `markers`, and the separation is the whole point:
@@ -1713,6 +1721,12 @@ traceability:
       syntax: csharp_attribute
       pattern: '\A(?:(?:global::)?IxTrace\.)?Implements(?:Attribute)?\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*)\s*\)\z'
       template: '[Implements({ids})]'
+    # Java: the annotation for code, `@Implements("FR-007-AC-1")`.
+    - name: java-implements-annotation
+      language: java
+      syntax: java_annotation
+      pattern: '\A@(?:io\.github\.agentix\.trace\.)?Implements\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"|\{\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*(?:\s*,)?\s*\})\s*\)\z'
+      template: '@Implements({ {ids} })'
     - name: ada-implements-comment
       language: ada
       syntax: comment

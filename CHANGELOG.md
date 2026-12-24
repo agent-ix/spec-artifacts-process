@@ -8,9 +8,13 @@ version 0.45.0 and earlier are on the
 
 This version needs a quire-cli, or a Quoin release, that reads `syntax: c_macro`
 marks; quire-cli 0.59.0 does not. An older version stops with an error under it. It also
-needs a Quire that reads Ada and C#, which no published version does yet.
+needs a Quire that reads Ada, C# and Java, which no published version does yet.
 
 ### Added
+
+- **Trace tags and marks in Java:** `@Trace("FR-007-AC-1")` on a test method and
+  `@Implements("FR-007-AC-1")` on a type, constructor or method (FR-004-AC-59 to
+  AC-62).
 
 - **Trace tags and marks in C#:** `[Trace("FR-007-AC-1")]` on a test method and
   `[Implements("FR-007-AC-1")]` on a type, method or property (FR-004-AC-55 to AC-58).

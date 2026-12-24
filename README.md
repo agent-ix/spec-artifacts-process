@@ -96,6 +96,7 @@ this module:
 | C and C++ | `IX_TRACE("FR-007-AC-1");` |
 | Ada and SPARK | `-- trace: FR-007-AC-1` |
 | C# | `[Trace("FR-007-AC-1")]` |
+| Java | `@Trace("FR-007-AC-1")` |
 
 In C and C++, put the mark directly above the test. It is code, ends with `;`
 and can list several ids:
@@ -184,6 +185,26 @@ names the file sets with `#define` and `#undef`. C# needs a Quire or Quoin whose
 C#. Under this module an older version stops with an error, also in a project
 without C# files.
 
+In Java, put the annotation on the test method. Several ids go in braces:
+
+```java
+@Test
+@Trace({"FR-007-AC-2", "TC-041"})
+void parsesAFrame() { }
+```
+
+A test is a method with `Test`, `ParameterizedTest`, `RepeatedTest`,
+`TestFactory` or `TestTemplate`, bare or qualified, or a `public` method of a
+class annotated `Test`. A custom annotation that wraps one of these is not read.
+The module reads the annotations and does not define them: your project's Java
+trace library does.
+
+Each argument is a plain `"..."` literal holding one id. A constant, a
+concatenation, a text block or a named argument such as `value =` makes the
+annotation count for nothing, and an id in a comment or string does not count.
+Java needs a Quire or Quoin whose notes say that it reads Java. Under this module
+an older version stops with an error, also in a project without Java files.
+
 ## Marks on code
 
 A mark names the requirement or the criteria that a piece of production code
@@ -197,6 +218,7 @@ implements. It is not evidence: only a test counts for a criterion.
 | C and C++ | `IX_IMPLEMENTS("FR-007-AC-1");` |
 | Ada and SPARK | `-- implements: FR-007-AC-1` |
 | C# | `[Implements("FR-007-AC-1")]` |
+| Java | `@Implements("FR-007-AC-1")` |
 
 In C and C++, put the mark directly above the definition of the function,
 method, class, struct, union, enum or namespace:
@@ -253,6 +275,18 @@ public sealed class Parser
 {
     [Implements("FR-007-AC-2", "FR-007-AC-3")]
     public Frame Parse(byte[] data) => Frame.From(data);
+}
+```
+
+In Java, put the annotation on the class, interface, enum, record, constructor
+or method that implements the criterion. On a field or a parameter it binds
+nothing. A test method takes `Trace`, never `Implements`:
+
+```java
+@Implements("FR-007-AC-1")
+public final class Parser {
+    @Implements({"FR-007-AC-2", "FR-007-AC-3"})
+    public Frame parse(byte[] data) { return Frame.from(data); }
 }
 ```
 
