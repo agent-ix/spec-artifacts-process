@@ -158,8 +158,8 @@ modules can version apart.
   of the rollup.
 - `trace_tags.markers` **SHALL** declare one canonical marker per supported
   language — Python `@pytest.mark.trace(...)`, Rust `#[trace(...)]`, TypeScript
-  `trace(...)`, shell `# trace: ...`, C and C++ `IX_TRACE(...);` — each carrying
-  an authoring `template`,
+  `trace(...)`, shell `# trace: ...`, C and C++ `IX_TRACE(...);`, C# `[Trace(...)]` —
+  each carrying an authoring `template`,
   which is what makes a migration suggestion derivable. The shell form declares
   `syntax: comment` and an `entry_paths` glob list containing
   `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
@@ -256,6 +256,16 @@ modules can version apart.
   C++ mark patterns capture, comma separated, all bare or all quoted, with no other
   text, so one rule for ids and ranges serves every form. Quire-rs FR-051 decides which declarations are tests and
   where a comment stands above a declaration.
+- The C# forms **SHALL** be `csharp-trace-attribute` under `trace_tags.markers`
+  and `csharp-implements-attribute` under `trace_tags.implements`, each with
+  `language: csharp` and `syntax: csharp_attribute`, the templates `[Trace({ids})]`
+  and `[Implements({ids})]`, and no `entry_paths`. The pattern **SHALL** match one
+  whole attribute, without its brackets: `Trace` or `Implements`, optionally with
+  the `Attribute` suffix and the `IxTrace.` or `global::IxTrace.` qualifier,
+  whitespace allowed before the parenthesis, and one or more plain string
+  literals of one id each. The module **SHALL NOT** declare a comment form for
+  C#. Quire-rs FR-051 decides which methods are tests and which declaration an
+  attribute binds.
 - The module **SHALL** declare the `implements` forms as a list separate from `markers`,
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
   acceptance criterion — and `implements` mints scope, which may not. A shared
@@ -292,7 +302,7 @@ modules can version apart.
 |----|----------|--------------|
 | FR-004-AC-1 | The model declares trace targets minting test-case ids from the Test Matrix and acceptance-criterion ids from `FR`, `NFR` and `interface`, and loads without a validation error | Test |
 | FR-004-AC-2 | Every trace target and document reference is bound by `archetype` and declares no `document` path, the Test Matrix included; matrix entries additionally declare an `exclude` covering test data; and there is exactly one entry per kind of table (`test-case`, `traces-to`), never one per matrix filename | Test |
-| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp and ada, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
+| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp, ada and csharp, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
 | FR-004-AC-5 | Every `document_references.targets` name is a declared trace target, and every `pattern` compiles with at least one capture group | Test |
 | FR-004-AC-6 | `quire coverage` over this repo reports a non-zero backed count and mints no rows from `tests/fixtures/` | Test |
 | FR-004-AC-7 | The model declares `vocabularies.test_type_column` and a `no_source_symbol` list naming only test-type values whose verification method mints no source symbol. | Test |
@@ -336,6 +346,10 @@ modules can version apart.
 | FR-004-AC-52 | `ada-trace-comment` and `ada-implements-comment` declare `language: ada`, `syntax: comment`, the templates the Behavior section pins and no `entry_paths`, and their patterns differ only in the keyword. `formalizes` declares no Ada form. | Test |
 | FR-004-AC-53 | With a Quire that reads Ada, a `-- trace:` comment directly above an Ada test binds the listed ids, all bare or all quoted, and a `-- implements:` comment directly above a package or subprogram mints an `implements` relation with them. A tag above a blank line, in a trailing comment, in a string literal or in a comment that holds other text binds nothing. | Test |
 | FR-004-AC-54 | With a Quire that reads JavaScript, a `trace("ID")` call in a test of a `.js`, `.mjs`, `.cjs`, `.jsx`, `.mts` or `.cts` file binds the id by `ts-trace-helper`, and an `implementing("ID")(fn)` declaration in such a file mints an `implements` relation by `typescript-implements-wrapper`. No trace form declares `language: javascript`. | Test |
+| FR-004-AC-55 | `csharp-trace-attribute` and `csharp-implements-attribute` declare `language: csharp`, `syntax: csharp_attribute`, the templates the Behavior section pins and no `entry_paths`, their patterns differ only in the attribute name, and the module declares no other C# form. | Test |
+| FR-004-AC-56 | With a Quire that reads C#, a `Trace` attribute on an xUnit, NUnit or MSTest test binds the listed ids, in every spelling the Behavior section allows, alone or in one list with the test attribute, and beside a generic test attribute such as `[TestCase<int>(1)]`. | Test |
+| FR-004-AC-57 | With a Quire that reads C#, an `Implements` attribute on a type or a method that is not a test mints an `implements` relation with the listed ids. | Test |
+| FR-004-AC-58 | In C#, the same id in a comment, an XML documentation comment, a string or a `#if` branch that no build compiles, an argument that is not a plain string literal, a `Trace` on a method that is not a test and an `Implements` on a test bind nothing. A branch is ruled out only where its condition, or that of an earlier branch, is decided by `true`, `false` and the names the file itself sets with `#define` and `#undef` (quire-rs FR-051-AC-98); an id in any other `#if` branch binds. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.

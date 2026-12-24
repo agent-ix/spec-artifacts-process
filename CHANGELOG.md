@@ -8,9 +8,12 @@ version 0.45.0 and earlier are on the
 
 This version needs a quire-cli, or a Quoin release, that reads `syntax: c_macro`
 marks; quire-cli 0.59.0 does not. An older version stops with an error under it. It also
-needs a Quire that reads Ada, which no published version does yet.
+needs a Quire that reads Ada and C#, which no published version does yet.
 
 ### Added
+
+- **Trace tags and marks in C#:** `[Trace("FR-007-AC-1")]` on a test method and
+  `[Implements("FR-007-AC-1")]` on a type, method or property (FR-004-AC-55 to AC-58).
 
 - **Trace tags in JavaScript:** the TypeScript forms also read `.js`, `.mjs`, `.cjs`,
   `.jsx`, `.mts` and `.cts` files, with a Quire that reads them (FR-004-AC-54).
