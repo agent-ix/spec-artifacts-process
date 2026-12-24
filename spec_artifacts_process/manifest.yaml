@@ -1634,6 +1634,15 @@ traceability:
       syntax: java_annotation
       pattern: '\A@(?:io\.github\.agentix\.trace\.)?Trace\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"|\{\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*(?:\s*,)?\s*\})\s*\)\z'
       template: '@Trace({ {ids} })'
+    # Go (quire-rs FR-051): the tag is a call in the body of a test function,
+    # `ixtrace.Verifies(t, "FR-007-AC-1")`. The engine writes each such call as
+    # one line with its plain string literals in double quotes, and the pattern
+    # matches all of it. Comments are no tag.
+    - name: go-trace-call
+      language: go
+      syntax: go_call
+      pattern: '\Aixtrace\.Verifies\([\p{L}_][\p{L}\p{N}_]*, ("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:, "[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*)\)\z'
+      template: 'ixtrace.Verifies(t, {ids})'
     # ── implements: what code a requirement is ABOUT (quire-rs FR-062) ──
     #
     # A SEPARATE list from `markers`, and the separation is the whole point:
@@ -1727,6 +1736,13 @@ traceability:
       syntax: java_annotation
       pattern: '\A@(?:io\.github\.agentix\.trace\.)?Implements\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"|\{\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*(?:\s*,)?\s*\})\s*\)\z'
       template: '@Implements({ {ids} })'
+    # Go: the directive for code, `//ix:implements FR-007-AC-1`, one `//` line
+    # of the comment block directly above a function, method or type.
+    - name: go-implements-directive
+      language: go
+      syntax: comment
+      pattern: '\A//ix:implements[ \t]+([A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:,[ \t]*[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)*)\z'
+      template: '//ix:implements {ids}'
     - name: ada-implements-comment
       language: ada
       syntax: comment

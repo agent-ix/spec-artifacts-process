@@ -8,9 +8,13 @@ version 0.45.0 and earlier are on the
 
 This version needs a quire-cli, or a Quoin release, that reads `syntax: c_macro`
 marks; quire-cli 0.59.0 does not. An older version stops with an error under it. It also
-needs a Quire that reads Ada, C# and Java, which no published version does yet.
+needs a Quire that reads Ada, C#, Java and Go, which no published version does yet.
 
 ### Added
+
+- **Trace tags and marks in Go:** `ixtrace.Verifies(t, "FR-007-AC-1")` in a test and
+  `//ix:implements FR-007-AC-1` above a function, method or type (FR-004-AC-63 to
+  AC-66). Go needs quire-cli 0.59.1 and Quoin 0.54.0 or later, neither released yet.
 
 - **Trace tags and marks in Java:** `@Trace("FR-007-AC-1")` on a test method and
   `@Implements("FR-007-AC-1")` on a type, constructor or method (FR-004-AC-59 to

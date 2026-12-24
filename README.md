@@ -97,6 +97,7 @@ this module:
 | Ada and SPARK | `-- trace: FR-007-AC-1` |
 | C# | `[Trace("FR-007-AC-1")]` |
 | Java | `@Trace("FR-007-AC-1")` |
+| Go | `ixtrace.Verifies(t, "FR-007-AC-1")` |
 
 In C and C++, put the mark directly above the test. It is code, ends with `;`
 and can list several ids:
@@ -206,6 +207,31 @@ annotation count for nothing, and an id in a comment or string does not count.
 Java needs a Quire or Quoin whose notes say that it reads Java. Under this module
 an older version stops with an error, also in a project without Java files.
 
+In Go, call `ixtrace.Verifies` in the body of the test function. It can list
+several ids:
+
+```go
+func TestParsesAFrame(t *testing.T) {
+	ixtrace.Verifies(t, "FR-007-AC-2", "TC-041")
+}
+```
+
+A test is a `Test`, `Benchmark` or `Fuzz` function of a `_test.go` file, as the
+`go` command decides it. The call is a statement of its own. A call inside a
+`t.Run`, `f.Fuzz` or deferred closure counts for the test function around it.
+The module reads the call and does not define it: your project's Go trace
+library does, and the import must keep the name `ixtrace`.
+
+The first argument is a plain identifier, and each id is a plain string literal.
+A constant, a variable such as `tc.id`, a concatenation, `ids...` or a literal
+with an escape makes the whole call count for nothing, and Quire warns. A
+renamed import, a call in a helper function and an id in a comment or string do
+not count. A table test writes its ids in the test body, not in the table.
+
+Go needs quire-cli 0.59.1 or later (quire-rs `93d069f7`) and Quoin 0.54.0 or
+later. Neither is released yet. Under this module an older version stops with an
+error, also in a project without Go files.
+
 ## Marks on code
 
 A mark names the requirement or the criteria that a piece of production code
@@ -220,6 +246,7 @@ implements. It is not evidence: only a test counts for a criterion.
 | Ada and SPARK | `-- implements: FR-007-AC-1` |
 | C# | `[Implements("FR-007-AC-1")]` |
 | Java | `@Implements("FR-007-AC-1")` |
+| Go | `//ix:implements FR-007-AC-1` |
 
 In C and C++, put the mark directly above the definition of the function,
 method, class, struct, union, enum or namespace:
@@ -290,6 +317,20 @@ public final class Parser {
     public Frame parse(byte[] data) { return Frame.from(data); }
 }
 ```
+
+In Go, put the directive in the comment block directly above the function,
+method or type. Several ids are separated by commas:
+
+```go
+//ix:implements FR-007-AC-1, FR-007-AC-2
+func (p *Parser) Parse(data []byte) Frame { return frameFrom(data) }
+```
+
+The directive is a `//` line of its own with no space after `//`. In a
+`type ( ... )` group, put it above the type inside the group. In a `/* */`
+comment, above a blank line, at the end of a code line, in a function body or
+above a `var`, `const`, field or test it binds nothing. The Go mark needs the
+same Quire and Quoin versions as the Go test tag.
 
 ## Contract assets
 
