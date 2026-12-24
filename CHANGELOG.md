@@ -22,6 +22,10 @@ needs a Quire that reads Ada and C#, which no published version does yet.
   test and `-- implements: FR-007-AC-1` directly above a package or subprogram
   (FR-004-AC-52, FR-004-AC-53).
 
+- **Transformation report:** `document_kind` may be `transformation-report`, a report to a
+  board or sponsor on a transformation: findings, options, decision, roadmap, benefits and
+  risks.
+
 - **Two `DossierDocument` kinds:** `document_kind` may be `cybersecurity-risk-assessment` or
   `exposure-report`. An export of a package that holds either document no longer stops at
   frontmatter validation.
