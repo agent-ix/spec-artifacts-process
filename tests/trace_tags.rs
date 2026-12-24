@@ -760,6 +760,12 @@ package body Lamp_Tests is
       null;
    end Test_Trailing;
 
+   -- trace: FR-001-AC-11 and more
+   procedure Test_Text_After is
+   begin
+      null;
+   end Test_Text_After;
+
 end Lamp_Tests;
 ";
 
@@ -772,6 +778,9 @@ package Lamp is
 
    --  Implements: FR-001-AC-10
    procedure Capital;
+
+   -- implements: FR-001-AC-12 and more
+   procedure Text_After;
 
 end Lamp;
 ";
