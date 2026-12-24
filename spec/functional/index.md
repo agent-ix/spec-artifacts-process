@@ -34,3 +34,4 @@ description: "Index of artifacts in this directory."
 * [FR-025: FeatureRiskRating records human-owned risk ratings](./FR-025-feature-risk-rating-archetype.md)
 * [FR-026: Feature risk rating completeness and duplicate detection](./FR-026-feature-rating-completeness.md)
 * [FR-027: A named person accepts a feature risk rating by signed commit](./FR-027-human-acceptance-of-risk-ratings.md)
+* [FR-028: Package native declarations with each module release](./FR-028-native-declaration-packages.md)

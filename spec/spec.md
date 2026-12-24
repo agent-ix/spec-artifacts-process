@@ -41,7 +41,7 @@ This document specifies the requirements for spec-artifacts-process, a Filament 
 - Deployment topology and infrastructure of the target cluster.
 - Unrelated changes to existing archetypes. This module owns the contracts every repository in the programme validates against, so each behavior change is scoped to its owning requirement. In particular `⚠️` stays out of the `Status` vocabulary — it was retired by CR-031 because a row carrying it was exempt from the status-lie check by construction (quire-rs CR-083). The `quoin:spec-matrix` skill still documents it as valid; the skill is the defect and is filed as `agent-ix/quoin#337`.
 - Editing any corpus repository. The advisory sweep and the corpus promotion are `agent-ix/quoin#291`; this specification's consumer measurement reads two repositories and writes to neither.
-- Generated-language fixtures (Rust, TypeScript, Python) for the process types: produced by the TypeSpec frontend and compiler core (`agent-ix/filament-core-data#21`, `#22`, `#23`) and published only behind the promotion gate (`agent-ix/quoin#290`); the semantic-core language packages are `agent-ix/filament-core-data#11`. None is produced or faked here.
+- The generation of Rust, TypeScript and Python types for the process types, which belongs to the filament-core-data compiler (FR-028 packages its output with each module release and commits none of it), and their publication; the semantic-core language packages are `agent-ix/filament-core-data#11`.
 - An engine-side extractor that builds a process record from Markdown. `quire.validate_document` validates a *declaration* record on the `object:` axis and never reaches an artifact-type record; the FR-011 reference mapping is this module's test oracle, and the extractor is quire-rs work (`agent-ix/quire-rs#393`).
 - Naming what a module load refused: `agent-ix/quire-rs#221` (an unknown manifest key empties the model silently). FR-010-AC-6's "naming the key or the path" half is blocked on them and is carried as an explicit expected failure.
 - Record validation of a legacy-form artifact that declares `object:`: `agent-ix/quire-rs#391` (the engine validates an `unavailable` record as `{}`, so a legacy form errors even under `legacy_forms: warning`).
@@ -103,6 +103,7 @@ contract sits on top of those: FR-009 emits one JSON Schema per declared artifac
 TypeSpec source, FR-010 declares the contract in the manifest,
 FR-011 publishes the Markdown mapping, FR-012 makes the skeletons executable fixtures with
 negative counterparts, and FR-013 keeps authored definitions separate from execution occurrences.
+FR-028 packages the declared types as native declaration packages with each module release.
 
 FR-024 and FR-025 define supplier intended-use statements and human-authored feature ratings,
 including covered requirements and separate adopter re-ratings. FR-026
