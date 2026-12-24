@@ -13,7 +13,7 @@ CARGO ?= cargo
 SEMANTIC_DIR = spec_artifacts_process/semantic
 # The Quire CLI the tests run, built from this quire-cli commit; it moves to the
 # published version in the project's release.
-QUIRE_CLI_REV := 8caf6af635d7a8111ad5908691ddb41e6f4441ca
+QUIRE_CLI_REV := 10fb609e4aa940557555f1514bbad031940fb99a
 
 .PHONY: help
 help:
