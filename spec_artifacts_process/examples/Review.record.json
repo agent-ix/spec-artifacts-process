@@ -6,8 +6,8 @@
   },
   "id": "RV-001",
   "provenance": {
-    "digest": "sha256:c486d900af777ddf1cd9d0b4f5a103d668da3eef66821879b575163794b5aecd",
-    "path": "skeletons/Review.md"
+    "digest": "sha256:5e85bd06689e1a10cdb2ff76c97f253ca27aab8122ca3e49f7624cbd556b51a4",
+    "path": "templates/Review.md"
   },
   "relationships": [
     {

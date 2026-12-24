@@ -75,14 +75,14 @@ fn every_written_kind_is_listed_in_every_place() {
     let frontmatter = format!("{package}/schemas/dossier-document-frontmatter.schema.json");
     let record = format!("{package}/schemas/DossierKind.json");
     let typespec = format!("{package}/semantic/main.tsp");
-    let skeleton = format!("{package}/skeletons/DossierDocument.md");
+    let template = format!("{package}/templates/DossierDocument.md");
     let requirement = "spec/functional/FR-018-dossier-document-archetype.md";
 
     let typespec_kinds = between(&read(&typespec), "enum DossierKind {", "}")
         .split(',')
         .map(|member| member.trim().trim_matches('`').to_owned())
         .collect();
-    let skeleton_kinds = between(&read(&skeleton), "`document_kind` is ", ";")
+    let template_kinds = between(&read(&template), "`document_kind` is ", ";")
         .split('|')
         .map(|member| member.trim().to_owned())
         .collect();
@@ -104,7 +104,7 @@ fn every_written_kind_is_listed_in_every_place() {
         ),
         (&record, json_enum(&record, "/enum")),
         (&typespec, typespec_kinds),
-        (&skeleton, skeleton_kinds),
+        (&template, template_kinds),
         (requirement, requirement_kinds),
     ];
     let missing: Vec<String> = places

@@ -3,7 +3,7 @@ id: INS-001
 title: "Inspection and analysis record"
 type: Inspections
 ---
-<!-- Inspection record authoring skeleton (spec-artifacts-process, ADR-0011).
+<!-- Inspection record authoring template (spec-artifacts-process, ADR-0011).
 
      ONE per repository, at `spec/evidence/inspections.md` — inside `spec/`
      for the same reason as the suite registry (quire-rs CR-045 bounds the

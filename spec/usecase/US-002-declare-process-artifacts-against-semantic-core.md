@@ -26,7 +26,7 @@ This module declares the archetypes the whole programme validates against: `Test
 Today what a document of one of those types *contains* is written down in three places that
 nothing keeps in agreement: a frontmatter JSON Schema that constrains only frontmatter, a
 `body_extraction` locator set that names sections and asserts table shapes, and the prose of a
-shipped skeleton. A consumer that wants the whole record — the frontmatter identity, the
+shipped template. A consumer that wants the whole record — the frontmatter identity, the
 sections, and the table rows together — has to reconstruct it by reading the manifest.
 
 The sibling modules `spec-objects-business` and `spec-artifacts-iso` have already taken the
@@ -44,11 +44,11 @@ cases and not verification criteria.
 - **When** the maintainer looks for what a document of that type contains
 - **Then** there is exactly one declaration to read, and the shipped schema was generated from it
 
-### US-002-EX-2: A skeleton that is also a fixture
+### US-002-EX-2: A template that is also a fixture
 
-- **Given** the skeleton the module ships for a type
+- **Given** the template the module ships for a type
 - **When** a generator copies it
-- **Then** the copy is a document the declaration accepts, because the skeleton itself is checked
+- **Then** the copy is a document the declaration accepts, because the template itself is checked
   against that declaration
 
 ### US-002-EX-3: A change here is visible where it lands
@@ -92,5 +92,5 @@ it, this story does not.
 
 Potential trace relationships established during refinement: this story may trace to the
 stakeholder requirement for module activation and to functional requirements for schema
-emission, the manifest contract, the Markdown mapping, and executable skeletons. Links may be
+emission, the manifest contract, the Markdown mapping, and executable templates. Links may be
 updated as understanding evolves.

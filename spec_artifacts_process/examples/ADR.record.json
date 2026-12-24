@@ -6,8 +6,8 @@
   },
   "id": "ADR-001",
   "provenance": {
-    "digest": "sha256:395549488d1de55e5f25be7bf5a8e890d9326d3ff487b34b754e0ae482d43525",
-    "path": "skeletons/ADR.md"
+    "digest": "sha256:dde7f65fda1f4f7e0c98d8ffb3be64b97001825de9697bb00ca716ac689b9edd",
+    "path": "templates/ADR.md"
   },
   "relationships": [
     {

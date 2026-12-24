@@ -3,7 +3,7 @@ id: TM-000
 title: "Example repository matrix index"
 type: TestMatrixIndex
 ---
-<!-- TestMatrixIndex authoring skeleton (spec-artifacts-process). This is the
+<!-- TestMatrixIndex authoring template (spec-artifacts-process). This is the
      ROOT of the matrix tree (CR-039). A repository past a certain size does not
      have one matrix; it has a tree, and this document indexes the module
      matrices while the detail lives one level down.

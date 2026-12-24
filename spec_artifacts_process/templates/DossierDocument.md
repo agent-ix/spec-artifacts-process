@@ -9,7 +9,7 @@ producer_identity:
   name: quoin
   version: "0.36.8"
 ---
-<!-- DossierDocument authoring skeleton (spec-artifacts-process). Contract:
+<!-- DossierDocument authoring template (spec-artifacts-process). Contract:
      - Frontmatter: `type: DossierDocument`; `id` such as DOS-SRS; `title`;
        `version` for every kind except `records-of-processing`;
        `document_kind` is srs|architecture|trace-matrix|rmm|verification-report|

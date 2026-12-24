@@ -8,7 +8,7 @@ relationships:
   - target: ix://example-org/example-kb/POL-001
     type: satisfies
 ---
-<!-- RoleSpec authoring skeleton (spec-artifacts-process, FR-020).
+<!-- RoleSpec authoring template (spec-artifacts-process, FR-020).
 
      One role per document. A role says what it is for, which behavior it
      requires or forbids, and how each statement is reviewed. It says nothing

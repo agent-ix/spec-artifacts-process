@@ -1132,7 +1132,7 @@ traceability:
   # `acceptance-criterion` and `nfr-acceptance-criterion` targets below. All are
   # `required: false`: a repository with no hazard documents is not defective.
   # No hazard id pattern is assumed (FR-015): the hazard heading is read by its
-  # `[id]` bracket, which spec-objects-safety's skeleton authors, not by a shape.
+  # `[id]` bracket, which spec-objects-safety's template authors, not by a shape.
   - name: requirement-document
     archetype: FR
     exclude: ['tests/**', 'tests_integration/**', 'fixtures/**']
@@ -1228,7 +1228,7 @@ traceability:
   # evidence-bearing denominator `acceptance-criterion` does (omitting the key
   # keeps the default `source` posture, same as `acceptance-criterion` above).
   #
-  # `required: false`: spec-artifacts-iso's own FR skeleton lists `Constraints`
+  # `required: false`: spec-artifacts-iso's own FR template lists `Constraints`
   # among the OPTIONAL level-2 sections ("Omit the section rather than
   # inventing filler constraints"), unlike `Acceptance Criteria`, which is
   # required on every FR. Measured in this repository: 6 of 14 FR documents

@@ -9,11 +9,11 @@ Use an anomaly record to track an observed difference between expected and actua
 
 ## Steps
 
-1. Run `quoin module ensure-defaults`. Set `PROCESS_MODULE` to the installed Process module directory from `quoin module list`, then copy its `Anomaly` skeleton into the repository's `spec/anomalies/` directory:
+1. Run `quoin module ensure-defaults`. Set `PROCESS_MODULE` to the installed Process module directory from `quoin module list`, then copy its `Anomaly` template into the repository's `spec/anomalies/` directory:
 
 ```bash
 mkdir -p spec/anomalies
-cp "$PROCESS_MODULE/skeletons/Anomaly.md" spec/anomalies/AN-001.md
+cp "$PROCESS_MODULE/templates/Anomaly.md" spec/anomalies/AN-001.md
 ```
 
 `PROCESS_MODULE` is the installed module directory that contains `manifest.yaml`. Give the record a unique ID and describe what happened, where it happened, and what behavior was expected.

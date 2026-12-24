@@ -11,7 +11,7 @@ relationships:
   - target: "ix://example-org/example-kb/TC-001"
     type: "verifies"
 ---
-<!-- Task authoring skeleton (spec-artifacts-process). Fill every section with
+<!-- Task authoring template (spec-artifacts-process). Fill every section with
      substantive content. Contract:
      - Frontmatter: `type: Task`; `id` matches ^[A-Za-z]{2,4}-[0-9]+$.
      - `track` is an OPTIONAL free string with minLength 1 (FR-005). It is a

@@ -61,4 +61,4 @@ A person who rates a tool feature needs a stable account of what the tool is mea
 
 - The `IntendedUse` record is the supplier-side context for [FR-025](./FR-025-feature-risk-rating-archetype.md).
 - Quoin's [FR-217](ix://agent-ix/quoin/FR-217) and [FR-220](ix://agent-ix/quoin/FR-220) own the validation report and external-tools configuration index.
-- [FR-009](./FR-009-emitted-json-schemas.md) declares the record schema, [FR-011](./FR-011-markdown-record-mapping.md) declares the Markdown mapping and [FR-012](./FR-012-executable-skeletons.md) declares its skeleton.
+- [FR-009](./FR-009-emitted-json-schemas.md) declares the record schema, [FR-011](./FR-011-markdown-record-mapping.md) declares the Markdown mapping and [FR-012](./FR-012-executable-templates.md) declares its template.

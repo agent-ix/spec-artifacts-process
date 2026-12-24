@@ -32,7 +32,7 @@ validation depends on that entry.
 ## Inputs
 
 The module directory `spec_artifacts_process/` from this branch, containing `manifest.yaml`,
-`schemas/`, `skeletons/`, `mappings.yaml`, `mappings.schema.json` and `examples/`.
+`schemas/`, `templates/`, `mappings.yaml`, `mappings.schema.json` and `examples/`.
 
 ## Test Procedure
 

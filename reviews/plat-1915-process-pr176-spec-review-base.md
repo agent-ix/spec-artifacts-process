@@ -3,7 +3,7 @@ id: SR-967175026302197768900474181941935084896
 title: "Base spec review — PLAT-1915 process test trace bindings PR 176"
 type: SpecReview
 analysis: base
-scope: "agent-ix/spec-artifacts-process; spec/functional/FR-012-executable-skeletons.md, spec/functional/FR-013-definitions-not-occurrences.md, spec/tests.md, tests/test_mapping_failures.py, tests/test_markdown_mappings.py, tests/test_skeletons_and_roles.py; PR 176 @e03d14a097e50bdf0cfc9a2c9d083280257f3cc6"
+scope: "agent-ix/spec-artifacts-process; spec/functional/FR-012-executable-templates.md, spec/functional/FR-013-definitions-not-occurrences.md, spec/tests.md, tests/test_mapping_failures.py, tests/test_markdown_mappings.py, tests/test_skeletons_and_roles.py; PR 176 @e03d14a097e50bdf0cfc9a2c9d083280257f3cc6"
 review_set: subset
 relationships:
   - target: "ix://agent-ix/spec-artifacts-process/FR-012"
@@ -80,4 +80,4 @@ Reviewed the changed FR-012 statement, Test Matrix rows, and all 21 eligible `Te
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
 | FND-005 | high | The test bound to AC-2 still discovers its skeleton cases with a directory glob. | tests/test_skeletons_and_roles.py:111 |
-| FND-006 | medium | The revised AC-10 no longer excludes typed properties tables from non-Standard skeletons. | spec/functional/FR-012-executable-skeletons.md:115 |
+| FND-006 | medium | The revised AC-10 no longer excludes typed properties tables from non-Standard skeletons. | spec/functional/FR-012-executable-templates.md:115 |

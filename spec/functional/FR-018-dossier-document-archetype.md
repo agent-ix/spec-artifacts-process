@@ -72,7 +72,7 @@ the schema rule back.
 - The `DossierDocument` frontmatter schema SHALL accept only non-empty text for `id`, `title` and any present `version`.
 - The `DossierDocument` frontmatter schema SHALL accept only `srs`, `architecture`, `trace-matrix`, `rmm`, `verification-report`, `soup`, `anomalies`, `risk-management`, `risk-management-plan`, `release-record`, `threat-model`, `records-of-processing`, `cybersecurity-risk-assessment`, `vulnerability-management-plan`, `software-description`, `documentation-level-decision`, `software-design-specification`, `device-description`, `submission-package`, `security-controls`, `approval-trail`, `incidents`, `exposure-report`, `transformation-report`, `change-report`, `lifecycle-practices`, `development-plan`, `configuration-management-plan`, `design-reviews` or `design-history-file` for `document_kind`.
 - The closed `document_kind` vocabulary SHALL append `lifecycle-practices`, `development-plan`, `configuration-management-plan`, `design-reviews` and `design-history-file` after `change-report` for the PLAT-2374 lifecycle and design-history dossier documents.
-- The `DossierDocument` frontmatter schema, the `DossierKind` TypeSpec enum and its projected schema, the skeleton's contract comment and this requirement SHALL each list every `document_kind` that the document generator writes. The repository's tests SHALL hold that list of written kinds and SHALL fail, naming the kind and the place, when one of those places omits a kind on it.
+- The `DossierDocument` frontmatter schema, the `DossierKind` TypeSpec enum and its projected schema, the template's contract comment and this requirement SHALL each list every `document_kind` that the document generator writes. The repository's tests SHALL hold that list of written kinds and SHALL fail, naming the kind and the place, when one of those places omits a kind on it.
 - The `DossierDocument` frontmatter schema SHALL accept only `quoin dossier` for `generated_by`.
 - The `DossierDocument` frontmatter schema SHALL require `producer_identity` as an object.
 - The `producer_identity` object SHALL contain exactly `name` and `version`.
@@ -91,7 +91,7 @@ the schema rule back.
 - The manifest SHALL declare no `choices` for `document_kind` or `generated_by`.
 - The manifest SHALL declare no `id_pattern` default for `DossierDocument`.
 - The archetype SHALL declare no member whose name contains `digest`, `hash`, `sha`, `revision` or `provenance` (case-insensitive) in its frontmatter schema, its record schema or its mapping.
-- The archetype SHALL declare a skeleton.
+- The archetype SHALL declare a template.
 - The archetype SHALL declare a mapped record schema.
 - The `DossierDocument` mapping SHALL carry the role `definition`.
 
@@ -104,7 +104,7 @@ the schema rule back.
 | FR-018-AC-3 | A fixture with `document_kind: not-a-dossier-kind` fails `quire validate`, with a diagnostic naming `document_kind`. | Test |
 | FR-018-AC-4 | A fixture with `generated_by: hand` fails `quire validate`, and a fixture with no `generated_by` fails, each with a diagnostic naming `generated_by`. | Test |
 | FR-018-AC-5 | No property name in the `DossierDocument` frontmatter schema, record schema or mapping, and no key of the golden record, contains `digest`, `hash`, `sha`, `revision` or `provenance` (case-insensitive), and the record schema has no `$ref` to `Provenance.json`. | Test |
-| FR-018-AC-6 | The skeleton `DossierDocument.md` validates with `quire validate`. | Test |
+| FR-018-AC-6 | The template `DossierDocument.md` validates with `quire validate`. | Test |
 | FR-018-AC-7 | `DossierDocument` carries the role `definition` in `mappings.yaml`. | Test |
 | FR-018-AC-8 | A fixture with `document_kind: rmm` validates with `quire validate` both with no `as_of`, as a gap document, and with an RFC 3339 `as_of`. | Test |
 | FR-018-AC-9 | A fixture whose `as_of` is the date `2026-11-01`, which is not an RFC 3339 `date-time`, fails `quire validate` with a diagnostic naming `as_of`. | Test |
@@ -129,11 +129,11 @@ the schema rule back.
 | FR-018-AC-28 | A versioned fixture with `document_kind: change-report` and `id: DOS-CHG` validates with `quire validate`. The emitted record schema accepts `documentKind: change-report`. [Quoin change-report proposal](https://github.com/agent-ix/quoin/pull/1311) | Test |
 | FR-018-AC-29 | Versioned fixtures for `lifecycle-practices`, `development-plan`, `configuration-management-plan`, `design-reviews` and `design-history-file` each validate with `quire validate`; both the frontmatter and emitted record schemas accept each value; the five new values follow `change-report` in declaration order. | Test |
 | FR-018-AC-30 | Versioned fixtures for `cybersecurity-risk-assessment` and `exposure-report` each validate with `quire validate`; the emitted record schema accepts each `documentKind`. | Test |
-| FR-018-AC-31 | For each kind the document generator writes, a test finds it in the frontmatter schema, `DossierKind.json`, the TypeSpec enum, the skeleton contract comment and the kind list of this requirement, and fails naming the kind and the place when one is missing. | Test |
+| FR-018-AC-31 | For each kind the document generator writes, a test finds it in the frontmatter schema, `DossierKind.json`, the TypeSpec enum, the template contract comment and the kind list of this requirement, and fails naming the kind and the place when one is missing. | Test |
 | FR-018-AC-32 | A versioned fixture with `document_kind: transformation-report` (a report to a board or sponsor on a transformation: findings, options, decision, roadmap, benefits and risks) validates with `quire validate`; the emitted record schema accepts `documentKind: transformation-report`. | Test |
 
 ## Dependencies
 
-- **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-012](./FR-012-executable-skeletons.md), quire-cli [FR-034](ix://agent-ix/quire-cli/FR-034)
+- **Upstream**: [FR-001](./FR-001-module-manifest-activates.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-012](./FR-012-executable-templates.md), quire-cli [FR-034](ix://agent-ix/quire-cli/FR-034)
 - **Downstream**: quoin [FR-191](ix://agent-ix/quoin/FR-191) and its M2 content requirements [FR-196](ix://agent-ix/quoin/FR-196), [FR-197](ix://agent-ix/quoin/FR-197), [FR-198](ix://agent-ix/quoin/FR-198), [FR-199](ix://agent-ix/quoin/FR-199), [FR-200](ix://agent-ix/quoin/FR-200), [FR-201](ix://agent-ix/quoin/FR-201), M3 threat-model content [FR-202](ix://agent-ix/quoin/FR-202), records-of-processing content [FR-207](ix://agent-ix/quoin/FR-207), and product document content [FR-229](ix://agent-ix/quoin/FR-229) to [FR-232](ix://agent-ix/quoin/FR-232).
 - **Merge order**: quoin FR-191 defines the producer and precedes this archetype.

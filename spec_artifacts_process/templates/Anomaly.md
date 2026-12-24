@@ -6,7 +6,7 @@ status: assessed
 safety_impact: impacting
 severity: major
 ---
-<!-- Anomaly authoring skeleton (spec-artifacts-process). One document per
+<!-- Anomaly authoring template (spec-artifacts-process). One document per
      reported anomaly. Contract (validated by `quire validate`):
      - Frontmatter: type: Anomaly; id matches ^[A-Z]{2,4}-[0-9]+$ (e.g. AN-001);
        status ∈ identified|assessed|resolved|closed;
@@ -35,13 +35,13 @@ severity: major
        it. A table with headers Kind | Target | Rationale and at least one row.
        Kind ∈ Criterion|Test; a Criterion row's Target is an FR or NFR
        acceptance-criterion id, a Test row's Target is a test-case id of a
-       TestMatrix. This skeleton is an assessed anomaly, so it carries none.
+       TestMatrix. This template is an assessed anomaly, so it carries none.
      - ## Release Rationale: optional, only on an anomaly that is not closed or
        is closed as wont-fix. A table with headers Author | Rationale and at
        least one row; each cell is non-empty and not a placeholder (n/a, none,
        unknown, tbd, -). It is a person's written reason for releasing with the
        anomaly not fixed; it is never filled in for you, so it is not in this
-       skeleton. -->
+       template. -->
 # [AN-001] <short summary of the anomaly>
 
 ## Description

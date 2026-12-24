@@ -7,7 +7,7 @@ relationships:
   - target: "ix://example-org/example-kb/FR-001"
     type: "references"
 ---
-<!-- Plan authoring skeleton (spec-artifacts-process). Fill every section with
+<!-- Plan authoring template (spec-artifacts-process). Fill every section with
      substantive content. Contract:
      - Frontmatter: `type: Plan`; `id` matches ^[A-Za-z]{2,4}-[0-9]+$
        (Plan-001 — mixed case, which is why the pattern is not upper-only).

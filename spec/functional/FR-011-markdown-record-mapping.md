@@ -44,7 +44,7 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 - `spec_artifacts_process/mappings.yaml` and `spec_artifacts_process/mappings.schema.json`, kept
   in the repository (amended 2026-12-20: they shipped only in the Python sdist and wheel, which
   were retired; the npm package never carried them).
-- One golden record per skeleton at `spec_artifacts_process/examples/<Type>.record.json`, kept in
+- One golden record per template at `spec_artifacts_process/examples/<Type>.record.json`, kept in
   the repository beside the mapping.
 - Retired (2026-12-20): the reference mapping implementation in the module's test support
   (Python), the test oracle that built records from Markdown. Nothing in this repository builds a
@@ -153,7 +153,7 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 | FR-011-AC-1 | Not exercised since 2026-12-20 (the Python check was removed; no Quire command reads `mappings.yaml`): `mappings.yaml` validates against `mappings.schema.json`, and every model FR-009 emits has an entry declaring the authority and the round-trip policy. | Test |
 | FR-011-AC-2 | Not exercised since 2026-12-20 (see AC-1): every property of every emitted model is named by exactly one mapping entry, and every mapping entry names a property its model declares. | Test |
 | FR-011-AC-3 | Not exercised since 2026-12-20 (see AC-1): every section and column `mappings.yaml` names is declared by the manifest's `body_extraction` for that type. | Test |
-| FR-011-AC-4 | Retired (2026-12-20): the reference mapping was removed with the module's Python tooling. The criterion was: for each shipped skeleton, the reference mapping builds a record that validates against that type's emitted schema, and the record equals `examples/<Type>.record.json` byte for byte. | Inspection |
+| FR-011-AC-4 | Retired (2026-12-20): the reference mapping was removed with the module's Python tooling. The criterion was: for each shipped template, the reference mapping builds a record that validates against that type's emitted schema, and the record equals `examples/<Type>.record.json` byte for byte. | Inspection |
 | FR-011-AC-5 | Not exercised since 2026-12-20 (the reference mapping was removed): a `Status` cell carrying a marker and a note splits into `marker` and `note`; a bare marker yields no `note`. | Test |
 | FR-011-AC-6 | Not exercised since 2026-12-20 (the reference mapping was removed): the `Traces To` parse expands the elided-parent and slash shorthands into the tokens they abbreviate, carries a parenthesised remainder as `note`, and maps a lone `-` to an empty list with `noTrace: true`. | Test |
 | FR-011-AC-7 | Not exercised since 2026-12-20 (the reference mapping was removed): a table omitting a declared optional column yields rows without that key rather than rows with a synthesised value. | Test |
@@ -162,7 +162,7 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 | FR-011-AC-10 | A document with three independent defects reports three errors in one pass, each naming the model, the property and the line. | Test |
 | FR-011-AC-11 | Two rows sharing an id report `duplicate-row-id` naming both lines. | Test |
 | FR-011-AC-12 | An escaped pipe inside a cell is carried as a literal pipe and does not split the row. | Test |
-| FR-011-AC-13 | A CRLF copy of a skeleton produces the same record as its LF original. | Test |
+| FR-011-AC-13 | A CRLF copy of a template produces the same record as its LF original. | Test |
 | FR-011-AC-14 | Every frontmatter key a model does not declare is listed in that model's dropped key set. | Test |
 | FR-011-AC-15 | For every key an emitted model and that type's `frontmatter_schema_ref` both describe, the two agree on type and pattern — the drift this ticket exists to end is not replaced by a new pair of drifting declarations. | Test |
 | FR-011-AC-16 | The totality walk visits every schema reachable from the emitted models and terminates when a reference cycle is present. | Test |
@@ -172,4 +172,4 @@ table header, renames no heading, reorders no column, and admits no vocabulary m
 ## Dependencies
 
 - **Upstream**: [FR-009](./FR-009-emitted-json-schemas.md), [FR-010](./FR-010-semantic-manifest-contract.md); quoin FR-071/FR-072 (`ix://agent-ix/quoin/FR-071`, `ix://agent-ix/quoin/FR-072`)
-- **Downstream**: [FR-012](./FR-012-executable-skeletons.md)
+- **Downstream**: [FR-012](./FR-012-executable-templates.md)

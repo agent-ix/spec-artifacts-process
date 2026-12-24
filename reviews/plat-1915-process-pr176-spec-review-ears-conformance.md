@@ -3,7 +3,7 @@ id: SR-967175026302197768900474181941935084897
 title: "EARS review — PLAT-1915 FR-012 Standard form wording PR 176"
 type: SpecReview
 analysis: ears-conformance
-scope: "agent-ix/spec-artifacts-process; spec/functional/FR-012-executable-skeletons.md; PR 176 @e03d14a097e50bdf0cfc9a2c9d083280257f3cc6"
+scope: "agent-ix/spec-artifacts-process; spec/functional/FR-012-executable-templates.md; PR 176 @e03d14a097e50bdf0cfc9a2c9d083280257f3cc6"
 review_set: subset
 relationships:
   - target: "ix://agent-ix/spec-artifacts-process/FR-012"

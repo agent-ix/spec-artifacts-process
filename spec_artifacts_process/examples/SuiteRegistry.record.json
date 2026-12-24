@@ -1,8 +1,8 @@
 {
   "id": "SUR-001",
   "provenance": {
-    "digest": "sha256:d4964672a948995ab3e4ef6b9a3326c4c7002388e80295b03d1c003685cde10d",
-    "path": "skeletons/SuiteRegistry.md"
+    "digest": "sha256:c74e64b6605b74e3602d57de80f8319158b29c05e82339b0389f6891b62eea76",
+    "path": "templates/SuiteRegistry.md"
   },
   "suites": [
     {

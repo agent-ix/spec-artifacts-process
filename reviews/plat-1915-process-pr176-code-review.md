@@ -3,7 +3,7 @@ id: SR-967175026302197768900474181941935084895
 title: "Code review — PLAT-1915 process test trace bindings PR 176"
 type: SpecReview
 analysis: code-review
-scope: "agent-ix/spec-artifacts-process; spec/functional/FR-012-executable-skeletons.md, spec/tests.md, tests/test_mapping_failures.py, tests/test_markdown_mappings.py, tests/test_skeletons_and_roles.py; PR 176 @e03d14a097e50bdf0cfc9a2c9d083280257f3cc6"
+scope: "agent-ix/spec-artifacts-process; spec/functional/FR-012-executable-templates.md, spec/tests.md, tests/test_mapping_failures.py, tests/test_markdown_mappings.py, tests/test_skeletons_and_roles.py; PR 176 @e03d14a097e50bdf0cfc9a2c9d083280257f3cc6"
 review_set: subset
 relationships:
   - target: "ix://agent-ix/spec-artifacts-process/FR-012"

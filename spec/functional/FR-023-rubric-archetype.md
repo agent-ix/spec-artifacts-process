@@ -28,7 +28,7 @@ A judgement evaluation in a role spec cites a rubric check as `<rubric>@<version
 
 - Frontmatter members: `id` (a lower-case hyphenated slug such as `support-quality`), `version` (a positive integer), `type: Rubric` and `relationships`.
 - A required `Checks` section holding a table with columns `ID`, `Check`, `Scale` in that order.
-- A skeleton for `Rubric` (FR-012) and a frontmatter schema.
+- A template for `Rubric` (FR-012) and a frontmatter schema.
 
 ## Behavior
 
@@ -39,7 +39,7 @@ A judgement evaluation in a role spec cites a rubric check as `<rubric>@<version
 - The `Rubric` archetype SHALL assert that each `ID` cell matches `^<id>@<version>#[a-z][a-z0-9-]*$`, with the frontmatter `id` and `version` interpolated, so a check id always carries the rubric's current version.
 - The manifest SHALL declare a trace target `rubric-check` over archetype `Rubric`, section `Checks`, id column `ID`, with `evidence: reference-only`, excluding `tests/**`, `tests_integration/**` and `fixtures/**`.
 - The `Rubric` manifest entry SHALL declare `allowed_links` of `satisfies` and `depends_on`.
-- The module SHALL ship a `Rubric` mapping entry with role `definition` (FR-011) and a skeleton (FR-012).
+- The module SHALL ship a `Rubric` mapping entry with role `definition` (FR-011) and a template (FR-012).
 
 ## Acceptance Criteria
 
@@ -49,10 +49,10 @@ A judgement evaluation in a role spec cites a rubric check as `<rubric>@<version
 | FR-023-AC-2 | A check id whose rubric name or version differs from the frontmatter, or whose slug is not lower-case hyphenated, fails naming the id. | Test |
 | FR-023-AC-3 | `quire matrix` over a fixture mints `support-quality@1#escalation-handled` from the rubric, and the `Evaluations` reference in the example role spec resolves to it without a dangling finding. | Test |
 | FR-023-AC-4 | Changing the fixture rubric to `version: 2` without editing its check ids fails validation, and a role spec still citing `@1` produces `dangling-trace-reference`. | Test |
-| FR-023-AC-5 | The `Rubric` skeleton validates and a negative counterpart exists for each failing case above. | Test |
+| FR-023-AC-5 | The `Rubric` template validates and a negative counterpart exists for each failing case above. | Test |
 
 ## Dependencies
 
 - [FR-004](./FR-004-traceability-declaration.md) for the trace-target and document-reference mechanics.
 - [FR-020](./FR-020-rolespec-archetype.md), which defines the reference form, and [FR-021](./FR-021-rolespec-trace-and-cross-row-checks.md), which declares the `Evaluations` reference to `rubric-check`.
-- [FR-011](./FR-011-markdown-record-mapping.md) for the `Rubric` mapping entry and [FR-012](./FR-012-executable-skeletons.md) for the `Rubric` skeleton.
+- [FR-011](./FR-011-markdown-record-mapping.md) for the `Rubric` mapping entry and [FR-012](./FR-012-executable-templates.md) for the `Rubric` template.

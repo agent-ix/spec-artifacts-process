@@ -6,7 +6,7 @@ analysis: failure-domain
 scope: "spec/spec.md"
 review_set: subset
 ---
-<!-- SpecReview authoring skeleton (spec-artifacts-process). One SpecReview
+<!-- SpecReview authoring template (spec-artifacts-process). One SpecReview
      document per analysis skill (parallel-safe). Fill every section with
      substantive content. Contract (manifest body_extraction asserts,
      validated by `quire validate`):

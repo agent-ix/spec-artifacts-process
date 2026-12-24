@@ -29,8 +29,8 @@
   },
   "id": "AN-001",
   "provenance": {
-    "digest": "sha256:ae3715dd05fc69086bbfd3aa851b5f82ac9aa6b83277e1479eba7dff2351ec96",
-    "path": "skeletons/Anomaly.md"
+    "digest": "sha256:82cbdfb1da1cb1362b1e0de9b10d38c2d30382d6150ffe482ba47dcf8886d3c3",
+    "path": "templates/Anomaly.md"
   },
   "safetyImpact": "impacting",
   "severity": "major",

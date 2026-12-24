@@ -3,7 +3,7 @@ id: example-rubric
 version: 1
 type: Rubric
 ---
-<!-- Rubric authoring skeleton (spec-artifacts-process, FR-023).
+<!-- Rubric authoring template (spec-artifacts-process, FR-023).
 
      The criteria and scoring levels that a judgement evaluation in a role spec
      cites. Keep it wherever your repository keeps its specs.
