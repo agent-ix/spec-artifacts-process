@@ -3,7 +3,8 @@
 //! The Quire CLI under test must have the C and C++ adapters (quire-rs 0.73.1),
 //! name an unnamed `typedef struct` after its typedef (quire-rs #872), read
 //! `syntax: c_macro` marks (quire-rs FR-051-AC-91 to AC-93) and have the Ada
-//! adapter (quire-rs #873). The JavaScript test needs quire-rs FR-051-AC-94.
+//! adapter (quire-rs #873). The JavaScript test needs quire-rs FR-051-AC-94,
+//! and the C# tests its `csharp-symbols` feature.
 //! `QUIRE` names it.
 
 mod support;
@@ -159,6 +160,7 @@ fn each_language_has_exactly_one_templated_marker() {
         ("ada", "-- trace: {ids}"),
         ("c", "IX_TRACE({ids});"),
         ("cpp", "IX_TRACE({ids});"),
+        ("csharp", "[Trace({ids})]"),
         ("python", "@pytest.mark.trace({ids})"),
         ("rust", "#[trace({ids})]"),
         ("shell", "# trace: {ids}"),
@@ -832,5 +834,140 @@ fn javascript_files_bind_through_the_typescript_forms() {
         !fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml"))
             .expect("manifest")
             .contains("language: javascript\n")
+    );
+}
+
+#[trace("FR-004-AC-55")]
+#[test]
+fn csharp_forms_are_declared_as_attribute_markers() {
+    for (name, template) in [
+        ("csharp-trace-attribute", "[Trace({ids})]"),
+        ("csharp-implements-attribute", "[Implements({ids})]"),
+    ] {
+        let lines = form(name);
+        assert_eq!(value(&lines, "language"), "csharp");
+        assert_eq!(value(&lines, "syntax"), "csharp_attribute");
+        assert_eq!(value(&lines, "template"), template);
+        assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
+    }
+    assert_eq!(
+        value(&form("csharp-implements-attribute"), "pattern"),
+        value(&form("csharp-trace-attribute"), "pattern").replacen(
+            "Trace(?:Attribute)",
+            "Implements(?:Attribute)",
+            1
+        )
+    );
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    assert_eq!(manifest.matches("\n      language: csharp\n").count(), 2);
+}
+
+const CSHARP_TESTS: &str = r#"namespace Plant;
+
+public class PumpTests
+{
+    [Fact, Trace("FR-001-AC-1", "FR-001-AC-2")]
+    public void Xunit() { }
+
+    [Test]
+    [IxTrace.TraceAttribute ("FR-001-AC-3")]
+    public void Nunit() { }
+
+    [TestMethod]
+    [global::IxTrace.Trace(
+        "FR-001-AC-4")]
+    public void Mstest() { }
+
+    [TestCase<int>(1), Trace("FR-001-AC-5")]
+    public void Generic(int n) { }
+}
+"#;
+
+const CSHARP_CODE: &str = r#"namespace Plant;
+
+[Implements("FR-001-AC-6")]
+public sealed class Pump
+{
+    [Implements("FR-001-AC-7", "FR-001-AC-8")]
+    public void Start() { }
+}
+"#;
+
+#[trace("FR-004-AC-56", "FR-004-AC-57")]
+#[test]
+fn csharp_attributes_bind_tests_and_code() {
+    let files = [
+        ("tests/PumpTests.cs", CSHARP_TESTS),
+        ("src/Pump.cs", CSHARP_CODE),
+    ];
+    assert_eq!(
+        claims("csharp-verifies", &files),
+        expected(
+            "csharp-trace-attribute",
+            &[
+                ("Plant.PumpTests.Xunit", 1),
+                ("Plant.PumpTests.Xunit", 2),
+                ("Plant.PumpTests.Nunit", 3),
+                ("Plant.PumpTests.Mstest", 4),
+                ("Plant.PumpTests.Generic", 5),
+            ]
+        )
+    );
+    assert_eq!(
+        relations("implements", "csharp-implements", &files),
+        expected(
+            "csharp-implements-attribute",
+            &[
+                ("Plant.Pump", 6),
+                ("Plant.Pump.Start", 7),
+                ("Plant.Pump.Start", 8),
+            ]
+        )
+    );
+}
+
+const CSHARP_NEAR: &str = r#"public class NearTests
+{
+    const string Id = "FR-001-AC-1";
+
+    // [Trace("FR-001-AC-2")]
+    /// <summary>[Trace("FR-001-AC-3")]</summary>
+    [Fact]
+    public void Commented() { var s = "[Trace(\"FR-001-AC-4\")]"; }
+
+#if false
+    [Fact, Trace("FR-001-AC-5")]
+    public void Disabled() { }
+#endif
+
+    [Fact, Trace(Id)]
+    public void Constant() { }
+
+    [Fact, Trace(@"FR-001-AC-6")]
+    public void Verbatim() { }
+
+    [Trace("FR-001-AC-7")]
+    public void NotATest() { }
+
+    [Fact, Implements("FR-001-AC-8")]
+    public void ImplementsOnATest() { }
+
+    [Fact, Trace("FR-001-AC-9")]
+    public void Control() { }
+}
+"#;
+
+#[trace("FR-004-AC-58")]
+#[test]
+fn other_text_binds_nothing_in_csharp() {
+    let files = [("tests/NearTests.cs", CSHARP_NEAR)];
+    assert_eq!(
+        claims("csharp-near", &files),
+        expected("csharp-trace-attribute", &[("NearTests.Control", 9)])
+    );
+    assert_eq!(
+        relations("implements", "csharp-near-implements", &files),
+        Vec::<String>::new()
     );
 }

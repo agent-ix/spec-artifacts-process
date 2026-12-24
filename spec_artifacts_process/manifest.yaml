@@ -1617,6 +1617,15 @@ traceability:
       syntax: comment
       pattern: '\A--[ \t]*trace:[ \t]*((?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?(?:[ \t]*,[ \t]*(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?)*|"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?"(?:[ \t]*,[ \t]*"(?:[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*)(?:\.\.[A-Za-z0-9_-]+)?")*)\s*\z'
       template: '-- trace: {ids}'
+    # C# (quire-rs FR-051): the tag is an attribute on a test method,
+    # `[Trace("FR-007-AC-1", "TC-1")]`. The pattern matches one whole attribute
+    # without its brackets; it takes plain string literals only. Comments are no
+    # tag.
+    - name: csharp-trace-attribute
+      language: csharp
+      syntax: csharp_attribute
+      pattern: '\A(?:(?:global::)?IxTrace\.)?Trace(?:Attribute)?\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*)\s*\)\z'
+      template: '[Trace({ids})]'
     # ── implements: what code a requirement is ABOUT (quire-rs FR-062) ──
     #
     # A SEPARATE list from `markers`, and the separation is the whole point:
@@ -1698,6 +1707,12 @@ traceability:
       syntax: c_macro
       pattern: '\AIX_IMPLEMENTS\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:\.\.[A-Za-z0-9_-]+)?")*)\s*\)\s*;\z'
       template: 'IX_IMPLEMENTS({ids});'
+    # C#: the attribute for code, `[Implements("FR-007-AC-1")]`.
+    - name: csharp-implements-attribute
+      language: csharp
+      syntax: csharp_attribute
+      pattern: '\A(?:(?:global::)?IxTrace\.)?Implements(?:Attribute)?\s*\(\s*("[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*"(?:\s*,\s*"[A-Za-z][A-Za-z0-9_]*(?:-[A-Za-z0-9]+)*-[A-Za-z0-9]*[0-9][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")*)\s*\)\z'
+      template: '[Implements({ids})]'
     - name: ada-implements-comment
       language: ada
       syntax: comment

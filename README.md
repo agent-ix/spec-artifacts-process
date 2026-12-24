@@ -95,6 +95,7 @@ this module:
 | Shell | `# trace: FR-007-AC-1` |
 | C and C++ | `IX_TRACE("FR-007-AC-1");` |
 | Ada and SPARK | `-- trace: FR-007-AC-1` |
+| C# | `[Trace("FR-007-AC-1")]` |
 
 In C and C++, put the mark directly above the test. It is code, ends with `;`
 and can list several ids:
@@ -158,6 +159,27 @@ The tag counts above a procedure body: one named `Test`, `Run_Test` or
 need a Quire or Quoin whose notes say that it reads Ada. Under this module an
 older version stops with an error, also in a project without Ada files.
 
+In C#, put the attribute on the test method, alone or in one list with the test
+attribute. It can list several ids:
+
+```csharp
+[Fact, Trace("FR-007-AC-2", "TC-041")]
+public void Parses_a_frame() { }
+```
+
+A test is a method with `Fact`, `Theory`, `Test`, `TestCase`, `TestCaseSource`,
+`TestMethod` or `DataTestMethod`, bare, qualified or with the `Attribute` suffix,
+generic forms such as `[TestCase<int>(1)]` included. A custom attribute name,
+such as `SkippableFact`, is not read as a test. The module reads the attributes
+and does not define them: your project's C# trace library does.
+
+Each argument is a plain `"..."` literal holding one id. A constant, `nameof`, a
+concatenation or a verbatim or raw string makes the attribute count for nothing,
+and an id in a comment, XML documentation comment, string or disabled `#if`
+branch does not count. C# needs a Quire or Quoin whose notes say that it reads
+C#. Under this module an older version stops with an error, also in a project
+without C# files.
+
 ## Marks on code
 
 A mark names the requirement or the criteria that a piece of production code
@@ -170,6 +192,7 @@ implements. It is not evidence: only a test counts for a criterion.
 | TypeScript and JavaScript | `@implementing("FR-007-AC-1")` on a class or method, `implementing("FR-007-AC-1")(fn)` on a function |
 | C and C++ | `IX_IMPLEMENTS("FR-007-AC-1");` |
 | Ada and SPARK | `-- implements: FR-007-AC-1` |
+| C# | `[Implements("FR-007-AC-1")]` |
 
 In C and C++, put the mark directly above the definition of the function,
 method, class, struct, union, enum or namespace:
@@ -214,6 +237,18 @@ above a package or subprogram.
 
 The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
 the same Quire and Quoin versions as the C and C++ test marks.
+
+In C#, put the attribute on the type or member that implements the criterion. A
+test method takes `Trace`, never `Implements`:
+
+```csharp
+[Implements("FR-007-AC-1")]
+public sealed class Parser
+{
+    [Implements("FR-007-AC-2", "FR-007-AC-3")]
+    public Frame Parse(byte[] data) => Frame.From(data);
+}
+```
 
 ## Contract assets
 
