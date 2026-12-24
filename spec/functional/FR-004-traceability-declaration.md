@@ -241,6 +241,14 @@ modules can version apart.
   `typedef struct pump { int on; } pump_t;`, the mark binds to `pump`. A
   `typedef` that declares only pointers or arrays of an unnamed type, and a C++
   unnamed namespace, have no name, so a mark above them binds nothing.
+- The Ada and SPARK forms **SHALL** be `ada-trace-comment` under
+  `trace_tags.markers` and `ada-implements-comment` under `trace_tags.implements`,
+  each with `language: ada` and `syntax: comment`, templates `-- trace: {ids}` and
+  `-- implements: {ids}`, and no `entry_paths`. The mark is one whole `--` comment.
+  The pattern **SHALL** be that of the C forms with `--` as the only comment
+  opener and no closing delimiter, so one rule for id lists and ranges serves
+  every comment form. Quire-rs FR-051 decides which declarations are tests and
+  where a comment stands above a declaration.
 - The module **SHALL** declare the `implements` forms as a list separate from `markers`,
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
   acceptance criterion — and `implements` mints scope, which may not. A shared
@@ -277,7 +285,7 @@ modules can version apart.
 |----|----------|--------------|
 | FR-004-AC-1 | The model declares trace targets minting test-case ids from the Test Matrix and acceptance-criterion ids from `FR`, `NFR` and `interface`, and loads without a validation error | Test |
 | FR-004-AC-2 | Every trace target and document reference is bound by `archetype` and declares no `document` path, the Test Matrix included; matrix entries additionally declare an `exclude` covering test data; and there is exactly one entry per kind of table (`test-case`, `traces-to`), never one per matrix filename | Test |
-| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c and cpp, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
+| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp and ada, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
 | FR-004-AC-5 | Every `document_references.targets` name is a declared trace target, and every `pattern` compiles with at least one capture group | Test |
 | FR-004-AC-6 | `quire coverage` over this repo reports a non-zero backed count and mints no rows from `tests/fixtures/` | Test |
 | FR-004-AC-7 | The model declares `vocabularies.test_type_column` and a `no_source_symbol` list naming only test-type values whose verification method mints no source symbol. | Test |
@@ -318,6 +326,8 @@ modules can version apart.
 | FR-004-AC-49 | On C and C++ functions, an ordinary comment that names the id, a sentence that holds the keyword and an id, the keyword `Implements:` or `trace:`, text before or after the list in the same comment, a list mixing bare and quoted ids, a trailing or body comment, a comment detached by a blank line, the mark inside a string literal, a mark line inside a block comment that holds other text, a mark above a declaration without a body and a mark above a test each mint no `implements` relation; a range in a mark binds nothing and is reported as `range-in-trace-tag`. | Test |
 | FR-004-AC-50 | A `//` line that holds a mark and nothing else binds to the C or C++ function below, with `//` lines of prose before it, after it or both. | Test |
 | FR-004-AC-51 | In C and C++, a mark above a `typedef` of an unnamed struct, union or enum binds to the typedef name, and above a `typedef` of a named struct to the name of the struct. A mark above a `typedef` that declares only a pointer or an array of an unnamed struct, union or enum, and in C++ above an unnamed namespace, mints no `implements` relation. | Test |
+| FR-004-AC-52 | `ada-trace-comment` and `ada-implements-comment` declare `language: ada`, `syntax: comment`, the templates the Behavior section pins and no `entry_paths`, and their patterns differ only in the keyword. `formalizes` declares no Ada form. | Test |
+| FR-004-AC-53 | With a Quire that reads Ada, a `-- trace:` comment directly above an Ada test binds the listed ids, all bare or all quoted, and a `-- implements:` comment directly above a package or subprogram mints an `implements` relation with them. A tag above a blank line, in a trailing comment, in a string literal or in a comment that holds other text binds nothing. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
