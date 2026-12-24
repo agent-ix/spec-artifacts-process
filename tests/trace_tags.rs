@@ -955,6 +955,11 @@ const CSHARP_NEAR: &str = r#"public class NearTests
 
     [Fact, Trace("FR-001-AC-9")]
     public void Control() { }
+
+#if LEGACY
+    [Fact, Trace("FR-001-AC-10")]
+    public void UndefinedSymbol() { }
+#endif
 }
 "#;
 
@@ -964,7 +969,10 @@ fn other_text_binds_nothing_in_csharp() {
     let files = [("tests/NearTests.cs", CSHARP_NEAR)];
     assert_eq!(
         claims("csharp-near", &files),
-        expected("csharp-trace-attribute", &[("NearTests.Control", 9)])
+        expected(
+            "csharp-trace-attribute",
+            &[("NearTests.Control", 9), ("NearTests.UndefinedSymbol", 10)]
+        )
     );
     assert_eq!(
         relations("implements", "csharp-near-implements", &files),

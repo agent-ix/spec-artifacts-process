@@ -175,8 +175,12 @@ and does not define them: your project's C# trace library does.
 
 Each argument is a plain `"..."` literal holding one id. A constant, `nameof`, a
 concatenation or a verbatim or raw string makes the attribute count for nothing,
-and an id in a comment, XML documentation comment, string or disabled `#if`
-branch does not count. C# needs a Quire or Quoin whose notes say that it reads
+and an id in a comment, XML documentation comment or string does not count.
+
+An id inside `#if` counts, even where no build defines the symbol. A branch is
+left out only where the file itself shows that no build compiles it: its
+condition, or that of an earlier branch, is decided by `true`, `false` and the
+names the file sets with `#define` and `#undef`. C# needs a Quire or Quoin whose notes say that it reads
 C#. Under this module an older version stops with an error, also in a project
 without C# files.
 
@@ -238,8 +242,10 @@ above a package or subprogram.
 The C and C++ marks are in `spec-artifacts-process` 0.46.0 and later. They need
 the same Quire and Quoin versions as the C and C++ test marks.
 
-In C#, put the attribute on the type or member that implements the criterion. A
-test method takes `Trace`, never `Implements`:
+In C#, put the attribute on the type, method, constructor or property that
+implements the criterion. On a field, a constant, an event without accessors or
+an enum member it binds nothing. A test method takes `Trace`, never
+`Implements`:
 
 ```csharp
 [Implements("FR-007-AC-1")]

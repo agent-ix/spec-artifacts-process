@@ -158,8 +158,8 @@ modules can version apart.
   of the rollup.
 - `trace_tags.markers` **SHALL** declare one canonical marker per supported
   language — Python `@pytest.mark.trace(...)`, Rust `#[trace(...)]`, TypeScript
-  `trace(...)`, shell `# trace: ...`, C and C++ `IX_TRACE(...);` — each carrying
-  an authoring `template`,
+  `trace(...)`, shell `# trace: ...`, C and C++ `IX_TRACE(...);`, C# `[Trace(...)]` —
+  each carrying an authoring `template`,
   which is what makes a migration suggestion derivable. The shell form declares
   `syntax: comment` and an `entry_paths` glob list containing
   `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
@@ -302,7 +302,7 @@ modules can version apart.
 |----|----------|--------------|
 | FR-004-AC-1 | The model declares trace targets minting test-case ids from the Test Matrix and acceptance-criterion ids from `FR`, `NFR` and `interface`, and loads without a validation error | Test |
 | FR-004-AC-2 | Every trace target and document reference is bound by `archetype` and declares no `document` path, the Test Matrix included; matrix entries additionally declare an `exclude` covering test data; and there is exactly one entry per kind of table (`test-case`, `traces-to`), never one per matrix filename | Test |
-| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp and ada, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
+| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp, ada and csharp, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
 | FR-004-AC-5 | Every `document_references.targets` name is a declared trace target, and every `pattern` compiles with at least one capture group | Test |
 | FR-004-AC-6 | `quire coverage` over this repo reports a non-zero backed count and mints no rows from `tests/fixtures/` | Test |
 | FR-004-AC-7 | The model declares `vocabularies.test_type_column` and a `no_source_symbol` list naming only test-type values whose verification method mints no source symbol. | Test |
@@ -349,7 +349,7 @@ modules can version apart.
 | FR-004-AC-55 | `csharp-trace-attribute` and `csharp-implements-attribute` declare `language: csharp`, `syntax: csharp_attribute`, the templates the Behavior section pins and no `entry_paths`, their patterns differ only in the attribute name, and the module declares no other C# form. | Test |
 | FR-004-AC-56 | With a Quire that reads C#, a `Trace` attribute on an xUnit, NUnit or MSTest test binds the listed ids, in every spelling the Behavior section allows, alone or in one list with the test attribute, and beside a generic test attribute such as `[TestCase<int>(1)]`. | Test |
 | FR-004-AC-57 | With a Quire that reads C#, an `Implements` attribute on a type or a method that is not a test mints an `implements` relation with the listed ids. | Test |
-| FR-004-AC-58 | In C#, the same id in a comment, an XML documentation comment, a string or a disabled `#if` branch, an argument that is not a plain string literal, a `Trace` on a method that is not a test and an `Implements` on a test bind nothing. | Test |
+| FR-004-AC-58 | In C#, the same id in a comment, an XML documentation comment, a string or a `#if` branch that no build compiles, an argument that is not a plain string literal, a `Trace` on a method that is not a test and an `Implements` on a test bind nothing. A branch is ruled out only where its condition, or that of an earlier branch, is decided by `true`, `false` and the names the file itself sets with `#define` and `#undef` (quire-rs FR-051-AC-98); an id in any other `#if` branch binds. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.

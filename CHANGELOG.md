@@ -13,7 +13,7 @@ needs a Quire that reads Ada and C#, which no published version does yet.
 ### Added
 
 - **Trace tags and marks in C#:** `[Trace("FR-007-AC-1")]` on a test method and
-  `[Implements("FR-007-AC-1")]` on a type or member (FR-004-AC-55 to AC-58).
+  `[Implements("FR-007-AC-1")]` on a type, method or property (FR-004-AC-55 to AC-58).
 
 - **Trace tags in JavaScript:** the TypeScript forms also read `.js`, `.mjs`, `.cjs`,
   `.jsx`, `.mts` and `.cts` files, with a Quire that reads them (FR-004-AC-54).
