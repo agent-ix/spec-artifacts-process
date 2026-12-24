@@ -1572,6 +1572,9 @@ traceability:
       language: python
       pattern: '@pytest\.mark\.trace\(((?:\s*"[^"]*"\s*,?)+)\s*\)'
       template: '@pytest.mark.trace({ids})'
+    # The `typescript` forms here and under `implements` are the JavaScript
+    # forms too: Quire reads `.js`, `.mjs`, `.cjs`, `.jsx`, `.mts` and `.cts`
+    # as TypeScript (quire-rs FR-051-AC-94).
     - name: ts-trace-helper
       language: typescript
       pattern: '\btrace\(((?:\s*"[^"]*"\s*,?)+)\)'
