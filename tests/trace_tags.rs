@@ -798,7 +798,7 @@ fn javascript_files_bind_through_the_typescript_forms() {
             [
                 (
                     format!("tests/case_{extension}.test.{extension}"),
-                    format!("it('case {extension}', () => {{\n  trace('FR-001-AC-{n}');\n}});\n"),
+                    format!("it('case {extension}', () => {{\n  trace(\"FR-001-AC-{n}\");\n}});\n"),
                 ),
                 (
                     format!("src/code_{extension}.{extension}"),
