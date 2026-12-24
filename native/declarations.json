@@ -1,0 +1,73 @@
+{
+  "providers": {
+    "module": [
+      "spec_artifacts_process/semantic/node_modules/@agent-ix/semantic-core/generated/json-schema"
+    ]
+  },
+  "samples": {
+    "artifact_types": {
+      "IntendedUse": {
+        "record": "spec_artifacts_process/examples/IntendedUse.record.json"
+      },
+      "FeatureRiskRating": {
+        "record": "spec_artifacts_process/examples/FeatureRiskRating.record.json"
+      },
+      "ADR": {
+        "record": "spec_artifacts_process/examples/ADR.record.json"
+      },
+      "Anomaly": {
+        "record": "spec_artifacts_process/examples/Anomaly.record.json"
+      },
+      "DossierDocument": {
+        "record": "spec_artifacts_process/examples/DossierDocument.record.json"
+      },
+      "Plan": {
+        "record": "spec_artifacts_process/examples/Plan.record.json"
+      },
+      "Task": {
+        "record": "spec_artifacts_process/examples/Task.record.json"
+      },
+      "Review": {
+        "record": "spec_artifacts_process/examples/Review.record.json"
+      },
+      "SpecReview": {
+        "record": "spec_artifacts_process/examples/SpecReview.record.json"
+      },
+      "Finding": {
+        "record": "spec_artifacts_process/examples/Finding.record.json"
+      },
+      "Feedback": {
+        "record": "spec_artifacts_process/examples/Feedback.record.json"
+      },
+      "TestMatrixIndex": {
+        "record": "spec_artifacts_process/examples/TestMatrixIndex.record.json"
+      },
+      "TestMatrix": {
+        "record": "spec_artifacts_process/examples/TestMatrix.record.json"
+      },
+      "Standard": {
+        "record": "spec_artifacts_process/examples/Standard.record.json"
+      },
+      "SuiteRegistry": {
+        "record": "spec_artifacts_process/examples/SuiteRegistry.record.json"
+      },
+      "Inspections": {
+        "record": "spec_artifacts_process/examples/Inspections.record.json"
+      },
+      "RoleSpec": {
+        "record": "spec_artifacts_process/examples/RoleSpec.record.json"
+      },
+      "Rubric": {
+        "record": "spec_artifacts_process/examples/Rubric.record.json"
+      },
+      "SignedArtifactManifest": {
+        "record": "spec_artifacts_process/examples/SignedArtifactManifest.record.json"
+      }
+    },
+    "object_types": {
+      "standard": {
+        "record": "native/samples.json#/standard"
+      }
+    }
+  }
+}
