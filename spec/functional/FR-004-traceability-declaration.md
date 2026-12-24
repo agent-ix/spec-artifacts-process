@@ -165,6 +165,10 @@ modules can version apart.
   `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
   declared glob can bind. This includes selftest run scripts while keeping
   unrelated production shell scripts out of scope (quire-rs FR-051-AC-38).
+- The `typescript` forms under `trace_tags.markers` and `trace_tags.implements`
+  **SHALL** be the JavaScript forms too: Quire reads `.js`, `.mjs`, `.cjs`,
+  `.jsx`, `.mts` and `.cts` source as TypeScript (quire-rs FR-051-AC-94), so the
+  module **SHALL NOT** declare a separate form for JavaScript.
 - The C and C++ forms **SHALL** be `c-trace-macro` and `cpp-trace-macro` under
   `trace_tags.markers`, with `syntax: c_macro`, one shared pattern and the
   template `IX_TRACE({ids});`, where `{ids}` renders the ids as quoted literals
@@ -331,6 +335,7 @@ modules can version apart.
 | FR-004-AC-51 | In C and C++, a mark above a `typedef` of an unnamed struct, union or enum binds to the typedef name, and above a `typedef` of a named struct to the name of the struct. A mark above a `typedef` that declares only a pointer or an array of an unnamed struct, union or enum, and in C++ above an unnamed namespace, mints no `implements` relation. | Test |
 | FR-004-AC-52 | `ada-trace-comment` and `ada-implements-comment` declare `language: ada`, `syntax: comment`, the templates the Behavior section pins and no `entry_paths`, and their patterns differ only in the keyword. `formalizes` declares no Ada form. | Test |
 | FR-004-AC-53 | With a Quire that reads Ada, a `-- trace:` comment directly above an Ada test binds the listed ids, all bare or all quoted, and a `-- implements:` comment directly above a package or subprogram mints an `implements` relation with them. A tag above a blank line, in a trailing comment, in a string literal or in a comment that holds other text binds nothing. | Test |
+| FR-004-AC-54 | With a Quire that reads JavaScript, a `trace("ID")` call in a test of a `.js`, `.mjs`, `.cjs`, `.jsx`, `.mts` or `.cts` file binds the id by `ts-trace-helper`, and an `implementing("ID")(fn)` declaration in such a file mints an `implements` relation by `typescript-implements-wrapper`. No trace form declares `language: javascript`. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
