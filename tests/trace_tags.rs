@@ -5,7 +5,7 @@
 //! `syntax: c_macro` marks (quire-rs FR-051-AC-91 to AC-93) and have the Ada
 //! adapter (quire-rs #873). The JavaScript test needs quire-rs FR-051-AC-94,
 //! the C# tests its `csharp-symbols` feature and the Java tests its
-//! `java-symbols` feature.
+//! `java-symbols` feature. The Go tests need its `go-symbols` feature.
 //! `QUIRE` names it.
 
 mod support;
@@ -164,6 +164,7 @@ fn each_language_has_exactly_one_templated_marker() {
         ("c", "IX_TRACE({ids});"),
         ("cpp", "IX_TRACE({ids});"),
         ("csharp", "[Trace({ids})]"),
+        ("go", "ixtrace.Verifies(t, {ids})"),
         ("java", "@Trace({ {ids} })"),
         ("python", "@pytest.mark.trace({ids})"),
         ("rust", "#[trace({ids})]"),
@@ -1172,5 +1173,214 @@ fn other_text_binds_nothing_in_java() {
             "java-implements-annotation",
             &[("NearTest.controlCode", 20)]
         )
+    );
+}
+
+#[trace("FR-004-AC-63")]
+#[test]
+fn go_forms_are_declared_as_a_call_and_a_directive() {
+    for (name, syntax, template) in [
+        ("go-trace-call", "go_call", "ixtrace.Verifies(t, {ids})"),
+        (
+            "go-implements-directive",
+            "comment",
+            "//ix:implements {ids}",
+        ),
+    ] {
+        let lines = form(name);
+        assert_eq!(value(&lines, "language"), "go");
+        assert_eq!(value(&lines, "syntax"), syntax);
+        assert_eq!(value(&lines, "template"), template);
+        assert!(!lines.iter().any(|line| line.starts_with("entry_paths")));
+    }
+    let manifest =
+        fs::read_to_string(root().join("spec_artifacts_process/manifest.yaml")).expect("manifest");
+    assert_eq!(manifest.matches("\n      language: go\n").count(), 2);
+}
+
+#[trace("FR-004-AC-64")]
+#[test]
+fn go_calls_bind_tests() {
+    let rendered = value(&form("go-trace-call"), "template")
+        .replace("{ids}", "\"FR-001-AC-1\", \"FR-001-AC-2\"");
+    let source = format!(
+        r#"package plant
+
+func TestRendered(t *testing.T) {{
+	{rendered}
+}}
+
+func TestRawAndMultiline(t *testing.T) {{
+	ixtrace.Verifies(
+		t, // the test
+		`FR-001-AC-3`,
+	)
+}}
+
+func TestSubtests(t *testing.T) {{
+	t.Run("a", func(u *testing.T) {{ ixtrace.Verifies(u, "FR-001-AC-4") }})
+	defer func() {{ ixtrace.Verifies(t, "FR-001-AC-5") }}()
+}}
+
+func BenchmarkPump(b *testing.B) {{
+	ixtrace.Verifies(b, "FR-001-AC-6")
+}}
+
+func FuzzPump(f *testing.F) {{
+	f.Fuzz(func(t *testing.T, data []byte) {{ ixtrace.Verifies(t, "FR-001-AC-7") }})
+}}
+"#
+    );
+    assert_eq!(
+        claims("go-verifies", &[("plant/pump_test.go", source.as_str())]),
+        expected(
+            "go-trace-call",
+            &[
+                ("TestRendered", 1),
+                ("TestRendered", 2),
+                ("TestRawAndMultiline", 3),
+                ("TestSubtests", 4),
+                ("TestSubtests", 5),
+                ("BenchmarkPump", 6),
+                ("FuzzPump", 7),
+            ]
+        )
+    );
+}
+
+#[trace("FR-004-AC-65")]
+#[test]
+fn go_directives_bind_code() {
+    let rendered = value(&form("go-implements-directive"), "template")
+        .replace("{ids}", "FR-001-AC-1, FR-001-AC-2");
+    let source = format!(
+        r#"package plant
+
+{rendered}
+func Start() {{}}
+
+// Stop halts the pump.
+//
+//ix:implements FR-001-AC-3
+func (p *Pump) Stop() {{}}
+
+//ix:implements FR-001-AC-4
+type Pump struct{{}}
+
+type (
+	//ix:implements FR-001-AC-5
+	Frame int
+	Other int
+)
+"#
+    );
+    assert_eq!(
+        relations(
+            "implements",
+            "go-implements",
+            &[("plant/pump.go", source.as_str())]
+        ),
+        expected(
+            "go-implements-directive",
+            &[
+                ("Start", 1),
+                ("Start", 2),
+                ("Pump.Stop", 3),
+                ("Pump", 4),
+                ("Frame", 5),
+            ]
+        )
+    );
+}
+
+const GO_NEAR_TESTS: &str = r#"package plant
+
+const id = "FR-001-AC-1"
+
+func TestNear(t *testing.T) {
+	// ixtrace.Verifies(t, "FR-001-AC-2")
+	s := `ixtrace.Verifies(t, "FR-001-AC-3")`
+	_ = s
+	ixtrace.Verifies(t, id)
+	ixtrace.Verifies(t, "FR-001-AC-4", id)
+	ixtrace.Verifies(t, "FR-001-AC-5"+"")
+	ixtrace.Verifies(t, "FR\u002d001-AC-6")
+	ixtrace.Verifies(t, "FR-001-AC-7..AC-8")
+	ixtrace.Verifies(s.t, "FR-001-AC-9")
+	tr.Verifies(t, "FR-001-AC-10")
+	Verifies(t, "FR-001-AC-11")
+	go ixtrace.Verifies(t, "FR-001-AC-12")
+	defer ixtrace.Verifies(t, "FR-001-AC-13")
+}
+
+func helper(t *testing.T) {
+	ixtrace.Verifies(t, "FR-001-AC-14")
+}
+
+func Testlower(t *testing.T) {
+	ixtrace.Verifies(t, "FR-001-AC-15")
+}
+
+func TestControl(t *testing.T) {
+	ixtrace.Verifies(t, "FR-001-AC-16")
+}
+"#;
+
+const GO_NEAR_CODE: &str = r#"package plant
+
+// ix:implements FR-001-AC-17
+func Spaced() {}
+
+/*ix:implements FR-001-AC-18*/
+func Block() {}
+
+//ix:implements FR-001-AC-19
+
+func Parted() {}
+
+func Trailing() {} //ix:implements FR-001-AC-20
+
+func Body() {
+	//ix:implements FR-001-AC-21
+}
+
+//ix:implements FR-001-AC-22
+var level int
+
+//ix:implements FR-001-AC-23
+const limit = 1
+
+//ix:implements FR-001-AC-24
+type (
+	A int
+	B int
+)
+
+//ix:implements "FR-001-AC-25"
+func Quoted() {}
+
+//ix:implements FR-001-AC-26 and more
+func Prose() {}
+
+//ix:implements FR-001-AC-27
+func Control() {}
+"#;
+
+#[trace("FR-004-AC-66")]
+#[test]
+fn other_text_binds_nothing_in_go() {
+    let test = "//ix:implements FR-001-AC-28\nfunc TestMarked(t *testing.T) {}\n";
+    let tests = format!("{GO_NEAR_TESTS}\n{test}");
+    let files = [
+        ("plant/near_test.go", tests.as_str()),
+        ("plant/near.go", GO_NEAR_CODE),
+    ];
+    assert_eq!(
+        claims("go-near", &files),
+        expected("go-trace-call", &[("TestControl", 16)])
+    );
+    assert_eq!(
+        relations("implements", "go-near-implements", &files),
+        expected("go-implements-directive", &[("Control", 27)])
     );
 }

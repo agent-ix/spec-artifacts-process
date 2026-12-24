@@ -159,7 +159,7 @@ modules can version apart.
 - `trace_tags.markers` **SHALL** declare one canonical marker per supported
   language — Python `@pytest.mark.trace(...)`, Rust `#[trace(...)]`, TypeScript
   `trace(...)`, shell `# trace: ...`, C and C++ `IX_TRACE(...);`, C# `[Trace(...)]`,
-  Java `@Trace(...)` — each carrying an authoring `template`,
+  Java `@Trace(...)`, Go `ixtrace.Verifies(t, ...)` — each carrying an authoring `template`,
   which is what makes a migration suggestion derivable. The shell form declares
   `syntax: comment` and an `entry_paths` glob list containing
   `scripts/audits/**/*.sh` and `selftest/**/run.sh`; only a script matching a
@@ -276,6 +276,20 @@ modules can version apart.
   id, or a brace list of them that may end in a comma. The module **SHALL NOT**
   declare a comment form for Java. Quire-rs FR-051 decides which methods are
   tests and which declaration an annotation binds.
+- The Go forms **SHALL** be `go-trace-call` under `trace_tags.markers`, with
+  `language: go`, `syntax: go_call` and the template
+  `ixtrace.Verifies(t, {ids})`, and `go-implements-directive` under
+  `trace_tags.implements`, with `language: go`, `syntax: comment` and the
+  template `//ix:implements {ids}`, neither with `entry_paths`. The call pattern
+  **SHALL** match the whole line the engine writes for a call: `ixtrace.Verifies`,
+  one identifier, then one or more double-quoted ids. The directive pattern
+  **SHALL** match the whole comment: `//ix:implements`, spaces or tabs, then ids
+  separated by commas. An id **SHALL** have the shape the C# forms capture, with
+  no range. Quire-rs FR-051 decides which functions are tests, which calls are
+  readable and where a comment stands above a declaration. The oldest engines
+  that read these forms are quire-cli 0.59.1 (quire-rs `93d069f7`) and Quoin
+  0.54.0. An older engine refuses a model that declares them, so a module release
+  that carries them **SHALL** follow those releases.
 - The module **SHALL** declare the `implements` forms as a list separate from `markers`,
   never as a flag on one. `markers` mint `verifies` — evidence, which may back an
   acceptance criterion — and `implements` mints scope, which may not. A shared
@@ -312,7 +326,7 @@ modules can version apart.
 |----|----------|--------------|
 | FR-004-AC-1 | The model declares trace targets minting test-case ids from the Test Matrix and acceptance-criterion ids from `FR`, `NFR` and `interface`, and loads without a validation error | Test |
 | FR-004-AC-2 | Every trace target and document reference is bound by `archetype` and declares no `document` path, the Test Matrix included; matrix entries additionally declare an `exclude` covering test data; and there is exactly one entry per kind of table (`test-case`, `traces-to`), never one per matrix filename | Test |
-| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp, ada, csharp and java, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
+| FR-004-AC-3 | `trace_tags.markers` declares exactly one marker for each of rust, python, typescript, shell, c, cpp, ada, csharp, java and go, each declares a `template`, and the shell marker declares `syntax: comment` with `entry_paths` covering audit scripts and selftest `run.sh` scripts while excluding unrelated production scripts | Test |
 | FR-004-AC-5 | Every `document_references.targets` name is a declared trace target, and every `pattern` compiles with at least one capture group | Test |
 | FR-004-AC-6 | `quire coverage` over this repo reports a non-zero backed count and mints no rows from `tests/fixtures/` | Test |
 | FR-004-AC-7 | The model declares `vocabularies.test_type_column` and a `no_source_symbol` list naming only test-type values whose verification method mints no source symbol. | Test |
@@ -364,6 +378,10 @@ modules can version apart.
 | FR-004-AC-60 | With a Quire that reads Java, a `@Trace` annotation on a JUnit test method binds the listed ids, in every spelling the Behavior section allows. | Test |
 | FR-004-AC-61 | With a Quire that reads Java, an `@Implements` annotation on a class, record, constructor or method that is not a test mints an `implements` relation with the listed ids. | Test |
 | FR-004-AC-62 | In Java, the same id in a comment, a Javadoc comment, a string, a text block or another annotation binds nothing, and so does a mark whose argument is a text block, a constant, a concatenation, a class literal or a named argument, a `@Trace` on a method that is not a test, an `@Implements` on a test and a mark on a field or parameter. | Test |
+| FR-004-AC-63 | `go-trace-call` and `go-implements-directive` declare `language: go`, `syntax: go_call` and `syntax: comment`, the templates the Behavior section pins and no `entry_paths`, and the module declares no other Go form. | Test |
+| FR-004-AC-64 | With a Quire that reads Go, an `ixtrace.Verifies` call in a test, benchmark or fuzz function binds the listed ids, in every spelling the Behavior section allows, inside closures of that function included. | Test |
+| FR-004-AC-65 | With a Quire that reads Go, an `//ix:implements` directive directly above a function, method or type mints an `implements` relation with the listed ids. | Test |
+| FR-004-AC-66 | In Go, a call with an argument that is no plain id literal, a renamed import, a `go` or `defer` call, a call outside a test and the same text in a comment or string bind nothing; and so does a directive with a space after `//`, in a block comment, parted by a blank line, trailing code, in a body, or above a `var`, `const`, test or group of several types. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
