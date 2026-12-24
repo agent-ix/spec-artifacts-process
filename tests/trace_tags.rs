@@ -83,11 +83,13 @@ fn claims(name: &str, files: &[(&str, &str)]) -> Vec<String> {
 
 /// `symbol trace-id form` of every `relation` to FR-001 or its criteria, sorted.
 fn relations(relation: &str, name: &str, files: &[(&str, &str)]) -> Vec<String> {
-    let report = run(
-        name,
-        &["trace", "--id", "FR-001", "--prefix", "--format", "json"],
-        files,
-    );
+    query(relation, name, &["--id", "FR-001", "--prefix"], files)
+}
+
+/// `symbol trace-id form` of every `relation` that `quire trace` returns for `selector`, sorted.
+fn query(relation: &str, name: &str, selector: &[&str], files: &[(&str, &str)]) -> Vec<String> {
+    let args = [&["trace", "--format", "json"], selector].concat();
+    let report = run(name, &args, files);
     let mut claims: Vec<String> = report["claims"][relation]
         .as_array()
         .unwrap_or_else(|| panic!("no {relation} in {report}"))
@@ -1078,7 +1080,7 @@ const JAVA_NEAR: &str = r#"class NearTest {
     static final String ID = "FR-001-AC-1";
 
     // @Trace("FR-001-AC-2")
-    /** @Implements("FR-001-AC-3") */
+    /** @Trace("FR-001-AC-3") */
     @Test
     void commented() { String s = "@Trace(\"FR-001-AC-4\")"; }
 
@@ -1153,6 +1155,19 @@ fn other_text_binds_nothing_in_java() {
     );
     assert_eq!(
         relations("implements", "java-near-implements", &files),
+        expected(
+            "java-implements-annotation",
+            &[("NearTest.controlCode", 20)]
+        )
+    );
+    // By file, so that a mark read as an id outside FR-001, such as `FR.class`, shows too.
+    let by_file = ["--file", "src/test/java/NearTest.java"];
+    assert_eq!(
+        query("verifies", "java-near-file", &by_file, &files),
+        expected("java-trace-annotation", &[("NearTest.control", 19)])
+    );
+    assert_eq!(
+        query("implements", "java-near-file-implements", &by_file, &files),
         expected(
             "java-implements-annotation",
             &[("NearTest.controlCode", 20)]

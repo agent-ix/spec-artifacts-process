@@ -194,8 +194,9 @@ void parsesAFrame() { }
 ```
 
 A test is a method with `Test`, `ParameterizedTest`, `RepeatedTest`,
-`TestFactory` or `TestTemplate`, bare or qualified, or a `public` method of a
-class annotated `Test`. A custom annotation that wraps one of these is not read.
+`TestFactory` or `TestTemplate`, bare or qualified. In a class annotated `Test`,
+a `public`, non-static `void` method with no TestNG configuration annotation,
+such as `BeforeMethod`, is a test too. A custom annotation that wraps one of these is not read.
 The module reads the annotations and does not define them: your project's Java
 trace library does.
 
