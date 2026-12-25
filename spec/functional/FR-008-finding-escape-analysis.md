@@ -81,7 +81,7 @@ contract for a form nobody produces is the mistake this FR exists to avoid repea
 | FR-008-AC-3 | `Severity` keeps its own vocabulary unchanged and independent — the two columns classify different things and neither derives from the other. | Test |
 | FR-008-AC-4 | `Finding.defaults.id_pattern` mints an id satisfying the archetype's own frontmatter schema — the property `Finding-{next:03d}` violated for every id it produced — and does **not** collide with the `^FND-\d+$` namespace SpecReview's findings rows use. | Test |
 | FR-008-AC-5 | `Finding` declares no `body_extraction`: nothing authors one, and the two corpus documents typed `Finding` are mistyped analyses. | Test |
-| FR-008-AC-6 | The `SpecReview` skeleton documents the column and all four values, so an author never opens the manifest to find the options. | Test |
+| FR-008-AC-6 | The `SpecReview` template documents the column and all four values, so an author never opens the manifest to find the options. | Test |
 
 ## Constraints
 

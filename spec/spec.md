@@ -33,7 +33,7 @@ This document specifies the requirements for spec-artifacts-process, a Filament 
 - The `DossierDocument` artifact type for generated submission-dossier documents: required identity and kind members, an optional RFC 3339 `as_of`, the vulnerability-management plan and product document kinds, and no digest or `provenance` because the commit is the identity (FR-018).
 - The `SignedArtifactManifest` evidence-act type for signed artifacts: exact content-byte identity, source and profile revisions, ordered supplied or accepted items, and a purpose-bound detached signature (PLAT-2406, FR-013).
 - The templates and schemas this module ships for agent CLI generators (minijinja-cli).
-- The semantic-module contract (issue #78): a TypeSpec source importing `@agent-ix/semantic-core`, one emitted JSON Schema per declared artifact type under `spec_artifacts_process/schemas/`, the manifest `semantic` block with reference-form `data_schema`, the published Markdown mapping, and the skeletons rewritten as executable fixtures with negative counterparts.
+- The semantic-module contract (issue #78): a TypeSpec source importing `@agent-ix/semantic-core`, one emitted JSON Schema per declared artifact type under `spec_artifacts_process/schemas/`, the manifest `semantic` block with reference-form `data_schema`, the published Markdown mapping, and the templates rewritten as executable fixtures with negative counterparts.
 
 ### Out of Scope
 
@@ -101,7 +101,7 @@ FR-001 activates the manifest against filament-core (tested against a mock activ
 the traceability model, the evidence layer and the verification catalog. The semantic-module
 contract sits on top of those: FR-009 emits one JSON Schema per declared artifact type from a
 TypeSpec source, FR-010 declares the contract in the manifest,
-FR-011 publishes the Markdown mapping, FR-012 makes the skeletons executable fixtures with
+FR-011 publishes the Markdown mapping, FR-012 makes the templates executable fixtures with
 negative counterparts, and FR-013 keeps authored definitions separate from execution occurrences.
 FR-028 packages the declared types as native declaration packages with each module release.
 

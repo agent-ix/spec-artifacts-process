@@ -6,7 +6,7 @@ relationships:
   - target: "ix://example-org/example-kb/FR-001"
     type: "reviews"
 ---
-<!-- Review authoring skeleton (spec-artifacts-process). Fill every section
+<!-- Review authoring template (spec-artifacts-process). Fill every section
      with substantive content. Contract:
      - Frontmatter: `type: Review`; `id` matches ^[A-Z]{2,4}-[0-9]+$.
      - The archetype declares NO `body_extraction`, so no section is asserted.

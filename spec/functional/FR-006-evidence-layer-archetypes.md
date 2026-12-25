@@ -105,7 +105,7 @@ other broken trace reference instead of recording an act against nothing.
   `dangling-trace-reference` coverage of them for free.
 - The `Obligation` column **SHALL** be a declared document reference resolving
   against the existing acceptance-criterion targets.
-- Both **SHALL** ship an authoring skeleton, so creation goes through the
+- Both **SHALL** ship an authoring template, so creation goes through the
   standard authoring path rather than a hand-rolled fixture.
 - Neither **SHALL** be `required` of any repository. A repo that has not adopted
   the evidence layer declares neither document and is unaffected.
@@ -120,7 +120,7 @@ other broken trace reference instead of recording an act against nothing.
 | FR-006-AC-4 | The traceability model declares `suite` and `inspection` trace targets bound by archetype, so both id classes mint and are referenceable. | Test |
 | FR-006-AC-5 | A conformant suite registry validates, and copies mutating the id pattern, dropping a required column, or using an undeclared evidence kind each fail with a line-numbered diagnostic. | Test |
 | FR-006-AC-6 | A conformant inspection record validates, a copy with an undeclared verdict fails, and a copy omitting the optional `Note` column still passes. | Test |
-| FR-006-AC-7 | Both skeletons validate against their own archetypes as authored, so the shipped authoring path produces a conformant document. | Test |
+| FR-006-AC-7 | Both templates validate against their own archetypes as authored, so the shipped authoring path produces a conformant document. | Test |
 | FR-006-AC-8 | A repository declaring neither document loads and validates exactly as it did before these archetypes existed. | Test |
 
 ## Dependencies

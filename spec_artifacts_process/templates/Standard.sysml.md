@@ -7,7 +7,7 @@ description: "Requirements engineering for systems and software: the processes a
 guide: "Apply to any specification bundle that declares stakeholder, user, functional and non-functional requirements. Conformance is judged on artifact structure and on requirement statements, not on tooling."
 link: "https://www.iso.org/standard/72089.html"
 ---
-<!-- Standard authoring skeleton, ALTERNATE Properties form. Declares exactly
+<!-- Standard authoring template, ALTERNATE Properties form. Declares exactly
      the same fields as `Standard.md`, authored as one ```sysml fence instead of
      the typed table (FR-012-AC-5). One artifact carries one form; the alternate
      is a separate file, never a second block in the same artifact. A document

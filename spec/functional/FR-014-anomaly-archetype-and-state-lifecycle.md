@@ -39,8 +39,8 @@ the file, which already records it and which a typed table could only duplicate 
 ## Outputs
 
 - A validated `Anomaly` document, or located validation failures.
-- An emitted JSON Schema for the type and an authoring skeleton that is a valid sample
-  ([FR-009](./FR-009-emitted-json-schemas.md), [FR-012](./FR-012-executable-skeletons.md)).
+- An emitted JSON Schema for the type and an authoring template that is a valid sample
+  ([FR-009](./FR-009-emitted-json-schemas.md), [FR-012](./FR-012-executable-templates.md)).
 
 ## Behavior
 
@@ -72,7 +72,7 @@ the file, which already records it and which a typed table could only duplicate 
 - When `status` is `assessed`, `resolved` or `closed`, `severity` SHALL be present.
 - The module SHALL add no field that records who set or changed `severity`, or when; that is the git
   history of the file, as for `status`.
-- The module SHALL ship the emitted schema for `Anomaly` and a skeleton that validates as authored,
+- The module SHALL ship the emitted schema for `Anomaly` and a template that validates as authored,
   with negative counterparts for a closed anomaly with no `closed_by`, a placeholder `closed_by`,
   an `assessed` anomaly with no `severity`, a `severity` outside the vocabulary, a `resolved` anomaly with no `resolution`, and an `identified` anomaly carrying `closed_by`.
 - The module SHALL publish the `Anomaly` record mapping in `mappings.yaml` ([FR-011](./FR-011-markdown-record-mapping.md)),
@@ -109,12 +109,12 @@ the file, which already records it and which a typed table could only duplicate 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-014-AC-1 | The manifest declares `Anomaly` with the four-member `status` vocabulary, the four-member `resolution` vocabulary, and a `## Description` section. | Test |
-| FR-014-AC-2 | The shipped skeleton validates as authored, and the `Anomaly` JSON Schema file exists beside the other emitted process-type schemas. | Test |
+| FR-014-AC-2 | The shipped template validates as authored, and the `Anomaly` JSON Schema file exists beside the other emitted process-type schemas. | Test |
 | FR-014-AC-3 | Fixtures for `identified`, `assessed`, `resolved` with `fixed`, `closed` with `fixed`, and `closed` with `not-a-defect` each validate when their conditional fields are correct. | Test |
 | FR-014-AC-4 | A `closed` fixture with no `closed_by` fails; a `closed` fixture with `closed_by` of `TBD`, `unknown`, `n/a`, `none`, `-` or empty fails in any letter case; the same fixture with a non-placeholder value passes. | Test |
 | FR-014-AC-5 | A fixture with `status` of `resolved` or `closed` and no `resolution` fails; a `resolved` fixture with `resolution` other than `fixed` fails; a fixture with `status` of `identified` or `assessed` and a `resolution` fails. | Test |
 | FR-014-AC-6 | A fixture with `status` other than `closed` that carries `closed_by` fails. | Test |
-| FR-014-AC-7 | The mapping lists `status`, `resolution`, `closedBy`, `severity`, `safetyImpact`, `assessment`, `verification` and `releaseRationale` for `Anomaly`, each named by exactly one entry, and the golden record built from the skeleton validates against the emitted `Anomaly` schema. | Test |
+| FR-014-AC-7 | The mapping lists `status`, `resolution`, `closedBy`, `severity`, `safetyImpact`, `assessment`, `verification` and `releaseRationale` for `Anomaly`, each named by exactly one entry, and the golden record built from the template validates against the emitted `Anomaly` schema. | Test |
 | FR-014-AC-8 | A repository declaring no `Anomaly` document loads and validates exactly as it did before the type existed. | Test |
 | FR-014-AC-9 | The `Anomaly` archetype declares `record_validation` with schema `schemas/AnomalyFields.json` and `locate_absence_at: status`. | Test |
 | FR-014-AC-10 | The `Anomaly` `yield_pattern.match` carries a `closed_by` `frontmatter_field` locator with `required: false`. | Test |
@@ -129,5 +129,5 @@ the file, which already records it and which a typed table could only duplicate 
 
 ## Dependencies
 
-- **Upstream**: [FR-009](./FR-009-emitted-json-schemas.md), [FR-012](./FR-012-executable-skeletons.md), quire-rs FR-033 (the `assert` facet), quire-rs FR-069-AC-21..28 (`record_validation`), quoin FR-073 (record validation)
+- **Upstream**: [FR-009](./FR-009-emitted-json-schemas.md), [FR-012](./FR-012-executable-templates.md), quire-rs FR-033 (the `assert` facet), quire-rs FR-069-AC-21..28 (`record_validation`), quoin FR-073 (record validation)
 - **Downstream**: [FR-015](./FR-015-anomaly-safety-impact-assessment.md), [FR-016](./FR-016-anomaly-release-rationale.md); quoin [FR-136](ix://agent-ix/quoin/FR-136) (history-based transition check and record mapping)

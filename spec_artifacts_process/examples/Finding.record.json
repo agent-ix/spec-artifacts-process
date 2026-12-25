@@ -6,8 +6,8 @@
   },
   "id": "FIND-001",
   "provenance": {
-    "digest": "sha256:e41adcc9919302521fb9dd25ca300a85de05e9d497e56950442cfab28f577b0c",
-    "path": "skeletons/Finding.md"
+    "digest": "sha256:4f3d8800931d4a5456e8bc838c35f279d9f6f0c70f916b9b5304461a2ea37b11",
+    "path": "templates/Finding.md"
   },
   "relationships": [
     {

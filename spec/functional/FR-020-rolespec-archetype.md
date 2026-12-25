@@ -32,7 +32,7 @@ This requirement covers the document shape and the checks that read one row or o
 
 - Frontmatter members: `id` (the role's rule prefix, for example `CSL`), `role`, an optional `unit` (the unit the role sits in), `version` (a positive integer) and `relationships`.
 - Four required sections, each a table with a stable id column: `Metrics`, `Objectives`, `Rules`, `Evaluations`.
-- A skeleton for `RoleSpec` (FR-012) and a frontmatter schema.
+- A template for `RoleSpec` (FR-012) and a frontmatter schema.
 
 ## Behavior
 
@@ -75,11 +75,11 @@ This requirement covers the document shape and the checks that read one row or o
 | FR-020-AC-7 | A `Reviewer` that is not a lower-case slug, a namespaced slug or an `ix://` reference, such as `Support Manager`, fails naming the cell. | Test |
 | FR-020-AC-8 | `version: 0`, a non-integer `version`, and a lower-case or over-long `id` each fail naming the field. | Test |
 | FR-020-AC-9 | Each vocabulary and pattern is declared once in the `RoleSpec` schema and once in the manifest; the mapping declares none of the same values. | Inspection |
-| FR-020-AC-10 | The `RoleSpec` skeleton validates, and a negative counterpart exists for each failing case above (FR-012). | Test |
+| FR-020-AC-10 | The `RoleSpec` template validates, and a negative counterpart exists for each failing case above (FR-012). | Test |
 | FR-020-AC-11 | A role spec carrying a `## Purpose` section in addition to the four tables validates. | Test |
 | FR-020-AC-12 | The `RoleSpec` manifest entry declares `allowed_links` of exactly `satisfies` and `depends_on`, and `quire validate --strict` exits nonzero on a `RoleSpec` with any other relationship verb. Without `--strict` the engine reports the verb as a warning (quire-rs gap, SWM-248). | Test |
 | FR-020-AC-13 | A metric with an empty `Target` or `Query` and an evaluation with an empty `Trigger` validate. | Test |
 
 ## Dependencies
 
-- [FR-001](./FR-001-module-manifest-activates.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-011](./FR-011-markdown-record-mapping.md) and [FR-012](./FR-012-executable-skeletons.md) for the manifest, record schema, mapping and skeleton mechanics.
+- [FR-001](./FR-001-module-manifest-activates.md), [FR-009](./FR-009-emitted-json-schemas.md), [FR-011](./FR-011-markdown-record-mapping.md) and [FR-012](./FR-012-executable-templates.md) for the manifest, record schema, mapping and template mechanics.
