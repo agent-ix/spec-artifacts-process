@@ -35,6 +35,10 @@ needs a Quire that reads Ada, C#, Java and Go, which no published version does y
   test and `-- implements: FR-007-AC-1` directly above a package or subprogram
   (FR-004-AC-52, FR-004-AC-53).
 
+- **Control period:** `document_kind` may be `control-period`, a page on one period of a
+  control: what was collected, its gaps, the sample, the deficiencies and their corrective
+  actions.
+
 - **Transformation report:** `document_kind` may be `transformation-report`, a report to a
   board or sponsor on a transformation: findings, options, decision, roadmap, benefits and
   risks.
