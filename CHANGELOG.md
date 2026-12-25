@@ -8,9 +8,14 @@ version 0.45.0 and earlier are on the
 
 This version needs a quire-cli, or a Quoin release, that reads `syntax: c_macro`
 marks; quire-cli 0.59.0 does not. An older version stops with an error under it. It also
-needs a Quire that reads Ada, C#, Java and Go, which no published version does yet.
+needs a Quire that reads Ada, C#, Java and Go, which no published version does yet, and
+one that reads `evidence_kinds`, which stops with an error without it.
 
 ### Added
+
+- **Evidence kinds:** `evidence_kinds` lists seven kinds of evidence that a clause can ask
+  for, with the facts each can show (FR-029). A type of any module says with `provides`
+  where its records hold them, so a clause pack needs no change for a new type.
 
 - **Trace tags and marks in Go:** `ixtrace.Verifies(t, "FR-007-AC-1")` in a test and
   `//ix:implements FR-007-AC-1` above a function, method or type (FR-004-AC-63 to
