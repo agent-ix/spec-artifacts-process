@@ -382,6 +382,7 @@ modules can version apart.
 | FR-004-AC-64 | With a Quire that reads Go, an `ixtrace.Verifies` call in a test, benchmark or fuzz function binds the listed ids, in every spelling the Behavior section allows, inside closures of that function included. | Test |
 | FR-004-AC-65 | With a Quire that reads Go, an `//ix:implements` directive directly above a function, method or type mints an `implements` relation with the listed ids. | Test |
 | FR-004-AC-66 | In Go, a call with an argument that is no plain id literal, a renamed import, a `go` or `defer` call, a call outside a test and the same text in a comment or string bind nothing; and so does a directive with a space after `//`, in a block comment, parted by a blank line, trailing code, in a body, or above a `var`, `const`, test or group of several types. | Test |
+| FR-004-AC-67 | The `nfr-acceptance-criterion` target declares `required: false`, so an `NFR` whose only table is `Measurement and Evaluation` raises no finding for the absent `Acceptance Criteria` section. | Test |
 
 > **CR-064 note (PLAT-1079, 2026-09-27):** measured against this repository
 > before authoring the above, not assumed from the ticket that asked for it.
