@@ -11,7 +11,7 @@ use support::root;
 
 /// Every `document_kind` the document generator writes. A kind the generator
 /// gains is added here first; the test then names each place that lacks it.
-const WRITTEN_KINDS: [&str; 30] = [
+const WRITTEN_KINDS: [&str; 31] = [
     "srs",
     "architecture",
     "trace-matrix",
@@ -42,6 +42,7 @@ const WRITTEN_KINDS: [&str; 30] = [
     "change-report",
     "submission-package",
     "transformation-report",
+    "control-period",
 ];
 
 fn read(path: &str) -> String {

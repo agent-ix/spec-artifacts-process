@@ -298,6 +298,7 @@ enum DossierKind {
   incidents,
   `exposure-report`,
   `transformation-report`,
+  `control-period`,
   `change-report`,
   `lifecycle-practices`,
   `development-plan`,

@@ -11,6 +11,11 @@ marks; quire-cli 0.59.0 does not. An older version stops with an error under it.
 needs a Quire that reads Ada, C#, Java and Go, which no published version does yet, and
 one that reads `evidence_kinds`, which stops with an error without it.
 
+### Fixed
+
+- **An `NFR` without `Acceptance Criteria`:** an `NFR` whose only table is
+  `Measurement and Evaluation` is no longer reported as not read (FR-004-AC-67).
+
 ### Added
 
 - **Evidence kinds:** `evidence_kinds` lists seven kinds of evidence that a clause can ask
@@ -34,6 +39,10 @@ one that reads `evidence_kinds`, which stops with an error without it.
 - **Trace tags and marks in Ada and SPARK:** `-- trace: FR-007-AC-1` directly above a
   test and `-- implements: FR-007-AC-1` directly above a package or subprogram
   (FR-004-AC-52, FR-004-AC-53).
+
+- **Control period:** `document_kind` may be `control-period`, a page on one period of a
+  control: what was collected, its gaps, the sample, the deficiencies and their corrective
+  actions.
 
 - **Transformation report:** `document_kind` may be `transformation-report`, a report to a
   board or sponsor on a transformation: findings, options, decision, roadmap, benefits and

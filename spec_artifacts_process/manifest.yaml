@@ -1191,6 +1191,9 @@ traceability:
     exclude: ['tests/**', 'tests_integration/**', 'fixtures/**']
     section: Acceptance Criteria
     id_column: ID
+    # An `NFR` may state its requirement in `Measurement and Evaluation` alone,
+    # so a document without this section is healthy.
+    required: false
   # quire-rs#460: `interface` is an `object_types` archetype — declared in
   # spec-objects-architecture's manifest, not this one — whose own id joins
   # KIND and NUMBER with an underscore (`interface_004`) rather than the

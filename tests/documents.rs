@@ -52,7 +52,7 @@ fn validate(document: &Path) -> (bool, Vec<String>) {
     (output.status.success(), findings)
 }
 
-#[trace("FR-018-AC-29", "FR-018-AC-30", "FR-018-AC-32")]
+#[trace("FR-018-AC-29", "FR-018-AC-30", "FR-018-AC-32", "FR-018-AC-33")]
 #[test]
 fn each_valid_document_passes_strict_validation() {
     let mut failures = Vec::new();
@@ -125,7 +125,8 @@ fn each_invalid_document_raises_its_diagnostic() {
     "FR-018-AC-28",
     "FR-018-AC-29",
     "FR-018-AC-30",
-    "FR-018-AC-32"
+    "FR-018-AC-32",
+    "FR-018-AC-33"
 )]
 #[test]
 fn emitted_record_schema_accepts_each_new_dossier_kind() {
@@ -160,6 +161,7 @@ fn emitted_record_schema_accepts_each_new_dossier_kind() {
         "cybersecurity-risk-assessment",
         "exposure-report",
         "transformation-report",
+        "control-period",
     ] {
         record["documentKind"] = json!(kind);
         validator
