@@ -19,7 +19,7 @@ producer_identity:
        software-description|documentation-level-decision|
        software-design-specification|device-description|
        submission-package|security-controls|
-       approval-trail|incidents|exposure-report|transformation-report|change-report|lifecycle-practices|
+       approval-trail|incidents|exposure-report|transformation-report|control-period|change-report|lifecycle-practices|
        development-plan|configuration-management-plan|design-reviews|
        design-history-file;
        `generated_by` is

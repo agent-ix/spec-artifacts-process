@@ -1,1 +1,1 @@
-[DossierDocument] frontmatter: "not-a-dossier-kind" is not one of "srs", "architecture" or 28 other candidates (at document_kind) [frontmatter]
+[DossierDocument] frontmatter: "not-a-dossier-kind" is not one of "srs", "architecture" or 29 other candidates (at document_kind) [frontmatter]
