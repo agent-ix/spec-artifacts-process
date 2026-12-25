@@ -3,7 +3,7 @@ id: FR-029
 title: "Evidence kinds: the shared list of what a clause can ask for"
 type: FR
 relationships:
-  - target: "ix://agent-ix/quire-rs/FR-105"
+  - target: "ix://agent-ix/quire-rs/FR-106"
     type: "implements"
   - target: "ix://agent-ix/spec-artifacts-process/FR-007"
     type: "references"
@@ -15,7 +15,7 @@ relationships:
 A clause pack can name the record types that prove a clause. It then has to change
 for each new type, and it cannot accept a type of a module that its author does not
 know. This module **SHALL** declare the `evidence_kinds` block that quire-rs
-[FR-105](ix://agent-ix/quire-rs/FR-105) defines, as the shared list of kinds that
+[FR-106](ix://agent-ix/quire-rs/FR-106) defines, as the shared list of kinds that
 packs ask for and types provide.
 
 | Kind | Facts |
@@ -55,7 +55,7 @@ thing: the sort of run that a verification method gives, such as `Unit`.
 
 ## Dependencies
 
-- **Upstream**: quire-rs FR-105. An engine without it refuses this manifest, because
+- **Upstream**: quire-rs FR-106. An engine without it refuses this manifest, because
   it does not know the key `evidence_kinds`.
 - **Downstream**: the modules whose types provide a kind, the clause packs, and
   `agent-ix/dossier`
