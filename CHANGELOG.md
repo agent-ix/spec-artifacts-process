@@ -10,6 +10,11 @@ This version needs a quire-cli, or a Quoin release, that reads `syntax: c_macro`
 marks; quire-cli 0.59.0 does not. An older version stops with an error under it. It also
 needs a Quire that reads Ada, C#, Java and Go, which no published version does yet.
 
+### Fixed
+
+- **An `NFR` without `Acceptance Criteria`:** an `NFR` whose only table is
+  `Measurement and Evaluation` is no longer reported as not read (FR-004-AC-67).
+
 ### Added
 
 - **Trace tags and marks in Go:** `ixtrace.Verifies(t, "FR-007-AC-1")` in a test and
