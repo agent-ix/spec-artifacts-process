@@ -24,7 +24,7 @@ NATIVE_WORK := dist/native-work
 NATIVE_OUT := dist/native
 # The Quire CLI the tests run, built from this quire-cli commit; it moves to the
 # published version in the project's release.
-QUIRE_CLI_REV := 2b8f15833500bc5d891dae802dd331d3272db9c7
+QUIRE_CLI_REV := 278d8f64ab6e098f965bbcd699cfe74e06810f2e
 
 .PHONY: help
 help:

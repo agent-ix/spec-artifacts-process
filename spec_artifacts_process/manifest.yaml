@@ -2401,6 +2401,64 @@ verification_catalog:
 # by spec-artifacts-iso and `realizes_requirement` by
 # spec-objects-architecture; consumers load those canonical owners alongside
 # this module when resolving the corresponding artifact links.
+evidence_kinds:
+
+  # What a clause can ask for without naming a record type (FR-029). A type of any
+  # module says with `provides` where its records hold each fact.
+  approved-procedure:
+    description: >-
+      A written procedure in its approved revision, or the record that points to it.
+    facts:
+      original: Where the controlled original of the revision is kept.
+      revision: Which revision the record stands for.
+      approval: The approval that the revision has, as its owner states it.
+      in_effect: From which date the revision applies.
+  completed-training:
+    description: One person finished one training. It does not say that the person is competent.
+    facts:
+      person: Who was trained.
+      subject: The training that the person took.
+      completed: That the person finished or passed it. A failed attempt does not show this.
+      date: When the person finished it.
+  supplier-assessment:
+    description: A supplier was assessed for what it supplies.
+    facts:
+      supplier: Which supplier was assessed.
+      scope: What it supplies, as far as the assessment covers it.
+      method: How it was assessed.
+      decision: What was decided, which can also be that the supplier is not approved.
+      date: When it was assessed.
+      assessor: Who assessed it.
+  formal-agreement:
+    description: >-
+      An agreement with another party, or the record that points to it. It does not say
+      what the terms are.
+    facts:
+      party: Who the agreement is with.
+      in_force: That the agreement is in force. A draft or an ended agreement does not show this.
+      original: Where the signed original is kept.
+  company-policy:
+    description: A policy that the organization has set for itself. It does not say how to carry it out.
+    facts:
+      statement: What the policy says.
+      owner: Who is responsible for the policy.
+      revision: Which revision of the policy it is.
+      review_cycle: How often the policy is reviewed.
+      original: Where the controlled original is kept.
+  impact-assessment:
+    description: An assessment of what a use of personal data can do to people.
+    facts:
+      processing: Which processing the assessment is about.
+      risks: The risks to people.
+      measures: The measures against the risks.
+      officer_advice: What the data protection officer advised.
+      sign_off: Who approved the assessment.
+  incident-report:
+    description: What happened in one incident, and who was told.
+    facts:
+      what_happened: The course of the incident.
+      notice: Who was told, by when that was due and when it was sent.
+      recovery: What was done to recover, and how that was checked.
 edge_types:
   rates_feature: {description: "A feature risk rating assesses a functional requirement.", category: traceability, inverse: rated_by_rating}
   rated_by_rating: {description: "A functional requirement is assessed by a feature risk rating.", category: traceability, inverse: rates_feature}

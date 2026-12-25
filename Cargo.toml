@@ -30,6 +30,10 @@ name = "documents"
 path = "tests/documents.rs"
 
 [[test]]
+name = "evidence_kinds"
+path = "tests/evidence_kinds.rs"
+
+[[test]]
 name = "native"
 path = "tests/native.rs"
 
