@@ -3,8 +3,8 @@
   "title": "Example module test matrix",
   "type": "TestMatrix",
   "provenance": {
-    "path": "skeletons/TestMatrix.md",
-    "digest": "sha256:7d8fc1acb6ce0b42a085091f3e3915bb075cb738ff393b5337b4c2d18049b4db"
+    "path": "templates/TestMatrix.md",
+    "digest": "sha256:62c49c568084904b807c7d4717b253e455f4d02f048a89b9037e3c2e8ac18eda"
   },
   "testCases": [
     {

@@ -6,8 +6,8 @@
   },
   "id": "Plan-001",
   "provenance": {
-    "digest": "sha256:b12d5cc183b188dc6ffb2344df1745aefd71340170668d01629dc9edd9a5f772",
-    "path": "skeletons/Plan.md"
+    "digest": "sha256:09df6269b151e347656df27cdd1cfdd195414cdc331b47c9e3dc9109dd80e2ae",
+    "path": "templates/Plan.md"
   },
   "relationships": [
     {

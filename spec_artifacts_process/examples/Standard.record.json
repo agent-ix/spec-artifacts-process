@@ -129,8 +129,8 @@
     }
   ],
   "provenance": {
-    "digest": "sha256:7830ec0ca3bc2ed660f825121ad64696ae716d9c8af466bac385d9fa7b7631c2",
-    "path": "skeletons/Standard.md"
+    "digest": "sha256:24fd728211cf8159a64a994462248291858712dbefe70d6d0f4139a82361dfc1",
+    "path": "templates/Standard.md"
   },
   "title": "ISO/IEC/IEEE 29148 — Requirements engineering",
   "type": "Standard"

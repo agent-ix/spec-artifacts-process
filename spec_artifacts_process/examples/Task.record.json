@@ -6,8 +6,8 @@
   },
   "id": "Task-001",
   "provenance": {
-    "digest": "sha256:8af7ee76c722f4a288585228a40859fa0904ece489fb47b2dab6d6309e5fb510",
-    "path": "skeletons/Task.md"
+    "digest": "sha256:9191b181186d6adc94cfde4240b15d8aa9159fa9cf64f37a7b2515a1d58c73fc",
+    "path": "templates/Task.md"
   },
   "relationships": [
     {

@@ -3,10 +3,10 @@ id: TM-001
 title: "Example module test matrix"
 type: TestMatrix
 ---
-<!-- TestMatrix authoring skeleton (spec-artifacts-process). This is the LEAF
+<!-- TestMatrix authoring template (spec-artifacts-process). This is the LEAF
      of the matrix tree: the document that declares test cases. The ROOT of a
      repository with more than one matrix is a `TestMatrixIndex` instead —
-     see that skeleton.
+     see that template.
 
      Contract (manifest body_extraction asserts, validated by `quire validate`):
      - REQUIRED: `Test Case Summary` with Test ID, Title, Type, Traces To and

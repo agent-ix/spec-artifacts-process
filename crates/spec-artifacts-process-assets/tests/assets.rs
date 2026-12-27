@@ -23,7 +23,7 @@ fn module_assets_expose_stable_paths_and_source_bytes() {
     assert!(
         files
             .iter()
-            .any(|asset| asset.path == "skeletons/DossierDocument.md")
+            .any(|asset| asset.path == "templates/DossierDocument.md")
     );
     assert!(files.iter().any(|asset| asset.path == "mappings.yaml"));
 }

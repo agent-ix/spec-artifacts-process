@@ -3,7 +3,7 @@ id: SUR-001
 title: "Suite registry"
 type: SuiteRegistry
 ---
-<!-- Suite registry authoring skeleton (spec-artifacts-process, ADR-0011).
+<!-- Suite registry authoring template (spec-artifacts-process, ADR-0011).
 
      ONE per repository, at `spec/evidence/suites.md`. The path matters: the
      quire document walk is bounded to `<scope>/spec` (quire-rs CR-045), so a

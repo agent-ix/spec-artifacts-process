@@ -12,7 +12,7 @@
   "id": "SR-001",
   "provenance": {
     "digest": "sha256:5475abe90575e0640ff0809f31018c483e28a7203de4de1107c78aa92933361d",
-    "path": "skeletons/SpecReview.md"
+    "path": "templates/SpecReview.md"
   },
   "reviewSet": "subset",
   "scope": [

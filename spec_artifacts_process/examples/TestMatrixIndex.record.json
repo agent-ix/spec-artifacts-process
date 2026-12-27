@@ -25,8 +25,8 @@
     }
   ],
   "provenance": {
-    "digest": "sha256:2d9e6422156477ec5100dbbb1ca479e1e5c94eec90964e1d83524ddb1eacb3ed",
-    "path": "skeletons/TestMatrixIndex.md"
+    "digest": "sha256:689049b511b7a5e40417159c1dd474f1255dc4e9f5311b0df436bdbabeda1d05",
+    "path": "templates/TestMatrixIndex.md"
   },
   "subsystemIndex": [
     {

@@ -18,7 +18,7 @@ relationships:
   - target: ix://example-org/example-kb/FR-003
     type: references
 ---
-<!-- Feedback authoring skeleton (spec-artifacts-process). A transient review
+<!-- Feedback authoring template (spec-artifacts-process). A transient review
      thread the cockpit writes under ~/.ix and an agent reads to refine.
      Contract (validated by `quire validate`):
      - Frontmatter: type: Feedback; id matches ^[A-Z]{2,4}-[0-9]+$ (e.g. FB-001);

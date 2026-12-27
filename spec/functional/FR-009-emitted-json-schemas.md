@@ -119,4 +119,4 @@ between the source and the shipped bytes fails the build.
 ## Dependencies
 
 - **Upstream**: [US-002](../usecase/US-002-declare-process-artifacts-against-semantic-core.md); semantic-core FR-033/FR-034 (`ix://agent-ix/filament-core-data/FR-033`); the generator pattern shipped by `spec-artifacts-iso` FR-005
-- **Downstream**: [FR-010](./FR-010-semantic-manifest-contract.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-012](./FR-012-executable-skeletons.md), [FR-013](./FR-013-definitions-not-occurrences.md)
+- **Downstream**: [FR-010](./FR-010-semantic-manifest-contract.md), [FR-011](./FR-011-markdown-record-mapping.md), [FR-012](./FR-012-executable-templates.md), [FR-013](./FR-013-definitions-not-occurrences.md)

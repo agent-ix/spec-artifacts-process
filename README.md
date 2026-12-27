@@ -19,7 +19,7 @@ See https://github.com/agent-ix/quire-cli#install for details.
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-artifacts-process`.
-The package root **is** the Filament module (`manifest.yaml` + schemas/skeletons),
+The package root **is** the Filament module (`manifest.yaml` + schemas/templates),
 so it works directly as a `--module` target or via quoin's `package:` source.
 
 ```bash
@@ -345,7 +345,7 @@ same Quire and Quoin versions as the Go test tag.
 - `spec_artifacts_process/manifest.yaml` is written by hand: the archetypes and
   their extraction locators, the traceability declaration, the verification
   catalog and the `semantic` block.
-- `spec_artifacts_process/skeletons/` holds one authoring skeleton per
+- `spec_artifacts_process/templates/` holds one authoring template per
   archetype, plus `Standard.sysml.md`.
 - `spec_artifacts_process/mappings.yaml` (with `mappings.schema.json`) and
   `examples/` are repository data: they are not in the npm package, and
@@ -379,8 +379,8 @@ multi-repository corpus in `valid/` (its members are named in
 diagnostic its `expected-diagnostic.txt` names. `documents` validates single
 documents with `quire validate --strict`, for the archetype contracts a
 document meets on its own: `documents/valid/` must pass and each
-`documents/invalid/<case>/` must raise its diagnostics. `skeletons` checks that
-the corpus holds every shipped skeleton unchanged and that
+`documents/invalid/<case>/` must raise its diagnostics. `templates` checks that
+the corpus holds every shipped template unchanged and that
 `Standard.sysml.md` validates in place of its table form. `records` checks
 what `quire extract --semantic`, `quire coverage`, `quire matrix` and
 `quire relations` read. `catalog_advice` checks which verification method IDs

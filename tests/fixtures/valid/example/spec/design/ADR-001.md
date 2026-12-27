@@ -6,7 +6,7 @@ relationships:
   - target: "ix://example-org/example-kb/ADR-000"
     type: "relates_to"
 ---
-<!-- ADR authoring skeleton (spec-artifacts-process). Fill every section with
+<!-- ADR authoring template (spec-artifacts-process). Fill every section with
      substantive content. Contract:
      - Frontmatter: `type: ADR`; `id` matches ^[A-Z]{2,4}-[0-9]+$ (ADR-001).
      - The archetype declares NO `body_extraction`, so no section is asserted
